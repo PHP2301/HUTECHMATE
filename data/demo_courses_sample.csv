@@ -1,0 +1,14 @@
+code,name,credits,recommended_semester,curriculum_version,category,note
+CMP101,[DEMO] Nhập môn lập trình,3,1,DEMO-CNTT-SAMPLE,core,[DEMO] Dữ liệu mẫu kiểm thử - không phải danh mục chính thức HUTECH
+CMP102,[DEMO] Cấu trúc dữ liệu và giải thuật,3,2,DEMO-CNTT-SAMPLE,core,[DEMO] Dữ liệu mẫu kiểm thử
+CMP201,[DEMO] Lập trình hướng đối tượng,3,3,DEMO-CNTT-SAMPLE,core,[DEMO] Dữ liệu mẫu kiểm thử
+CMP202,[DEMO] Cơ sở dữ liệu,3,3,DEMO-CNTT-SAMPLE,core,[DEMO] Dữ liệu mẫu kiểm thử
+CMP301,[DEMO] Công nghệ phần mềm,3,5,DEMO-CNTT-SAMPLE,core,[DEMO] Dữ liệu mẫu kiểm thử
+CMP305,[DEMO] Phát triển ứng dụng Web,3,6,DEMO-CNTT-SAMPLE,elective,[DEMO] Dữ liệu mẫu kiểm thử
+GEN101,[DEMO] Toán cao cấp cho CNTT,3,1,DEMO-CNTT-SAMPLE,general,[DEMO] Dữ liệu mẫu kiểm thử
+PE101,[DEMO] Giáo dục thể chất 1,1,1,DEMO-CNTT-SAMPLE,physical_education,[DEMO] Dữ liệu mẫu kiểm thử
+DEF001,[DEMO] Giáo dục quốc phòng và an ninh 1,0,1,DEMO-CNTT-SAMPLE,national_defense,[DEMO] Học phần 0 tín chỉ mẫu kiểm thử
+DEF002,[DEMO] Giáo dục quốc phòng và an ninh 2,0,1,DEMO-CNTT-SAMPLE,national_defense,[DEMO] Học phần 0 tín chỉ mẫu kiểm thử
+CMP436,Đồ án chuyên ngành,3,7,DEMO-CNTT-SAMPLE,project,[DEMO] Học phần đồ án chuyên ngành mẫu - liên kết Project Groups
+CMP497,Đồ án tốt nghiệp,12,8,DEMO-CNTT-SAMPLE,project,[DEMO] Học phần đồ án tốt nghiệp mẫu - liên kết Project Groups
+INT401,[DEMO] Thực tập doanh nghiệp,3,7,DEMO-CNTT-SAMPLE,internship,[DEMO] Học phần thực tập mẫu - mặc định tắt nhóm học vượt
