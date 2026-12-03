@@ -1,0 +1,12 @@
+import type { NextRequest } from "next/server";
+import { updateSessionProxy } from "@/lib/supabase/session-proxy";
+
+export async function proxy(request: NextRequest) {
+  return updateSessionProxy(request);
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};
