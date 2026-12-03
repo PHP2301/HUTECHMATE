@@ -23,6 +23,7 @@ DECLARE
   v_course_gdqp_id uuid;
   v_study_group_id uuid;
   v_project_group_id uuid;
+  v_rec_post_id uuid;
   v_project_conv_id uuid;
   v_join_req_b_id uuid;
   v_join_req_c_id uuid;
@@ -159,6 +160,68 @@ BEGIN
     ARRAY[]::uuid[]
   );
 
+  INSERT INTO public.recruitment_posts (author_id, post_type, project_type, major_id, title, content, desired_roles, moderation_status)
+  VALUES (
+    v_student_a,
+    'seeking_group',
+    'specialized',
+    v_major_id,
+    'Sinh vien A tim nhom do an chuyen nganh',
+    'Minh co kinh nghiem Next.js, TypeScript va PostgreSQL, muon tim nhom do an.',
+    ARRAY['Frontend', 'Backend'],
+    'pending'
+  )
+  RETURNING id INTO v_rec_post_id;
+
+  -- 4a. Wave 3 Anti-Self-Approval: Student A CANNOT self-approve pending study/project/recruitment rows via direct UPDATE
+  v_caught := false;
+  BEGIN
+    UPDATE public.study_groups SET moderation_status = 'approved' WHERE id = v_study_group_id;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%FORBIDDEN_SELF_MODERATION%' THEN
+      v_caught := true;
+    END IF;
+  END;
+  IF NOT v_caught THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Student A self-approved pending study_group';
+  END IF;
+
+  v_caught := false;
+  BEGIN
+    UPDATE public.project_groups SET moderation_status = 'approved' WHERE id = v_project_group_id;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%FORBIDDEN_SELF_MODERATION%' THEN
+      v_caught := true;
+    END IF;
+  END;
+  IF NOT v_caught THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Student A self-approved pending project_group';
+  END IF;
+
+  v_caught := false;
+  BEGIN
+    UPDATE public.recruitment_posts SET moderation_status = 'approved' WHERE id = v_rec_post_id;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%FORBIDDEN_SELF_MODERATION%' THEN
+      v_caught := true;
+    END IF;
+  END;
+  IF NOT v_caught THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Student A self-approved pending recruitment_post';
+  END IF;
+
+  v_caught := false;
+  BEGIN
+    UPDATE public.study_groups SET moderated_by = v_student_a WHERE id = v_study_group_id;
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%FORBIDDEN_MODERATION_FIELD%' THEN
+      v_caught := true;
+    END IF;
+  END;
+  IF NOT v_caught THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Student A modified moderated_by field';
+  END IF;
+
   -- Switch to Student B: pending groups MUST be hidden
   PERFORM set_config('request.jwt.claim.sub', v_student_b::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_b::text, 'role', 'authenticated')::text, true);
@@ -173,7 +236,7 @@ BEGIN
     RAISE EXCEPTION 'ASSERTION_FAILED: Pending project group leaked to Student B';
   END IF;
 
-  -- Switch to Admin: test mandatory reason on reject, then approve both groups
+  -- Switch to Admin: test mandatory reason on reject, then approve study/project/recruitment
   PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id::text, 'role', 'authenticated')::text, true);
 
@@ -191,6 +254,54 @@ BEGIN
 
   PERFORM public.moderate_entity('study_group', v_study_group_id, 'approve', NULL);
   PERFORM public.moderate_entity('project_group', v_project_group_id, 'approve', NULL);
+  PERFORM public.moderate_entity('recruitment_post', v_rec_post_id, 'approve', NULL);
+
+  -- 4b. Wave 3 Material-Edit Re-Queue: Editing description/summary/content on approved items reverts moderation_status to 'pending'
+  PERFORM set_config('request.jwt.claim.sub', v_student_a::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_a::text, 'role', 'authenticated')::text, true);
+
+  UPDATE public.study_groups SET description = 'Mo ta da chinh sua can duyet lai' WHERE id = v_study_group_id;
+  SELECT moderation_status::text INTO v_status FROM public.study_groups WHERE id = v_study_group_id;
+  IF v_status <> 'pending' THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Editing approved study_group description did not re-queue to pending (got %)', v_status;
+  END IF;
+
+  UPDATE public.project_groups SET summary = 'Tom tat du an da thay doi can admin kiem duyet lai truoc khi hien thi.' WHERE id = v_project_group_id;
+  SELECT moderation_status::text INTO v_status FROM public.project_groups WHERE id = v_project_group_id;
+  IF v_status <> 'pending' THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Editing approved project_group summary did not re-queue to pending (got %)', v_status;
+  END IF;
+
+  UPDATE public.recruitment_posts SET content = 'Noi dung bai tuyen da chinh sua can kiem duyet lai.' WHERE id = v_rec_post_id;
+  SELECT moderation_status::text INTO v_status FROM public.recruitment_posts WHERE id = v_rec_post_id;
+  IF v_status <> 'pending' THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Editing approved recruitment_post content did not re-queue to pending (got %)', v_status;
+  END IF;
+
+  -- Admin re-approves study_group & project_group for capacity & chat tests below
+  PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_admin_id::text, 'role', 'authenticated')::text, true);
+  PERFORM public.moderate_entity('study_group', v_study_group_id, 'approve', NULL);
+  PERFORM public.moderate_entity('project_group', v_project_group_id, 'approve', NULL);
+
+  -- 4c. Wave 3 IDOR Guard: Student A CANNOT call get_recommended_project_groups for Student B
+  PERFORM set_config('request.jwt.claim.sub', v_student_a::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_a::text, 'role', 'authenticated')::text, true);
+
+  v_caught := false;
+  BEGIN
+    PERFORM * FROM public.get_recommended_project_groups(v_student_b, NULL, NULL, 10, 0);
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM LIKE '%FORBIDDEN%' THEN
+      v_caught := true;
+    END IF;
+  END;
+  IF NOT v_caught THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Student A called get_recommended_project_groups for Student B without FORBIDDEN';
+  END IF;
+
+  -- Calling for self succeeds
+  PERFORM * FROM public.get_recommended_project_groups(v_student_a, NULL, NULL, 10, 0);
 
   -- ---------------------------------------------------------------------------
   -- 5. Study Group Capacity & target_reached Guard
@@ -329,6 +440,18 @@ BEGIN
   INSERT INTO public.contact_requests (requester_id, recipient_id, intro_message)
   VALUES (v_student_a, v_student_b, 'Chao ban, minh muon trao doi ve do an.')
   RETURNING id INTO v_contact_req_id;
+
+  -- Wave 3 Guard: Requester A CANNOT directly update contact_requests.status to 'accepted'
+  v_caught := false;
+  BEGIN
+    UPDATE public.contact_requests SET status = 'accepted' WHERE id = v_contact_req_id;
+  EXCEPTION WHEN insufficient_privilege THEN
+    v_caught := true;
+  END;
+  SELECT status::text INTO v_status FROM public.contact_requests WHERE id = v_contact_req_id;
+  IF NOT v_caught OR v_status <> 'pending' THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Requester A bypassed accept_contact_request RPC (status=%)', v_status;
+  END IF;
 
   PERFORM set_config('request.jwt.claim.sub', v_student_b::text, true);
   PERFORM set_config('request.jwt.claims', json_build_object('sub', v_student_b::text, 'role', 'authenticated')::text, true);

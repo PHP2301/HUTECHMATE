@@ -14,12 +14,12 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 ## 2. Cấu hình Supabase Free
 
 1. **Tạo dự án Supabase mới** (chọn Region gần người dùng Việt Nam, ví dụ: `ap-southeast-1` Singapore).
-2. **Đẩy 8 migrations theo đúng thứ tự:**
+2. **Đẩy 9 migrations theo đúng thứ tự:**
    ```bash
    npx supabase link --project-ref <your-project-ref>
    npx supabase db push
    ```
-   Hoặc chạy lần lượt các file trong `supabase/migrations/202612030001_*.sql` đến `202612030008_*.sql` qua Supabase SQL Editor.
+   Hoặc chạy lần lượt các file trong `supabase/migrations/202612030001_*.sql` đến `202612030009_*.sql` qua Supabase SQL Editor (bao gồm `202612030009_wave3_security_hardening.sql`).
 3. **Kiểm tra Realtime Publication:**
    Migration `0007` đã thêm `public.messages` và `public.notifications` vào `supabase_realtime`. Kiểm tra trong **Database -> Publications -> supabase_realtime** để xác nhận 2 bảng này đã được bật.
 4. **Cấu hình Auth URL & Redirect URLs:**
@@ -43,9 +43,10 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 
 ---
 
-## 3. Cấu hình Vercel Hobby
+## 3. Cấu hình Vercel Hobby & GitHub Actions (SHA-256)
 
-1. Kết nối GitHub repository với Vercel (`Import Project`).
+### 3.1 Kết nối qua Vercel Dashboard (Khuyến nghị)
+1. Truy cập **Vercel Dashboard -> Add New -> Project**, chọn **Import Git Repository** và liên kết với repository `PHP2301/HUTECHMATE` (nhánh `main`).
 2. Giữ nguyên cài đặt build mặc định cho Next.js:
    - **Framework Preset:** Next.js
    - **Install Command:** `npm ci`
@@ -60,7 +61,14 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 | `NEXT_PUBLIC_APP_URL` | Có | URL production (ví dụ `https://unimate.vercel.app`) |
 | `ALLOWED_STUDENT_EMAIL_DOMAINS` | Tùy chọn | Ví dụ `hutech.edu.vn` nếu muốn giới hạn domain khi đăng ký |
 
-4. **Import danh mục học phần chính thức:**
+4. **Lưu ý Vercel CLI trên máy Windows (nếu deploy bằng CLI):**
+   - Bản cài global cũ `vercel@50.39.0` tại `C:\Users\ACER\AppData\Roaming\npm\node_modules\vercel` bị thiếu module `@vercel/python-analysis` nên lỗi khi chạy lệnh.
+   - Nếu cần kiểm tra hoặc deploy từ CLI mà không thêm `vercel` vào `package.json`, dùng `npx --yes vercel@latest` (đã xác nhận chạy `Vercel CLI 68.4.0 (native)`), sau đó đăng nhập bằng `npx --yes vercel@latest login`.
+
+5. **Lưu ý GitHub Actions CI cho Repo SHA-256:**
+   - Repository `PHP2301/HUTECHMATE` sử dụng định dạng đối tượng Git **SHA-256**. Workflow `.github/workflows/ci.yml` đã nâng cấp lên `actions/checkout@v5` kèm `GIT_DEFAULT_HASH: sha256` để khắc phục lỗi `mismatched algorithms: client sha1; server sha256` (gặp ở Run `47095811078`).
+
+6. **Import danh mục học phần chính thức:**
    Sau khi deploy và đăng nhập bằng tài khoản Admin, truy cập `/admin/courses` để tải lên `data/unimate_hutech_cntt_courses.csv` qua Wizard 8 bước, hoặc chạy CLI từ máy local với biến môi trường trỏ tới DB mục tiêu:
    ```bash
    npm run import:courses -- --file data/unimate_hutech_cntt_courses.csv
@@ -91,5 +99,6 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 |---|---|---|
 | **BLK-01** | Chưa có tập tin `data/unimate_hutech_cntt_courses.csv` (58 học phần CNTT HUTECH) trong workspace | Chủ dự án bổ sung file CSV vào `data/` và import qua `/admin/courses` hoặc `npm run import:courses` |
 | **BLK-02** | Chưa có thông tin dự án Supabase live (`URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`) và Docker Desktop đang tắt | Cung cấp thông tin Supabase project thật hoặc bật Docker Desktop để chạy `supabase start` & `supabase db push` |
-| **BLK-03** | Chưa cấu hình GitHub remote & CI runner từ xa | Tạo repository GitHub, đẩy nhánh `main` để kích hoạt `.github/workflows/ci.yml` |
-| **BLK-04** | Chưa liên kết Vercel project/credentials | Kết nối repo vào Vercel Hobby, cấu hình env vars ở mục 3 và xác nhận Preview/Production URL |
+| **BLK-03** | GitHub CI Run `47095811078` trên `PHP2301/HUTECHMATE` (repo SHA-256) lỗi checkout `@v4` | Đã sửa `.github/workflows/ci.yml` (`actions/checkout@v5` + `GIT_DEFAULT_HASH: sha256`); chờ Member 01 push lên `main` để ghi nhận run xanh |
+| **BLK-04** | Chưa đăng nhập Vercel (`npx vercel@latest whoami` trả `Logged out`) & global `vercel@50.39.0` hỏng thiếu `@vercel/python-analysis` | Kết nối `PHP2301/HUTECHMATE` qua Vercel Dashboard hoặc dùng `npx --yes vercel@latest login` |
+| **BLK-05** | Supabase mặc định chỉ cấp SMTP thử nghiệm giới hạn thấp | Cấu hình Custom SMTP trong Supabase Auth trước khi mở đăng ký công khai |

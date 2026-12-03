@@ -12,7 +12,9 @@ test.describe("Features & Security Verification", () => {
       const url = `/auth/callback?code=fake-code&next=${encodeURIComponent(target)}`;
       await page.goto(url);
       const currentUrl = new URL(page.url());
-      expect(["http://127.0.0.1:3000", "http://localhost:3000"]).toContain(currentUrl.origin);
+      const expectedOrigin = new URL(process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000").origin;
+      const expectedLocalhostOrigin = expectedOrigin.replace("127.0.0.1", "localhost");
+      expect([expectedOrigin, expectedLocalhostOrigin]).toContain(currentUrl.origin);
       expect(currentUrl.hostname).not.toBe("evil.example.com");
       expect(currentUrl.pathname).toBe("/login");
     }
