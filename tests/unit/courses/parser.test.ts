@@ -9,6 +9,8 @@ import {
   parseRawCourseFile,
   validateAndBuildCourseImportPreview,
   validateImportFileMeta,
+  verifyHutech58CourseChecklist,
+  type Hutech58CourseCheckInput,
 } from "@/features/courses/parser";
 import {
   courseImportRowSchema,
@@ -227,5 +229,142 @@ describe("Course CSV/XLSX Parser & Validation", () => {
     expect(normalizeVietnameseText("Đồ án Tốt Nghiệp CNTT")).toBe("do an tot nghiep cntt");
     expect(matchesVietnameseQuery("Lập trình hướng đối tượng", "huong doi tuong")).toBe(true);
     expect(matchesVietnameseQuery("CMP497 Đồ án tốt nghiệp", "do an tot nghiep")).toBe(true);
+  });
+
+  it("handles long Vietnamese course names and diacritic-insensitive search cleanly", async () => {
+    const longNamesCsv = [
+      "code,name,credits,category",
+      "CMP401,Thực tế doanh nghiệp ngành Công nghệ thông tin,3,internship",
+      "CMP402,Kiểm thử và đảm bảo chất lượng phần mềm,3,core",
+      "CMP497,Đồ án tốt nghiệp ngành Công nghệ thông tin,12,project",
+    ].join("\n");
+
+    const raw = await parseRawCourseFile({
+      fileName: "long-names.csv",
+      content: longNamesCsv,
+    });
+    const preview = validateAndBuildCourseImportPreview({
+      fileName: raw.fileName,
+      fileType: raw.fileType,
+      headers: raw.headers,
+      rawRows: raw.rawRows,
+    });
+
+    expect(preview.canCommit).toBe(true);
+    expect(preview.validRows).toHaveLength(3);
+    expect(preview.validRows[0]?.allowStudyGroup).toBe(false);
+    expect(preview.validRows[1]?.allowStudyGroup).toBe(true);
+    expect(preview.validRows[2]?.linkedProjectType).toBe("graduation");
+
+    expect(
+      matchesVietnameseQuery(
+        "Thực tế doanh nghiệp ngành Công nghệ thông tin",
+        "thuc te doanh nghiep",
+      ),
+    ).toBe(true);
+    expect(
+      matchesVietnameseQuery(
+        "Thực tế doanh nghiệp ngành Công nghệ thông tin",
+        "nganh cong nghe thong tin",
+      ),
+    ).toBe(true);
+    expect(
+      matchesVietnameseQuery(
+        "Kiểm thử và đảm bảo chất lượng phần mềm",
+        "dam bao chat luong",
+      ),
+    ).toBe(true);
+    expect(
+      matchesVietnameseQuery(
+        "Đồ án tốt nghiệp ngành Công nghệ thông tin",
+        "do an tot nghiep nganh cntt",
+      ),
+    ).toBe(false);
+    expect(
+      matchesVietnameseQuery(
+        "Đồ án tốt nghiệp ngành Công nghệ thông tin",
+        "do an tot nghiep nganh cong nghe",
+      ),
+    ).toBe(true);
+  });
+
+  it("verifies all 8 Wave 3 HUTECH 58-course checklist criteria using an in-memory synthetic fixture", () => {
+    // Pure in-memory arithmetic fixture (58 rows = 46x3 + 1x12 - wait: 45x3 + 1x12 + 3x1 + 5x0? Let's compute exact arithmetic:
+    // 45 core courses x 3 credits = 135
+    // + CMP436 (3 credits, specialized) => 138
+    // + CMP497 (12 credits, graduation) => 150 (without PE & Defense)
+    // + 5 PE courses x 1 credit = 5 (total 52 courses, 155 credits)
+    // + 4 GDQP courses x 0 credits = 0 (total 56 courses)
+    // Let's adjust to exactly 58 courses:
+    // 43 core x 3 = 129; 3 elective x 2 = 6; CMP436 = 3; CMP497 = 12 => 48 courses, 150 credits!
+    // + 5 PE x 1 = 5 (53 courses, 155 credits)
+    // + 4 GDQP x 0 = 0 (57 courses)
+    // Need 1 more course without changing 150 credits -> e.g. 42 core x 3 (126) + 4 elective x 2 (8)? Wait: 42*3 + 4*2 = 134, + 3 + 12 = 149!
+    // Try: 40 core x 3 (120) + 7 elective x 2 (14) + 1x1 (1) + CMP436 (3) + CMP497 (12) = 50 courses, 150 credits!
+    // Actually: 41 core x 3 (123) + 6 elective x 2 (12) + CMP436 (3) + CMP497 (12) = 49 courses, 150 credits -> + 5 PE x 1 (5) + 4 GDQP x 0 = 58 courses, 155 credits!
+    const fixture: Hutech58CourseCheckInput[] = [];
+
+    for (let i = 1; i <= 41; i += 1) {
+      fixture.push({
+        code: `SYN_CORE_${String(i).padStart(2, "0")}`,
+        credits: 3,
+        category: "core",
+      });
+    }
+    for (let i = 1; i <= 6; i += 1) {
+      fixture.push({
+        code: `SYN_ELEC_${String(i).padStart(2, "0")}`,
+        credits: 2,
+        category: "elective",
+      });
+    }
+    fixture.push({
+      code: "CMP436",
+      credits: 3,
+      category: "project",
+      linkedProjectType: "specialized",
+    });
+    fixture.push({
+      code: "CMP497",
+      credits: 12,
+      category: "project",
+      linkedProjectType: "graduation",
+    });
+    for (let i = 1; i <= 5; i += 1) {
+      fixture.push({
+        code: `SYN_PE_${i}`,
+        credits: 1,
+        category: "physical_education",
+      });
+    }
+    for (let i = 1; i <= 4; i += 1) {
+      fixture.push({
+        code: `SYN_DEF_${i}`,
+        credits: 0,
+        category: "national_defense",
+      });
+    }
+
+    const result = verifyHutech58CourseChecklist(fixture);
+    expect(result.passed).toBe(true);
+    expect(result.failures).toHaveLength(0);
+    expect(result.metrics).toEqual({
+      totalCourses: 58,
+      uniqueCodes: 58,
+      totalCredits: 155,
+      creditsWithoutPeAndDefense: 150,
+      peCredits: 5,
+      defenseZeroCreditCount: 4,
+      cmp436Credits: 3,
+      cmp436LinkedProjectType: "specialized",
+      cmp497Credits: 12,
+      cmp497LinkedProjectType: "graduation",
+    });
+
+    // Verify failure reporting when criteria are violated
+    const broken = fixture.slice(0, 57);
+    const brokenResult = verifyHutech58CourseChecklist(broken);
+    expect(brokenResult.passed).toBe(false);
+    expect(brokenResult.failures.length).toBeGreaterThan(0);
   });
 });

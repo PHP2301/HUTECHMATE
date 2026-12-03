@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   computeSkillMatchScore,
+  filterEligibleRecommendedGroups,
   formatMatchScoreLabel,
+  PREFERRED_SKILL_WEIGHT,
   rankRecommendedGroups,
+  REQUIRED_SKILL_WEIGHT,
+  type EligibleGroupCandidate,
   type GroupSkillRequirementInput,
 } from "@/features/recommendations/engine";
 
@@ -153,5 +157,110 @@ describe("Explainable Skill-Matching Recommendation Engine (2:1 weights)", () =>
       "group-c", // 71%, older
       "group-b", // null last
     ]);
+  });
+
+  it("Enforces explicit 2:1 weights and excludes full, unapproved, closed, and already-member groups (Wave 3 Sec 5.5)", () => {
+    expect(REQUIRED_SKILL_WEIGHT).toBe(2);
+    expect(PREFERRED_SKILL_WEIGHT).toBe(1);
+
+    // Weight verification: 1 required (2) matched vs 1 required (2) + 1 preferred (1) => 2/3 = 67%
+    const requiredOnlyMatch = computeSkillMatchScore(["s-react"], [react, docker]);
+    expect(requiredOnlyMatch.matchedWeight).toBe(2);
+    expect(requiredOnlyMatch.totalWeight).toBe(3);
+    expect(requiredOnlyMatch.matchScore).toBe(67);
+
+    // Weight verification: 1 preferred (1) matched vs 1 required (2) + 1 preferred (1) => 1/3 = 33%
+    const preferredOnlyMatch = computeSkillMatchScore(["s-docker"], [react, docker]);
+    expect(preferredOnlyMatch.matchedWeight).toBe(1);
+    expect(preferredOnlyMatch.totalWeight).toBe(3);
+    expect(preferredOnlyMatch.matchScore).toBe(33);
+
+    const currentUser = "u-student-1";
+    const candidates: Array<EligibleGroupCandidate & { label: string }> = [
+      {
+        id: "g-eligible",
+        label: "Eligible approved & recruiting with open slot",
+        moderationStatus: "approved",
+        operationalStatus: "recruiting",
+        currentMemberCount: 2,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1", "u-member-2"],
+      },
+      {
+        id: "g-full-count",
+        label: "Full group excluded (currentMemberCount >= maxMembers)",
+        moderationStatus: "approved",
+        operationalStatus: "recruiting",
+        currentMemberCount: 4,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1", "u-m2", "u-m3", "u-m4"],
+      },
+      {
+        id: "g-full-status",
+        label: "Full group excluded (operationalStatus === 'full')",
+        moderationStatus: "approved",
+        operationalStatus: "full",
+        currentMemberCount: 4,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1"],
+      },
+      {
+        id: "g-pending",
+        label: "Unapproved pending group excluded",
+        moderationStatus: "pending",
+        operationalStatus: "recruiting",
+        currentMemberCount: 1,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1"],
+      },
+      {
+        id: "g-rejected",
+        label: "Unapproved rejected group excluded",
+        moderationStatus: "rejected",
+        operationalStatus: "recruiting",
+        currentMemberCount: 1,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1"],
+      },
+      {
+        id: "g-hidden",
+        label: "Unapproved hidden group excluded",
+        moderationStatus: "hidden",
+        operationalStatus: "recruiting",
+        currentMemberCount: 1,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1"],
+      },
+      {
+        id: "g-closed",
+        label: "Closed group excluded",
+        moderationStatus: "approved",
+        operationalStatus: "closed",
+        currentMemberCount: 2,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1"],
+      },
+      {
+        id: "g-cancelled",
+        label: "Cancelled group excluded",
+        moderationStatus: "approved",
+        operationalStatus: "cancelled",
+        currentMemberCount: 1,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1"],
+      },
+      {
+        id: "g-already-member",
+        label: "Already-member group excluded",
+        moderationStatus: "approved",
+        operationalStatus: "recruiting",
+        currentMemberCount: 2,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-1", currentUser],
+      },
+    ];
+
+    const eligible = filterEligibleRecommendedGroups(candidates, currentUser);
+    expect(eligible.map((g) => g.id)).toEqual(["g-eligible"]);
   });
 });

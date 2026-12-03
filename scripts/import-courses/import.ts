@@ -6,6 +6,7 @@ import {
   deduplicateValidatedCourses,
   parseRawCourseFile,
   validateAndBuildCourseImportPreview,
+  verifyHutech58CourseChecklist,
 } from "../../src/features/courses/parser";
 
 interface CliOptions {
@@ -14,6 +15,7 @@ interface CliOptions {
   demo: boolean;
   universityCode: string;
   allowStripGrades: boolean;
+  verifyHutech58: boolean;
 }
 
 function loadLocalEnvFiles(): void {
@@ -54,6 +56,7 @@ function parseCliArgs(argv: ReadonlyArray<string>): CliOptions {
     demo: false,
     universityCode: "HUTECH",
     allowStripGrades: false,
+    verifyHutech58: false,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -66,6 +69,8 @@ function parseCliArgs(argv: ReadonlyArray<string>): CliOptions {
       options.demo = true;
     } else if (arg === "--allow-strip-grades") {
       options.allowStripGrades = true;
+    } else if (arg === "--verify-hutech58") {
+      options.verifyHutech58 = true;
     } else if (arg === "--file" && i + 1 < argv.length) {
       options.filePath = argv[i + 1] ?? null;
       i += 1;
@@ -160,6 +165,20 @@ async function main(): Promise<void> {
 
   const deduplicated = deduplicateValidatedCourses(preview.validRows);
   const skippedCount = preview.validRows.length - deduplicated.length;
+
+  if (options.verifyHutech58) {
+    const checklist = verifyHutech58CourseChecklist(deduplicated);
+    console.log("=== HUTECH 58-Course Acceptance Checklist ===");
+    for (const item of checklist.criteria) {
+      console.log(
+        `  [${item.passed ? "PASS" : "FAIL"}] ${item.label} (ky vong: ${item.expected} | thuc te: ${item.actual})`,
+      );
+    }
+    if (!checklist.passed) {
+      console.error("Loi: Tep khong dat du 8 tieu chi nghiem thu 58 mon HUTECH CNTT.");
+      process.exit(1);
+    }
+  }
 
   if (options.dryRun) {
     console.log(

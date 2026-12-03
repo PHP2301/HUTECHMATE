@@ -647,3 +647,166 @@ export function buildCourseUpsertPayload(
     is_active: true,
   }));
 }
+
+export interface Hutech58CourseCheckInput {
+  code: string;
+  credits: number;
+  category: CourseCategory;
+  linkedProjectType?: ProjectType | null;
+}
+
+export interface Hutech58ChecklistCriterion {
+  id: string;
+  label: string;
+  passed: boolean;
+  expected: string;
+  actual: string;
+}
+
+export interface Hutech58ChecklistResult {
+  passed: boolean;
+  metrics: {
+    totalCourses: number;
+    uniqueCodes: number;
+    totalCredits: number;
+    creditsWithoutPeAndDefense: number;
+    peCredits: number;
+    defenseZeroCreditCount: number;
+    cmp436Credits: number | null;
+    cmp436LinkedProjectType: ProjectType | null;
+    cmp497Credits: number | null;
+    cmp497LinkedProjectType: ProjectType | null;
+  };
+  criteria: Hutech58ChecklistCriterion[];
+  failures: string[];
+}
+
+/**
+ * Verifies the 8 Wave 3 Section 5.1 numeric & policy acceptance criteria for the
+ * official 58-course HUTECH CNTT curriculum dataset once supplied (`BLK-01`).
+ */
+export function verifyHutech58CourseChecklist(
+  courses: ReadonlyArray<Hutech58CourseCheckInput>,
+): Hutech58ChecklistResult {
+  const totalCourses = courses.length;
+  const uniqueCodeSet = new Set<string>();
+  let totalCredits = 0;
+  let creditsWithoutPeAndDefense = 0;
+  let peCredits = 0;
+  let defenseZeroCreditCount = 0;
+
+  let cmp436Credits: number | null = null;
+  let cmp436LinkedProjectType: ProjectType | null = null;
+  let cmp497Credits: number | null = null;
+  let cmp497LinkedProjectType: ProjectType | null = null;
+
+  for (const course of courses) {
+    const code = course.code.trim().toUpperCase();
+    uniqueCodeSet.add(code);
+    totalCredits += course.credits;
+
+    if (course.category === "physical_education") {
+      peCredits += course.credits;
+    } else if (course.category === "national_defense") {
+      if (course.credits === 0) {
+        defenseZeroCreditCount += 1;
+      }
+    } else {
+      creditsWithoutPeAndDefense += course.credits;
+    }
+
+    const resolvedLinked =
+      course.linkedProjectType ??
+      resolveCoursePolicy(code, course.category).linkedProjectType;
+
+    if (code === "CMP436") {
+      cmp436Credits = course.credits;
+      cmp436LinkedProjectType = resolvedLinked;
+    } else if (code === "CMP497") {
+      cmp497Credits = course.credits;
+      cmp497LinkedProjectType = resolvedLinked;
+    }
+  }
+
+  const uniqueCodes = uniqueCodeSet.size;
+  const criteria: Hutech58ChecklistCriterion[] = [
+    {
+      id: "total_courses",
+      label: "Tổng số học phần đúng 58",
+      passed: totalCourses === 58,
+      expected: "58",
+      actual: String(totalCourses),
+    },
+    {
+      id: "unique_codes",
+      label: "Số mã học phần duy nhất đúng 58",
+      passed: uniqueCodes === 58,
+      expected: "58",
+      actual: String(uniqueCodes),
+    },
+    {
+      id: "total_credits",
+      label: "Tổng số tín chỉ toàn CTĐT đúng 155",
+      passed: totalCredits === 155,
+      expected: "155",
+      actual: String(totalCredits),
+    },
+    {
+      id: "credits_without_pe_defense",
+      label: "Tổng tín chỉ không tính GDTC & GDQP đúng 150",
+      passed: creditsWithoutPeAndDefense === 150,
+      expected: "150",
+      actual: String(creditsWithoutPeAndDefense),
+    },
+    {
+      id: "pe_credits",
+      label: "Tổng tín chỉ Giáo dục thể chất đúng 5",
+      passed: peCredits === 5,
+      expected: "5",
+      actual: String(peCredits),
+    },
+    {
+      id: "defense_zero_credit_count",
+      label: "Số học phần Giáo dục quốc phòng 0 tín chỉ đúng 4",
+      passed: defenseZeroCreditCount === 4,
+      expected: "4",
+      actual: String(defenseZeroCreditCount),
+    },
+    {
+      id: "cmp436_specialized",
+      label: "CMP436 tồn tại với 3 tín chỉ và linkedProjectType = 'specialized'",
+      passed: cmp436Credits === 3 && cmp436LinkedProjectType === "specialized",
+      expected: "credits=3, linkedProjectType=specialized",
+      actual: `credits=${String(cmp436Credits)}, linkedProjectType=${String(cmp436LinkedProjectType)}`,
+    },
+    {
+      id: "cmp497_graduation",
+      label: "CMP497 tồn tại với 12 tín chỉ và linkedProjectType = 'graduation'",
+      passed: cmp497Credits === 12 && cmp497LinkedProjectType === "graduation",
+      expected: "credits=12, linkedProjectType=graduation",
+      actual: `credits=${String(cmp497Credits)}, linkedProjectType=${String(cmp497LinkedProjectType)}`,
+    },
+  ];
+
+  const failures = criteria
+    .filter((c) => !c.passed)
+    .map((c) => `${c.label} (kỳ vọng: ${c.expected}, thực tế: ${c.actual})`);
+
+  return {
+    passed: failures.length === 0,
+    metrics: {
+      totalCourses,
+      uniqueCodes,
+      totalCredits,
+      creditsWithoutPeAndDefense,
+      peCredits,
+      defenseZeroCreditCount,
+      cmp436Credits,
+      cmp436LinkedProjectType,
+      cmp497Credits,
+      cmp497LinkedProjectType,
+    },
+    criteria,
+    failures,
+  };
+}

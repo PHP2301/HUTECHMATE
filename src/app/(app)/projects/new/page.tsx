@@ -6,7 +6,6 @@ import { getMyFullProfile, getProfileReferenceData } from "@/features/profile/qu
 import { CreateProjectGroupForm } from "@/features/project-groups/components/create-project-group-form";
 import { requireAuthPage } from "@/lib/auth/guards";
 import type { ProjectType } from "@/types/database";
-import { FolderKanban } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +23,11 @@ export default async function NewProjectGroupPage({
 }: NewProjectGroupPageProps) {
   const user = await requireAuthPage("/login?next=/projects/new");
   const params = await searchParams;
-  const rawType = readSingleParam(params.type);
-  const initialProjectType: ProjectType =
-    rawType === "graduation" ? "graduation" : "specialized";
+  const initialType: ProjectType =
+    readSingleParam(params.type) === "graduation" ? "graduation" : "specialized";
   const initialCourseId = readSingleParam(params.courseId);
 
-  const [refData, fullProfile, projectCoursesRes] = await Promise.all([
+  const [refData, myProfile, projectCoursesResult] = await Promise.all([
     getProfileReferenceData(),
     getMyFullProfile(user.userId),
     listCourses({ category: "project", page: 1, pageSize: 50 }),
@@ -39,19 +37,18 @@ export default async function NewProjectGroupPage({
     <PageTransition className="space-y-6">
       <PageHeader
         breadcrumbs={[
-          { label: "Nhóm đồ án", href: `/projects?type=${initialProjectType}` },
-          { label: "Tạo nhóm mới" },
+          { label: "Đồ án", href: `/projects?type=${initialType}` },
+          { label: "Tạo nhóm đồ án" },
         ]}
-        title="Tạo nhóm đồ án mới"
-        description="Khai báo định hướng đề tài, vai trò cần tuyển và kỹ năng yêu cầu để kết nối sinh viên phù hợp."
+        title="Khởi tạo nhóm đồ án mới"
+        description="Thiết lập thông tin đề tài, vai trò đang thiếu và kỹ năng yêu cầu để tìm thành viên phù hợp."
       />
 
       {refData.majors.length === 0 || refData.terms.length === 0 ? (
         <EmptyState
-          icon={FolderKanban}
           title="Chưa có dữ liệu ngành học hoặc học kỳ"
-          description="Hệ thống cần dữ liệu ngành học và học kỳ hoạt động trước khi tạo nhóm đồ án."
-          actionLabel="Quay lại Nhóm đồ án"
+          description="Hệ thống cần dữ liệu tham chiếu ngành học và học kỳ trước khi tạo nhóm đồ án."
+          actionLabel="Quay lại danh sách Đồ án"
           actionHref="/projects"
         />
       ) : (
@@ -59,9 +56,9 @@ export default async function NewProjectGroupPage({
           majors={refData.majors}
           terms={refData.terms}
           skills={refData.skills}
-          projectCourses={projectCoursesRes.items}
-          initialProjectType={initialProjectType}
-          initialMajorId={fullProfile.profile?.major_id ?? ""}
+          projectCourses={projectCoursesResult.items}
+          initialType={initialType}
+          initialMajorId={myProfile.profile?.major_id ?? ""}
           initialCourseId={initialCourseId}
         />
       )}

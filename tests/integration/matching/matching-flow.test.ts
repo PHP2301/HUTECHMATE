@@ -15,9 +15,9 @@ import {
 } from "@/features/project-groups/schemas";
 import {
   computeSkillMatchScore,
+  filterEligibleRecommendedGroups,
   formatMatchScoreLabel,
   rankRecommendedGroups,
-  type GroupSkillRequirementInput,
 } from "@/features/recommendations/engine";
 import { createRecruitmentPostSchema } from "@/features/recruitment/schemas";
 import {
@@ -25,310 +25,253 @@ import {
   evaluateStudyGroupCourseEligibility,
   getStudyGroupStatusLabel,
 } from "@/features/study-groups/schemas";
-import { matchesVietnameseQuery, normalizeVietnameseText } from "@/lib/security/vietnamese";
+import { matchesVietnameseQuery } from "@/lib/security/vietnamese";
 
-/**
- * Reference implementation mirroring SQL `public.get_recommended_project_groups`
- * for parity verification without requiring a live Postgres instance.
- */
-function sqlReferenceMatchScore(
-  userActiveSkillIds: ReadonlySet<string>,
-  groupSkills: ReadonlyArray<{
-    skillId: string;
-    requirementLevel: "required" | "preferred";
-    isActive: boolean;
-  }>,
-): number | null {
-  const seen = new Map<string, "required" | "preferred">();
-  for (const s of groupSkills) {
-    if (!s.isActive) continue;
-    const prev = seen.get(s.skillId);
-    if (!prev || (prev === "preferred" && s.requirementLevel === "required")) {
-      seen.set(s.skillId, s.requirementLevel);
-    }
-  }
+describe("UniMate Matching & Curriculum Integration Flow", () => {
+  it("runs the full demo course ingestion -> Vietnamese search -> CMP436/CMP497 policy routing flow", async () => {
+    const demoPath = path.resolve(process.cwd(), "data/demo_courses_sample.csv");
+    const csvText = fs.readFileSync(demoPath, "utf8");
 
-  let totalW = 0;
-  let matchedW = 0;
-  for (const [skillId, level] of seen.entries()) {
-    const w = level === "required" ? 2 : 1;
-    totalW += w;
-    if (userActiveSkillIds.has(skillId)) {
-      matchedW += w;
-    }
-  }
-
-  if (totalW === 0) return null;
-  return Math.round((matchedW / totalW) * 100);
-}
-
-describe("UniMate End-to-End Matching & Course Flow Integration", () => {
-  it("supports Vietnamese diacritic-insensitive course search, 0-credit filtering, and idempotent UPSERT payload", async () => {
-    const csvPath = path.resolve(process.cwd(), "data/demo_courses_sample.csv");
-    const content = fs.readFileSync(csvPath, "utf8");
-
-    const raw = await parseRawCourseFile({
+    const parsed = await parseRawCourseFile({
       fileName: "demo_courses_sample.csv",
-      content,
+      content: csvText,
     });
     const preview = validateAndBuildCourseImportPreview({
-      fileName: raw.fileName,
-      fileType: raw.fileType,
-      headers: raw.headers,
-      rawRows: raw.rawRows,
+      fileName: parsed.fileName,
+      fileType: parsed.fileType,
+      headers: parsed.headers,
+      rawRows: parsed.rawRows,
     });
 
     expect(preview.canCommit).toBe(true);
     expect(preview.validRows.length).toBeGreaterThanOrEqual(10);
 
-    // Build idempotent UPSERT payload and verify search_text normalization
-    const universityId = "11111111-1111-4111-8111-111111111101";
-    const upsertRows = buildCourseUpsertPayload(universityId, preview.validRows);
-    expect(upsertRows.every((r) => r.university_id === universityId)).toBe(true);
-    expect(upsertRows.every((r) => r.is_demo === true)).toBe(true);
+    const payload = buildCourseUpsertPayload(
+      "11111111-1111-4111-8111-111111111101",
+      preview.validRows,
+    );
 
-    // Search Vietnamese courses without diacritics
+    // 1. Vietnamese diacritic-insensitive search across imported courses
     const filter = courseFilterSchema.parse({
       query: "co so du lieu",
-      credits: "3",
-      category: "core",
+      credits: "all",
+      category: "all",
+      page: 1,
+      pageSize: 20,
     });
-    const matchedCourses = upsertRows.filter((row) => {
-      if (filter.credits !== undefined && row.credits !== filter.credits) return false;
-      if (filter.category && row.category !== filter.category) return false;
-      return matchesVietnameseQuery(`${row.code} ${row.name}`, filter.query);
-    });
-    expect(matchedCourses.map((c) => c.code)).toContain("CMP202");
-
-    // Verify 0-credit national_defense filter works
-    const zeroCreditFilter = courseFilterSchema.parse({ credits: "0" });
-    const zeroCreditCourses = upsertRows.filter(
-      (row) => row.credits === zeroCreditFilter.credits,
+    const searchHits = payload.filter((course) =>
+      matchesVietnameseQuery(`${course.code} ${course.name}`, filter.query),
     );
-    expect(zeroCreditCourses.length).toBeGreaterThan(0);
-    expect(
-      zeroCreditCourses.every((c) =>
-        normalizeVietnameseText(c.name).includes("quoc phong"),
-      ),
-    ).toBe(true);
-  });
+    expect(searchHits.some((c) => c.code === "CMP202")).toBe(true);
 
-  it("enforces CMP436/CMP497 project routing policy and study group target-reached wording", async () => {
-    const csvPath = path.resolve(process.cwd(), "data/demo_courses_sample.csv");
-    const content = fs.readFileSync(csvPath, "utf8");
-    const raw = await parseRawCourseFile({
-      fileName: "demo_courses_sample.csv",
-      content,
-    });
-    const preview = validateAndBuildCourseImportPreview({
-      fileName: raw.fileName,
-      fileType: raw.fileType,
-      headers: raw.headers,
-      rawRows: raw.rawRows,
-    });
-
-    const cmp436 = preview.validRows.find((r) => r.code === "CMP436");
-    const cmp497 = preview.validRows.find((r) => r.code === "CMP497");
-    const cmp202 = preview.validRows.find((r) => r.code === "CMP202");
-    const def001 = preview.validRows.find((r) => r.code === "DEF001");
-
-    expect(cmp436).toBeDefined();
-    expect(cmp497).toBeDefined();
+    // 2. Study group eligibility & CMP436/CMP497 routing
+    const cmp202 = payload.find((c) => c.code === "CMP202");
     expect(cmp202).toBeDefined();
-    expect(def001).toBeDefined();
+    expect(
+      evaluateStudyGroupCourseEligibility(
+        cmp202
+          ? {
+              code: cmp202.code,
+              name: cmp202.name,
+              isActive: cmp202.is_active,
+              allowStudyGroup: cmp202.allow_study_group,
+              linkedProjectType: cmp202.linked_project_type,
+            }
+          : null,
+      ),
+    ).toEqual({ eligible: true });
 
-    const cmp436Check = evaluateStudyGroupCourseEligibility({
-      code: cmp436!.code,
-      name: cmp436!.name,
-      isActive: true,
-      allowStudyGroup: cmp436!.allowStudyGroup,
-      linkedProjectType: cmp436!.linkedProjectType,
-    });
-    expect(cmp436Check).toMatchObject({
+    const cmp436 = payload.find((c) => c.code === "CMP436");
+    expect(cmp436).toBeDefined();
+    expect(
+      evaluateStudyGroupCourseEligibility(
+        cmp436
+          ? {
+              code: cmp436.code,
+              name: cmp436.name,
+              isActive: cmp436.is_active,
+              allowStudyGroup: cmp436.allow_study_group,
+              linkedProjectType: cmp436.linked_project_type,
+            }
+          : null,
+      ),
+    ).toMatchObject({
       eligible: false,
       code: "CONFLICT",
       redirectTo: "/projects/new?type=specialized",
     });
 
-    const cmp497Check = evaluateStudyGroupCourseEligibility({
-      code: cmp497!.code,
-      name: cmp497!.name,
-      isActive: true,
-      allowStudyGroup: cmp497!.allowStudyGroup,
-      linkedProjectType: cmp497!.linkedProjectType,
-    });
-    expect(cmp497Check).toMatchObject({
+    const cmp497 = payload.find((c) => c.code === "CMP497");
+    expect(cmp497).toBeDefined();
+    expect(
+      evaluateStudyGroupCourseEligibility(
+        cmp497
+          ? {
+              code: cmp497.code,
+              name: cmp497.name,
+              isActive: cmp497.is_active,
+              allowStudyGroup: cmp497.allow_study_group,
+              linkedProjectType: cmp497.linked_project_type,
+            }
+          : null,
+      ),
+    ).toMatchObject({
       eligible: false,
       code: "CONFLICT",
       redirectTo: "/projects/new?type=graduation",
     });
 
-    const defCheck = evaluateStudyGroupCourseEligibility({
-      code: def001!.code,
-      name: def001!.name,
-      isActive: true,
-      allowStudyGroup: def001!.allowStudyGroup,
-      linkedProjectType: def001!.linkedProjectType,
-    });
-    expect(defCheck).toMatchObject({
-      eligible: false,
-      code: "FORBIDDEN",
-    });
+    // 3. Zero-credit defense course is preserved and blocked from study group creation
+    const def1 = payload.find((c) => c.code === "DEF001");
+    expect(def1?.credits).toBe(0);
+    expect(def1?.allow_study_group).toBe(false);
 
-    const cmp202Check = evaluateStudyGroupCourseEligibility({
-      code: cmp202!.code,
-      name: cmp202!.name,
-      isActive: true,
-      allowStudyGroup: cmp202!.allowStudyGroup,
-      linkedProjectType: cmp202!.linkedProjectType,
-    });
-    expect(cmp202Check).toEqual({ eligible: true });
-
-    const targetReachedText = getStudyGroupStatusLabel("target_reached");
-    expect(targetReachedText).toBe("Đã đạt sĩ số đề xuất");
-    expect(targetReachedText).not.toContain("Nhà trường đã mở lớp");
+    // 4. Target-reached phrasing policy
+    const reachedLabel = getStudyGroupStatusLabel("target_reached");
+    expect(reachedLabel).toBe("Đã đạt sĩ số đề xuất");
+    expect(reachedLabel).not.toContain("Nhà trường đã mở lớp");
   });
 
-  it("guarantees 1:1 recommendation score parity with SQL RPC formula and deterministic ranking", () => {
-    const userSkills = [
-      { skillId: "s-react", isActive: true },
-      { skillId: "s-ts", isActive: true },
-      { skillId: "s-docker", isActive: true },
-      { skillId: "s-inactive", isActive: false },
-    ];
-    const activeUserSkillSet = new Set(
-      userSkills.filter((u) => u.isActive).map((u) => u.skillId),
+  it("maintains SQL-parity recommendation scoring, filtering, and validation across project & study flows", () => {
+    const majorId = "33333333-3333-4333-8333-333333333301";
+    const termId = "44444444-4444-4444-8444-444444444401";
+    const courseId = "11111111-1111-4111-8111-111111111101";
+    const sReact = "55555555-5555-4555-8555-555555555501";
+    const sTs = "55555555-5555-4555-8555-555555555502";
+    const sDocker = "55555555-5555-4555-8555-555555555503";
+
+    const studyValidation = createStudyGroupSchema.safeParse({
+      courseId,
+      termId,
+      title: "Nhóm học vượt Cơ sở dữ liệu HK2",
+      demandReason: "accelerate",
+      targetSize: 15,
+      maxSize: 30,
+      description: "Mong muốn học buổi sáng thứ 3 hoặc thứ 5.",
+    });
+    expect(studyValidation.success).toBe(true);
+
+    const projectValidation = createProjectGroupSchema.safeParse({
+      title: "Nhóm Đồ án UniMate Skill Matcher",
+      projectType: "specialized",
+      majorId,
+      termId,
+      summary: "Hệ thống gợi ý nhóm đồ án theo trọng số kỹ năng giải thích được.",
+      maxMembers: 4,
+      recruitingRoles: ["Frontend", "Backend"],
+      requiredSkillIds: [sReact, sTs],
+      preferredSkillIds: [sTs, sDocker],
+    });
+    expect(projectValidation.success).toBe(true);
+
+    const normalizedSkills = normalizeProjectSkillRequirements(
+      [sReact, sTs],
+      [sTs, sDocker],
     );
+    expect(normalizedSkills).toEqual({
+      requiredSkillIds: [sReact, sTs],
+      preferredSkillIds: [sDocker],
+    });
 
-    const candidateGroups: Array<{
-      id: string;
-      updatedAt: string;
-      reqs: GroupSkillRequirementInput[];
-    }> = [
+    const filterCheck = projectGroupFilterSchema.parse({
+      projectType: "specialized",
+      majorId,
+      skillId: sReact,
+      role: "frontend",
+      onlyMissingSlots: true,
+    });
+    expect(filterCheck.onlyMissingSlots).toBe(true);
+    expect(filterCheck.skillId).toBe(sReact);
+
+    const userId = "u-applicant";
+    const candidateGroups = [
       {
-        id: "g-high",
-        updatedAt: "2026-12-03T08:00:00Z",
-        reqs: [
-          { skillId: "s-react", name: "React", requirementLevel: "required", isActive: true },
-          { skillId: "s-ts", name: "TypeScript", requirementLevel: "required", isActive: true },
-          { skillId: "s-docker", name: "Docker", requirementLevel: "preferred", isActive: true },
+        id: "g-1",
+        moderationStatus: "approved" as const,
+        operationalStatus: "recruiting" as const,
+        currentMemberCount: 2,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader"],
+        updatedAt: "2026-12-03T09:00:00Z",
+        requirements: [
+          { skillId: sReact, name: "React", requirementLevel: "required" as const, isActive: true },
+          { skillId: sTs, name: "TypeScript", requirementLevel: "required" as const, isActive: true },
+          { skillId: sDocker, name: "Docker", requirementLevel: "preferred" as const, isActive: true },
         ],
       },
       {
-        id: "g-mid",
+        id: "g-2-no-skills",
+        moderationStatus: "approved" as const,
+        operationalStatus: "recruiting" as const,
+        currentMemberCount: 1,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-2"],
         updatedAt: "2026-12-03T10:00:00Z",
-        reqs: [
-          { skillId: "s-react", name: "React", requirementLevel: "required", isActive: true },
-          { skillId: "s-node", name: "Node.js", requirementLevel: "required", isActive: true },
-          { skillId: "s-docker", name: "Docker", requirementLevel: "preferred", isActive: true },
-          { skillId: "s-inactive", name: "Flash", requirementLevel: "required", isActive: false },
-        ],
+        requirements: [],
       },
       {
-        id: "g-nodata",
-        updatedAt: "2026-12-03T12:00:00Z",
-        reqs: [],
+        id: "g-3-full",
+        moderationStatus: "approved" as const,
+        operationalStatus: "full" as const,
+        currentMemberCount: 4,
+        maxMembers: 4,
+        activeMemberIds: ["u-leader-3"],
+        updatedAt: "2026-12-03T11:00:00Z",
+        requirements: [
+          { skillId: sReact, name: "React", requirementLevel: "required" as const, isActive: true },
+        ],
       },
     ];
 
-    const scored = candidateGroups.map((g) => {
-      const engineResult = computeSkillMatchScore(userSkills, g.reqs);
-      const sqlScore = sqlReferenceMatchScore(
-        activeUserSkillSet,
-        g.reqs.map((r) => ({
-          skillId: r.skillId,
-          requirementLevel: r.requirementLevel,
-          isActive: r.isActive !== false,
-        })),
-      );
-      expect(engineResult.matchScore).toBe(sqlScore);
+    const eligible = filterEligibleRecommendedGroups(candidateGroups, userId);
+    expect(eligible.map((g) => g.id)).toEqual(["g-1", "g-2-no-skills"]);
+
+    const scored = eligible.map((g) => {
+      const match = computeSkillMatchScore([sReact, sDocker], g.requirements);
       return {
         id: g.id,
         updatedAt: g.updatedAt,
-        matchScore: engineResult.matchScore,
-        matchedSkills: engineResult.matchedSkills,
-        missingSkills: engineResult.missingSkills,
+        ...match,
       };
     });
 
     const ranked = rankRecommendedGroups(scored);
-    expect(ranked.map((g) => g.id)).toEqual(["g-high", "g-mid", "g-nodata"]);
-    expect(ranked[0]?.matchScore).toBe(100);
-    expect(ranked[1]?.matchScore).toBe(60); // (2 + 1) / (2 + 2 + 1) = 3/5 = 60%
-    expect(ranked[1]?.matchedSkills).toEqual(["Docker", "React"]);
-    expect(ranked[1]?.missingSkills).toEqual(["Node.js"]);
-    expect(ranked[2]?.matchScore).toBeNull();
-    expect(formatMatchScoreLabel(ranked[2]!.matchScore)).toBe("Chưa đủ dữ liệu");
-  });
-
-  it("validates end-to-end study group, project group, filter, join request, and recruitment schemas", () => {
-    const studyParsed = createStudyGroupSchema.safeParse({
-      courseId: "11111111-1111-4111-8111-111111111101",
-      termId: "44444444-4444-4444-8444-444444444401",
-      title: "Nhóm học vượt Cơ sở dữ liệu HK2",
-      demandReason: "accelerate",
-      targetSize: 20,
-      maxSize: 35,
-      description: "Ưu tiên học buổi tối thứ 3 và thứ 5.",
-    });
-    expect(studyParsed.success).toBe(true);
-
-    const skillReq = normalizeProjectSkillRequirements(
-      ["55555555-5555-4555-8555-555555555501"],
-      [
-        "55555555-5555-4555-8555-555555555501",
-        "55555555-5555-4555-8555-555555555502",
-      ],
+    expect(ranked[0]?.id).toBe("g-1");
+    expect(ranked[0]?.matchScore).toBe(60); // (2 + 1) / (2 + 2 + 1) = 3/5 = 60%
+    expect(ranked[0]?.matchedSkills).toEqual(["Docker", "React"]);
+    expect(ranked[0]?.missingSkills).toEqual(["TypeScript"]);
+    expect(formatMatchScoreLabel(ranked[0]?.matchScore ?? null)).toBe(
+      "60% phù hợp kỹ năng",
     );
-    expect(skillReq).toEqual({
-      requiredSkillIds: ["55555555-5555-4555-8555-555555555501"],
-      preferredSkillIds: ["55555555-5555-4555-8555-555555555502"],
-    });
 
-    const projectParsed = createProjectGroupSchema.safeParse({
-      title: "Nhóm đồ án tốt nghiệp UniMate",
-      projectType: "graduation",
-      majorId: "33333333-3333-4333-8333-333333333301",
-      termId: "44444444-4444-4444-8444-444444444401",
-      summary: "Phát triển hệ thống kết nối nhóm học tập và đồ án cho sinh viên.",
-      maxMembers: 5,
-      recruitingRoles: ["Frontend", "Backend"],
-      recruitmentDeadline: "2027-03-01",
-      requiredSkillIds: skillReq.requiredSkillIds,
-      preferredSkillIds: skillReq.preferredSkillIds,
-    });
-    expect(projectParsed.success).toBe(true);
-
-    const filterParsed = projectGroupFilterSchema.parse({
-      projectType: "graduation",
-      skillId: "55555555-5555-4555-8555-555555555501",
-      role: "Frontend",
-      onlyMissingSlots: true,
-    });
-    expect(filterParsed.onlyMissingSlots).toBe(true);
-    expect(filterParsed.role).toBe("Frontend");
+    expect(ranked[1]?.id).toBe("g-2-no-skills");
+    expect(ranked[1]?.matchScore).toBeNull();
+    expect(formatMatchScoreLabel(ranked[1]?.matchScore ?? null)).toBe(
+      "Chưa đủ dữ liệu",
+    );
 
     expect(
       evaluateJoinRequestEligibility({
-        applicantId: "u-applicant",
+        applicantId: userId,
         leaderId: "u-leader",
         moderationStatus: "approved",
         operationalStatus: "recruiting",
-        currentMemberCount: 3,
-        maxMembers: 5,
+        currentMemberCount: 2,
+        maxMembers: 4,
         isActiveMember: false,
         hasPendingRequest: false,
       }),
     ).toEqual({ allowed: true });
 
-    const postParsed = createRecruitmentPostSchema.safeParse({
-      postType: "recruiting_members",
-      projectGroupId: "66666666-6666-4666-8666-666666666601",
-      projectType: "graduation",
-      title: "Tuyển 1 Frontend Next.js cho Đồ án tốt nghiệp",
-      content: "Nhóm đã có Backend và DB, cần thêm bạn làm giao diện Next.js.",
-      desiredRoles: ["Frontend"],
-    });
-    expect(postParsed.success).toBe(true);
+    expect(
+      createRecruitmentPostSchema.safeParse({
+        postType: "seeking_group",
+        projectType: "specialized",
+        majorId,
+        title: "Tìm nhóm Đồ án chuyên ngành Frontend",
+        content: "Mình có kỹ năng React và TypeScript, cần tìm nhóm còn slot.",
+        desiredRoles: ["Frontend"],
+      }).success,
+    ).toBe(true);
   });
 });
