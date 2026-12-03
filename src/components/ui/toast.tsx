@@ -16,6 +16,7 @@ export interface ToastInput {
 interface ToastRecord extends ToastInput {
   id: string;
   variant: ToastVariant;
+  exiting?: boolean;
 }
 
 interface ToastContextValue {
@@ -76,12 +77,22 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 
   const dismiss = React.useCallback((id: string) => {
+    if (timersRef.current.has(`${id}:exit`)) {
+      return;
+    }
     const timer = timersRef.current.get(id);
     if (timer) {
       clearTimeout(timer);
       timersRef.current.delete(id);
     }
-    setToasts((prev) => prev.filter((item) => item.id !== id));
+    setToasts((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, exiting: true } : item)),
+    );
+    const exitTimer = setTimeout(() => {
+      timersRef.current.delete(`${id}:exit`);
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    }, 160);
+    timersRef.current.set(`${id}:exit`, exitTimer);
   }, []);
 
   const toast = React.useCallback(
@@ -130,7 +141,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role={item.variant === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex items-start gap-2.5 rounded-xl border p-3.5 shadow-md motion-safe:slide-in",
+              "pointer-events-auto flex items-start gap-2.5 rounded-xl border p-3.5 shadow-md",
+              item.exiting ? "motion-safe:slide-out" : "motion-safe:slide-in",
               variantStyles[item.variant],
             )}
           >

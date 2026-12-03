@@ -32,7 +32,7 @@ export function CourseRowCard({
         className,
       )}
     >
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="primary" className="font-mono">
             {course.code}
@@ -50,9 +50,10 @@ export function CourseRowCard({
 
         <Link
           href={detailHref}
-          className="block break-words rounded text-base font-semibold text-[#0F172A] hover:text-[#2563EB] transition-colors"
+          title={course.name}
+          className="block break-words rounded text-base font-semibold leading-snug text-[#0F172A] hover:text-[#2563EB] transition-colors"
         >
-          {course.name}
+          <span className="line-clamp-2">{course.name}</span>
         </Link>
 
         <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B]">
@@ -78,12 +79,12 @@ export function CourseRowCard({
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <Button asChild variant="outline" size="sm">
-          <Link href={detailHref}>Xem chi tiết</Link>
+          <Link href={detailHref}>Xem nhóm</Link>
         </Button>
         {(course.allowStudyGroup || isProjectCourse) && (
           <Button asChild size="sm">
             <Link href={resolvedCreateHref}>
-              <span>{isProjectCourse ? "Tìm nhóm đồ án" : "Mở nhóm"}</span>
+              <span>{isProjectCourse ? "Tìm nhóm đồ án" : "Tạo nhóm"}</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
             </Link>
           </Button>

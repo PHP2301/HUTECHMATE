@@ -237,7 +237,7 @@ export function AppSidebar({
     <aside
       aria-label="Thanh bên ứng dụng"
       className={cn(
-        "hidden shrink-0 flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] transition-[width] duration-200 lg:flex",
+        "hidden shrink-0 flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] motion-safe:transition-[width] motion-safe:duration-200 lg:flex",
         collapsed ? "w-[72px]" : "w-64",
       )}
     >
