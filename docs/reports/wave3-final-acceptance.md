@@ -64,15 +64,15 @@ Môi trường đo: `http://127.0.0.1:3016` (Next.js production build `next star
 - **Số lượng SQL migrations:** `9` (`202612030001`..`202612030009`).
 - **Số lượng học phần thật trong DB:** `0` (`BLK-01` & `BLK-02` đang mở; `data/unimate_hutech_cntt_courses.csv` chưa có trong `d:\PTPMMNM\data\`).
 - **Ảnh chụp giao diện thực tế:** `26` ảnh PNG tại `docs/reports/screenshots/` (đã chạy lại thành công trong Wave 3 E2E).
-- **GitHub Actions Workflow Run URL:** *(Sẽ cập nhật ngay sau bước push Wave 3 lên `main` và kiểm tra kết quả thực tế từ GitHub API.)*
+- **GitHub Actions Workflow Run URL (ĐÃ XÁC MINH THỰC TẾ):** https://github.com/PHP2301/HUTECHMATE/actions/runs/47098448990 — `status: completed`, `conclusion: success` (Commit `4bc529fd301b1bf34e145c59c0cfdea6ecd1cec6c60a32744204a74656c63683`; toàn bộ 8 bước Checkout, Setup Node 24, `npm ci`, ESLint, Typecheck, Vitest, Build đều `success`).
 - **Vercel Preview URL:** Chưa có (`BLK-04` — `npx --yes vercel@latest whoami` trả về `Logged out`).
 
-### Danh sách Blocker Còn Tồn Tại & Thao tác Chủ Dự Án Cần Thực Hiện
+### Danh sách Blocker & Trạng thái Đóng Blocker
 
-| Mã | Trạng thái | Thao tác cần chủ dự án thực hiện |
+| Mã | Trạng thái | Thao tác cần chủ dự án thực hiện / Bằng chứng đóng |
 |---|---|---|
 | **BLK-01** | **OPEN** | Đặt tập tin `data/unimate_hutech_cntt_courses.csv` (58 học phần HUTECH CNTT) vào `d:\PTPMMNM\data\`. |
 | **BLK-02** | **OPEN** | Tạo `.env.local` với `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (hoặc bật Docker Desktop để chạy Supabase Local) để đẩy 9 migrations, chạy `rls_and_business_logic.sql` và `E2E_SUPABASE_ENABLED=true npm run test:e2e`. |
-| **BLK-03** | **VERIFYING** | Đang xác minh workflow run mới trên https://github.com/PHP2301/HUTECHMATE/actions sau khi push bản sửa `actions/checkout@v5`. |
+| **BLK-03** | **CLOSED** | Đã đóng với bằng chứng thật: https://github.com/PHP2301/HUTECHMATE/actions/runs/47098448990 (`conclusion: success`). |
 | **BLK-04** | **OPEN** | Đăng nhập Vercel (`npx vercel login`) hoặc kết nối repo `PHP2301/HUTECHMATE` trên Vercel Dashboard và thêm biến môi trường Preview. |
 | **BLK-05** | **OPEN** | Cấu hình Custom SMTP trong Supabase Auth trước khi mở đăng ký công khai trên Production. |
