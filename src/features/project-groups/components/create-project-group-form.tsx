@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { SkillTag } from "@/components/shared/skill-tag";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -27,7 +26,6 @@ import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { createProjectGroupAction } from "@/features/project-groups/actions";
-import { normalizeProjectSkillRequirements } from "@/features/project-groups/schemas";
 import type {
   AcademicTermRow,
   MajorRow,
@@ -41,19 +39,18 @@ export interface CreateProjectGroupFormProps {
   terms: AcademicTermRow[];
   skills: SkillRow[];
   projectCourses: CourseListItem[];
-  initialProjectType?: ProjectType;
+  initialType: ProjectType;
   initialMajorId?: string;
   initialCourseId?: string;
 }
 
-const SUGGESTED_ROLES = [
+const PRESET_ROLES = [
   "Frontend",
   "Backend",
   "Fullstack",
   "Mobile",
   "UI/UX",
-  "Data",
-  "AI",
+  "Data/AI",
   "DevOps",
   "QA/Tester",
 ] as const;
@@ -63,35 +60,31 @@ export function CreateProjectGroupForm({
   terms,
   skills,
   projectCourses,
-  initialProjectType = "specialized",
+  initialType,
   initialMajorId = "",
   initialCourseId = "",
 }: CreateProjectGroupFormProps) {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [projectType, setProjectType] =
-    React.useState<ProjectType>(initialProjectType);
+  const [projectType, setProjectType] = React.useState<ProjectType>(initialType);
   const [title, setTitle] = React.useState<string>("");
   const [majorId, setMajorId] = React.useState<string>(
     initialMajorId || majors[0]?.id || "",
   );
   const [termId, setTermId] = React.useState<string>(terms[0]?.id ?? "");
   const [courseId, setCourseId] = React.useState<string>(initialCourseId);
-  const [maxMembers, setMaxMembers] = React.useState<string>("4");
-  const [recruitmentDeadline, setRecruitmentDeadline] =
-    React.useState<string>("");
   const [summary, setSummary] = React.useState<string>("");
-
+  const [maxMembers, setMaxMembers] = React.useState<string>("4");
+  const [recruitmentDeadline, setRecruitmentDeadline] = React.useState<string>("");
   const [recruitingRoles, setRecruitingRoles] = React.useState<string[]>([
     "Frontend",
     "Backend",
   ]);
-  const [customRole, setCustomRole] = React.useState<string>("");
-
+  const [roleInput, setRoleInput] = React.useState<string>("");
   const [requiredSkillIds, setRequiredSkillIds] = React.useState<string[]>([]);
   const [preferredSkillIds, setPreferredSkillIds] = React.useState<string[]>([]);
-  const [skillFilter, setSkillFilter] = React.useState<string>("");
+  const [skillQuery, setSkillQuery] = React.useState<string>("");
 
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string[]>>(
     {},
@@ -102,21 +95,20 @@ export function CreateProjectGroupForm({
 
   const skillById = React.useMemo(() => {
     const map = new Map<string, SkillRow>();
-    for (const skill of skills) {
-      map.set(skill.id, skill);
+    for (const s of skills) {
+      map.set(s.id, s);
     }
     return map;
   }, [skills]);
 
   const filteredSkills = React.useMemo(() => {
-    const q = skillFilter.trim().toLowerCase();
+    const q = skillQuery.trim().toLowerCase();
     if (!q) return skills;
     return skills.filter(
       (s) =>
-        s.name.toLowerCase().includes(q) ||
-        s.category.toLowerCase().includes(q),
+        s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q),
     );
-  }, [skills, skillFilter]);
+  }, [skills, skillQuery]);
 
   const matchingCourses = React.useMemo(
     () =>
@@ -126,48 +118,42 @@ export function CreateProjectGroupForm({
     [projectCourses, projectType],
   );
 
-  const toggleRole = (roleName: string) => {
-    const trimmed = roleName.trim();
-    if (!trimmed) return;
-    setRecruitingRoles((prev) => {
-      if (prev.includes(trimmed)) {
-        return prev.filter((r) => r !== trimmed);
-      }
-      if (prev.length >= 10) return prev;
-      return [...prev, trimmed];
-    });
-  };
-
-  const handleAddCustomRole = () => {
-    const trimmed = customRole.trim();
-    if (!trimmed) return;
-    if (!recruitingRoles.includes(trimmed) && recruitingRoles.length < 10) {
-      setRecruitingRoles((prev) => [...prev, trimmed]);
+  const handleAddRole = (value: string) => {
+    const clean = value.trim();
+    if (!clean || recruitingRoles.length >= 10) return;
+    if (recruitingRoles.some((r) => r.toLowerCase() === clean.toLowerCase())) {
+      setRoleInput("");
+      return;
     }
-    setCustomRole("");
+    setRecruitingRoles((prev) => [...prev, clean]);
+    setRoleInput("");
   };
 
-  const toggleRequiredSkill = (id: string) => {
+  const handleRemoveRole = (roleToRemove: string) => {
+    setRecruitingRoles((prev) => prev.filter((r) => r !== roleToRemove));
+  };
+
+  const toggleRequiredSkill = (skillId: string) => {
     setRequiredSkillIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((s) => s !== id);
+      if (prev.includes(skillId)) {
+        return prev.filter((id) => id !== skillId);
       }
       if (prev.length >= 20) return prev;
-      return [...prev, id];
+      return [...prev, skillId];
     });
-    setPreferredSkillIds((prev) => prev.filter((s) => s !== id));
+    setPreferredSkillIds((prev) => prev.filter((id) => id !== skillId));
   };
 
-  const togglePreferredSkill = (id: string) => {
-    if (requiredSkillIds.includes(id)) {
-      setRequiredSkillIds((prev) => prev.filter((s) => s !== id));
+  const togglePreferredSkill = (skillId: string) => {
+    if (requiredSkillIds.includes(skillId)) {
+      setRequiredSkillIds((prev) => prev.filter((id) => id !== skillId));
     }
     setPreferredSkillIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((s) => s !== id);
+      if (prev.includes(skillId)) {
+        return prev.filter((id) => id !== skillId);
       }
       if (prev.length >= 20) return prev;
-      return [...prev, id];
+      return [...prev, skillId];
     });
   };
 
@@ -176,11 +162,6 @@ export function CreateProjectGroupForm({
     setSubmitting(true);
     setFieldErrors({});
     setFormErrors([]);
-
-    const normalizedSkills = normalizeProjectSkillRequirements(
-      requiredSkillIds,
-      preferredSkillIds,
-    );
 
     try {
       const res = await createProjectGroupAction({
@@ -193,8 +174,8 @@ export function CreateProjectGroupForm({
         maxMembers: Number(maxMembers),
         recruitingRoles,
         recruitmentDeadline: recruitmentDeadline || null,
-        requiredSkillIds: normalizedSkills.requiredSkillIds,
-        preferredSkillIds: normalizedSkills.preferredSkillIds,
+        requiredSkillIds,
+        preferredSkillIds,
       });
 
       if (!res.ok) {
@@ -205,8 +186,8 @@ export function CreateProjectGroupForm({
       }
 
       toast({
-        title: "Đã tạo nhóm đồ án thành công",
-        description: "Nhóm của bạn đang chờ Quản trị viên duyệt trước khi hiển thị công khai.",
+        title: "Đã tạo nhóm đồ án",
+        description: "Nhóm của bạn đang chờ Quản trị viên kiểm duyệt trước khi hiển thị công khai.",
         variant: "success",
       });
       router.push(`/projects/${res.data.groupId}`);
@@ -224,23 +205,19 @@ export function CreateProjectGroupForm({
         <CardHeader>
           <CardTitle>Thông tin nhóm đồ án</CardTitle>
           <CardDescription>
-            Bạn sẽ tự động trở thành Trưởng nhóm và phòng chat nhóm sẽ được khởi tạo sẵn. Nhóm mới cần qua kiểm duyệt trước khi hiển thị công khai.
+            Khai báo rõ định hướng đề tài và kỹ năng cần tìm để hệ thống đối chiếu mức độ phù hợp với các sinh viên khác.
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2">
             <Field id="projectType">
-              <FieldLabel required>Loại đồ án</FieldLabel>
+              <FieldLabel required>Phân loại đồ án</FieldLabel>
               <NativeSelect
                 id="projectType"
                 value={projectType}
                 error={Boolean(fieldErrors.projectType?.length)}
-                onChange={(e) => {
-                  const next = e.target.value as ProjectType;
-                  setProjectType(next);
-                  setCourseId("");
-                }}
+                onChange={(e) => setProjectType(e.target.value as ProjectType)}
               >
                 <option value="specialized">Đồ án chuyên ngành (CMP436)</option>
                 <option value="graduation">Đồ án tốt nghiệp (CMP497)</option>
@@ -257,9 +234,9 @@ export function CreateProjectGroupForm({
                 onChange={(e) => setMajorId(e.target.value)}
               >
                 <option value="">-- Chọn ngành học --</option>
-                {majors.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name}
+                {majors.map((major) => (
+                  <option key={major.id} value={major.id}>
+                    {major.name}
                   </option>
                 ))}
               </NativeSelect>
@@ -277,9 +254,9 @@ export function CreateProjectGroupForm({
                 onChange={(e) => setTermId(e.target.value)}
               >
                 <option value="">-- Chọn học kỳ --</option>
-                {terms.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
+                {terms.map((term) => (
+                  <option key={term.id} value={term.id}>
+                    {term.name}
                   </option>
                 ))}
               </NativeSelect>
@@ -294,10 +271,10 @@ export function CreateProjectGroupForm({
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
                 >
-                  <option value="">-- Không gắn học phần cụ thể --</option>
+                  <option value="">-- Tự động / Không gắn mã môn --</option>
                   {matchingCourses.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.code} — {c.name}
+                      {c.code} — {c.name} ({c.credits} TC)
                     </option>
                   ))}
                 </NativeSelect>
@@ -312,20 +289,20 @@ export function CreateProjectGroupForm({
               value={title}
               error={Boolean(fieldErrors.title?.length)}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ví dụ: Hệ thống gợi ý lộ trình học tập UniMate"
+              placeholder="Ví dụ: Nền tảng kết nối học tập UniMate (Next.js & PostgreSQL)"
             />
             <FieldHint>Từ 4 đến 140 ký tự.</FieldHint>
             <FieldError>{fieldErrors.title?.[0]}</FieldError>
           </Field>
 
           <Field id="summary">
-            <FieldLabel required>Tóm tắt định hướng đề tài &amp; yêu cầu chung</FieldLabel>
+            <FieldLabel required>Mô tả định hướng đề tài &amp; yêu cầu chung</FieldLabel>
             <Textarea
               id="summary"
               value={summary}
               error={Boolean(fieldErrors.summary?.length)}
               onChange={(e) => setSummary(e.target.value)}
-              placeholder="Mô tả bài toán dự kiến, công nghệ sử dụng, tiến độ mong muốn và tiêu chí phối hợp giữa các thành viên..."
+              placeholder="Mô tả ngắn gọn bài toán, công nghệ dự kiến, tần suất họp nhóm và kỳ vọng với thành viên..."
             />
             <FieldHint>Từ 10 đến 1200 ký tự.</FieldHint>
             <FieldError>{fieldErrors.summary?.[0]}</FieldError>
@@ -363,28 +340,30 @@ export function CreateProjectGroupForm({
           <div className="space-y-3 rounded-xl border border-[#E2E8F0] p-4">
             <div>
               <p className="text-sm font-semibold text-[#0F172A]">
-                Vai trò đang tuyển (tối đa 10)
+                Vai trò đang cần tuyển (tối đa 10)
               </p>
               <p className="text-xs text-[#64748B]">
-                Chọn nhanh hoặc nhập vai trò nhóm bạn đang thiếu.
+                Chọn nhanh hoặc nhập vai trò cụ thể bạn muốn tìm cho nhóm.
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {SUGGESTED_ROLES.map((roleItem) => {
-                const active = recruitingRoles.includes(roleItem);
+            <div className="flex flex-wrap gap-1.5">
+              {PRESET_ROLES.map((preset) => {
+                const active = recruitingRoles.includes(preset);
                 return (
                   <button
-                    key={roleItem}
+                    key={preset}
                     type="button"
-                    onClick={() => toggleRole(roleItem)}
+                    onClick={() =>
+                      active ? handleRemoveRole(preset) : handleAddRole(preset)
+                    }
                     className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       active
                         ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
-                        : "border-[#E2E8F0] bg-[#FFFFFF] text-[#64748B] hover:text-[#0F172A]"
+                        : "border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:bg-[#F8FAFC]"
                     }`}
                   >
-                    {roleItem}
+                    {preset}
                   </button>
                 );
               })}
@@ -392,23 +371,22 @@ export function CreateProjectGroupForm({
 
             <div className="flex flex-wrap items-center gap-2">
               <Input
-                value={customRole}
-                onChange={(e) => setCustomRole(e.target.value)}
+                value={roleInput}
+                onChange={(e) => setRoleInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();
-                    handleAddCustomRole();
+                    handleAddRole(roleInput);
                   }
                 }}
-                placeholder="Thêm vai trò khác (ví dụ: Embedded, Tester)..."
-                aria-label="Thêm vai trò tùy chỉnh"
+                placeholder="Nhập vai trò khác rồi bấm Thêm..."
                 className="max-w-xs"
               />
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleAddCustomRole}
+                onClick={() => handleAddRole(roleInput)}
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Thêm vai trò</span>
@@ -417,75 +395,86 @@ export function CreateProjectGroupForm({
 
             {recruitingRoles.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
-                {recruitingRoles.map((roleItem) => (
-                  <Badge key={roleItem} variant="primary" className="gap-1">
-                    <span>{roleItem}</span>
+                {recruitingRoles.map((role) => (
+                  <span
+                    key={role}
+                    className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A]"
+                  >
+                    <span>{role}</span>
                     <button
                       type="button"
-                      onClick={() => toggleRole(roleItem)}
-                      aria-label={`Xóa vai trò ${roleItem}`}
-                      className="rounded hover:bg-[#BFDBFE]/60 cursor-pointer"
+                      onClick={() => handleRemoveRole(role)}
+                      aria-label={`Xóa vai trò ${role}`}
+                      className="rounded hover:bg-[#E2E8F0] p-0.5 cursor-pointer"
                     >
                       <X className="h-3 w-3" aria-hidden="true" />
                     </button>
-                  </Badge>
+                  </span>
                 ))}
               </div>
             )}
           </div>
 
           <div className="space-y-4 rounded-xl border border-[#E2E8F0] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-[#0F172A]">
-                  Kỹ năng yêu cầu (Bắt buộc = trọng số 2, Ưu tiên = trọng số 1)
+                  Kỹ năng yêu cầu &amp; ưu tiên
                 </p>
                 <p className="text-xs text-[#64748B]">
-                  Dùng để tính điểm phù hợp kỹ năng minh bạch cho ứng viên. Nếu không chọn kỹ năng nào, hệ thống hiển thị &quot;Chưa đủ dữ liệu&quot;.
+                  Kỹ năng Bắt buộc có trọng số 2, kỹ năng Ưu tiên có trọng số 1 khi tính điểm phù hợp.
                 </p>
               </div>
               <Input
                 type="search"
-                value={skillFilter}
-                onChange={(e) => setSkillFilter(e.target.value)}
-                placeholder="Lọc nhanh kỹ năng..."
-                aria-label="Lọc danh sách kỹ năng"
+                value={skillQuery}
+                onChange={(e) => setSkillQuery(e.target.value)}
+                placeholder="Lọc nhanh tên kỹ năng..."
                 className="w-full sm:w-56"
+                aria-label="Lọc kỹ năng"
               />
             </div>
 
             {(requiredSkillIds.length > 0 || preferredSkillIds.length > 0) && (
               <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
-                <p className="text-xs font-semibold text-[#0F172A]">
-                  Đã chọn ({requiredSkillIds.length} bắt buộc,{" "}
-                  {preferredSkillIds.length} ưu tiên):
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {requiredSkillIds.map((id) => {
-                    const s = skillById.get(id);
-                    if (!s) return null;
-                    return (
-                      <SkillTag
-                        key={`req-${id}`}
-                        name={s.name}
-                        level="required"
-                        onRemove={() => toggleRequiredSkill(id)}
-                      />
-                    );
-                  })}
-                  {preferredSkillIds.map((id) => {
-                    const s = skillById.get(id);
-                    if (!s) return null;
-                    return (
-                      <SkillTag
-                        key={`pref-${id}`}
-                        name={s.name}
-                        level="preferred"
-                        onRemove={() => togglePreferredSkill(id)}
-                      />
-                    );
-                  })}
-                </div>
+                {requiredSkillIds.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#1D4ED8]">
+                      Bắt buộc ({requiredSkillIds.length}):
+                    </span>
+                    {requiredSkillIds.map((id) => {
+                      const s = skillById.get(id);
+                      if (!s) return null;
+                      return (
+                        <SkillTag
+                          key={`req-${id}`}
+                          name={s.name}
+                          level="required"
+                          onRemove={() => toggleRequiredSkill(id)}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+                {preferredSkillIds.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#475569]">
+                      Ưu tiên ({preferredSkillIds.length}):
+                    </span>
+                    {preferredSkillIds.map((id) => {
+                      const s = skillById.get(id);
+                      if (!s) return null;
+                      return (
+                        <SkillTag
+                          key={`pref-${id}`}
+                          name={s.name}
+                          level="preferred"
+                          onRemove={() => togglePreferredSkill(id)}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -496,13 +485,13 @@ export function CreateProjectGroupForm({
                 return (
                   <div
                     key={skill.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm bg-[#FFFFFF]"
                   >
-                    <div className="flex items-center gap-2">
+                    <div>
                       <span className="font-medium text-[#0F172A]">
                         {skill.name}
                       </span>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="ml-2 text-xs text-[#64748B]">
                         {skill.category}
                       </span>
                     </div>
@@ -527,11 +516,6 @@ export function CreateProjectGroupForm({
                   </div>
                 );
               })}
-              {filteredSkills.length === 0 && (
-                <p className="p-4 text-center text-xs text-[#64748B]">
-                  Không tìm thấy kỹ năng khớp từ khóa.
-                </p>
-              )}
             </div>
           </div>
         </CardContent>

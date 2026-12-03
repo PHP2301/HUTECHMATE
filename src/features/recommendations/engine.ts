@@ -1,4 +1,8 @@
-import type { SkillRequirementLevel } from "@/types/database";
+import type {
+  ModerationStatus,
+  ProjectGroupStatus,
+  SkillRequirementLevel,
+} from "@/types/database";
 
 export type UserSkillInput =
   | string
@@ -26,6 +30,15 @@ export interface RankableRecommendedGroup {
   id: string;
   matchScore: number | null;
   updatedAt: string;
+}
+
+export interface EligibleGroupCandidate {
+  id: string;
+  moderationStatus: ModerationStatus;
+  operationalStatus: ProjectGroupStatus;
+  currentMemberCount: number;
+  maxMembers: number;
+  activeMemberIds: ReadonlyArray<string>;
 }
 
 export const REQUIRED_SKILL_WEIGHT = 2;
@@ -163,6 +176,27 @@ export function rankRecommendedGroups<T extends RankableRecommendedGroup>(
 
     return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
   });
+}
+
+/**
+ * Filters candidate project groups using the exact same eligibility rules as
+ * PostgreSQL `public.get_recommended_project_groups`:
+ * - `moderationStatus === "approved"` (excludes pending/rejected/hidden)
+ * - `operationalStatus === "recruiting"` (excludes full/closed/cancelled)
+ * - `currentMemberCount < maxMembers` (excludes full groups)
+ * - `userId` is not an active member of the group
+ */
+export function filterEligibleRecommendedGroups<T extends EligibleGroupCandidate>(
+  groups: ReadonlyArray<T>,
+  userId: string,
+): T[] {
+  return groups.filter(
+    (group) =>
+      group.moderationStatus === "approved" &&
+      group.operationalStatus === "recruiting" &&
+      group.currentMemberCount < group.maxMembers &&
+      !group.activeMemberIds.includes(userId),
+  );
 }
 
 /**

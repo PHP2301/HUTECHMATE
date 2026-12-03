@@ -8,6 +8,7 @@ import {
   listRecruitmentPosts,
 } from "@/features/recruitment/queries";
 import { getVerifiedUser } from "@/lib/auth/session";
+import type { ProjectType, RecruitmentPostType } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -25,49 +26,50 @@ export default async function RecruitmentPage({
 }: RecruitmentPageProps) {
   const params = await searchParams;
   const query = readSingleParam(params.q);
-  const postType = readSingleParam(params.postType) || "all";
-  const projectType = readSingleParam(params.projectType) || "all";
-  const majorId = readSingleParam(params.majorId) || "all";
-  const onlyOpen = readSingleParam(params.onlyOpen) !== "0";
+  const postTypeParam = readSingleParam(params.postType) || "all";
+  const projectTypeParam = readSingleParam(params.projectType) || "all";
+  const majorIdParam = readSingleParam(params.majorId) || "all";
+  const onlyOpen = readSingleParam(params.open) !== "0";
   const page = Math.max(1, Number(readSingleParam(params.page)) || 1);
   const pageSize = 12;
 
   const user = await getVerifiedUser();
 
-  const [postsResult, refData, myProjectGroups, myPosts] = await Promise.all([
+  const [postsResult, refData, myPosts, myProjectGroups] = await Promise.all([
     listRecruitmentPosts({
       query,
       postType:
-        postType === "seeking_group" || postType === "recruiting_members"
-          ? postType
+        postTypeParam === "seeking_group" ||
+        postTypeParam === "recruiting_members"
+          ? (postTypeParam as RecruitmentPostType)
           : undefined,
       projectType:
-        projectType === "specialized" || projectType === "graduation"
-          ? projectType
+        projectTypeParam === "specialized" || projectTypeParam === "graduation"
+          ? (projectTypeParam as ProjectType)
           : undefined,
-      majorId: majorId === "all" ? undefined : majorId,
+      majorId: majorIdParam === "all" ? undefined : majorIdParam,
       onlyOpen,
       page,
       pageSize,
     }),
     getProfileReferenceData(),
-    user ? listMyProjectGroups(user.userId) : Promise.resolve(null),
     user ? listMyRecruitmentPosts(user.userId) : Promise.resolve([]),
+    user ? listMyProjectGroups(user.userId) : Promise.resolve(null),
   ]);
 
-  const myLedGroups = (myProjectGroups?.groups ?? []).filter(
-    (g) => g.leaderId === user?.userId,
-  );
+  const myLedGroups = user && myProjectGroups
+    ? myProjectGroups.groups.filter((g) => g.leaderId === user.userId)
+    : [];
 
   return (
     <PageTransition className="space-y-6">
       <PageHeader
+        title="Bảng tin Tuyển thành viên & Tìm nhóm"
+        description="Đăng tin tìm nhóm đồ án phù hợp hoặc tuyển thành viên bổ sung cho nhóm của bạn."
         breadcrumbs={[
           { label: "Trang chủ", href: "/dashboard" },
-          { label: "Tìm đồng đội" },
+          { label: "Tuyển thành viên" },
         ]}
-        title="Bảng tin Tìm nhóm & Tuyển thành viên"
-        description="Đăng tin tìm nhóm đồ án hoặc tuyển thành viên theo chuyên ngành và vai trò còn thiếu."
       />
 
       <RecruitmentBoard
@@ -79,11 +81,10 @@ export default async function RecruitmentPage({
         page={page}
         pageSize={pageSize}
         initialQuery={query}
-        initialPostType={postType}
-        initialProjectType={projectType}
-        initialMajorId={majorId}
+        initialPostType={postTypeParam}
+        initialProjectType={projectTypeParam}
+        initialMajorId={majorIdParam}
         initialOnlyOpen={onlyOpen}
-        isAuthenticated={Boolean(user)}
         currentUserId={user?.userId ?? null}
       />
     </PageTransition>

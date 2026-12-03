@@ -22,13 +22,12 @@ function readSingleParam(val: string | string[] | undefined): string {
 
 export default async function ProjectsPage({ searchParams }: ProjectsPageProps) {
   const params = await searchParams;
-  const rawType = readSingleParam(params.type);
   const projectType: ProjectType =
-    rawType === "graduation" ? "graduation" : "specialized";
+    readSingleParam(params.type) === "graduation" ? "graduation" : "specialized";
   const query = readSingleParam(params.q);
-  const majorId = readSingleParam(params.majorId) || "all";
-  const skillId = readSingleParam(params.skillId) || "all";
-  const role = readSingleParam(params.role);
+  const majorIdParam = readSingleParam(params.majorId) || "all";
+  const skillIdParam = readSingleParam(params.skillId) || "all";
+  const roleParam = readSingleParam(params.role);
   const onlyMissingSlots = readSingleParam(params.missing) === "1";
   const page = Math.max(1, Number(readSingleParam(params.page)) || 1);
   const pageSize = 12;
@@ -41,9 +40,9 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
       {
         query,
         projectType,
-        majorId: majorId === "all" ? undefined : majorId,
-        skillId: skillId === "all" ? undefined : skillId,
-        role,
+        majorId: majorIdParam === "all" ? undefined : majorIdParam,
+        skillId: skillIdParam === "all" ? undefined : skillIdParam,
+        role: roleParam,
         onlyMissingSlots,
         page,
         pageSize,
@@ -53,7 +52,7 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
     user
       ? getRecommendedProjectGroups({
           projectType,
-          majorId: majorId === "all" ? undefined : majorId,
+          majorId: majorIdParam === "all" ? undefined : majorIdParam,
           page: 1,
           pageSize: 4,
         })
@@ -63,12 +62,12 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
   return (
     <PageTransition className="space-y-6">
       <PageHeader
+        title="Nhóm Đồ án (CMP436 / CMP497)"
+        description="Tìm kiếm nhóm Đồ án chuyên ngành và Đồ án tốt nghiệp theo ngành học, kỹ năng yêu cầu và vai trò cần tuyển."
         breadcrumbs={[
           { label: "Trang chủ", href: "/dashboard" },
-          { label: "Nhóm đồ án" },
+          { label: "Đồ án" },
         ]}
-        title="Nhóm Đồ án Chuyên ngành & Tốt nghiệp"
-        description="Tìm nhóm đồ án phù hợp theo ngành học, vai trò cần tuyển và mức độ đáp ứng kỹ năng (CMP436 / CMP497)."
         actions={
           <Button asChild size="sm">
             <Link href={`/projects/new?type=${projectType}`}>Tạo nhóm đồ án</Link>
@@ -84,11 +83,11 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
         skills={refData.skills}
         page={page}
         pageSize={pageSize}
-        initialProjectType={projectType}
+        initialType={projectType}
         initialQuery={query}
-        initialMajorId={majorId}
-        initialSkillId={skillId}
-        initialRole={role}
+        initialMajorId={majorIdParam}
+        initialSkillId={skillIdParam}
+        initialRole={roleParam}
         initialOnlyMissingSlots={onlyMissingSlots}
         isAuthenticated={Boolean(user)}
       />
