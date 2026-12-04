@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireActiveActionAuth } from "@/lib/auth/guards";
 import { enforceServerRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { errResult, okResult, type ActionResult } from "@/types/actions";
 import type { ProjectType, StudyGroupStatus } from "@/types/database";
@@ -151,23 +150,7 @@ export async function createStudyGroupAction(rawInput: unknown): Promise<
 
   const groupId = (insertedGroup as { id: string }).id;
 
-  // study_group_members has no direct authenticated INSERT RLS policy;
-  // server-side admin client adds creator atomically after verified creation.
-  const adminClient = createSupabaseAdminClient();
-  const memberClient = adminClient ?? supabase;
-  const { error: memberError } = await memberClient.from("study_group_members").insert({
-    study_group_id: groupId,
-    user_id: auth.data.userId,
-    demand_reason: v.demandReason,
-  });
-
-  if (memberError) {
-    return errResult(
-      "INTERNAL_ERROR",
-      "Đã tạo nhóm học vượt nhưng chưa thể ghi nhận thành viên khởi tạo.",
-    );
-  }
-
+  // Creator membership is inserted atomically by DB trigger trg_study_groups_add_creator_member.
   revalidatePath("/study-groups");
   revalidatePath("/courses");
   revalidatePath(`/courses/${v.courseId}`);
