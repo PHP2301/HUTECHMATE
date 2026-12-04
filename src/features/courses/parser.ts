@@ -362,14 +362,26 @@ export function normalizeCourseCategory(
     if (normCode === "CMP436" || normCode === "CMP497" || normName.includes("do an")) {
       return { category: "project", valid: true };
     }
-    if (normName.includes("giao duc quoc phong") || normName.includes("gdqp")) {
+    if (
+      normCode.startsWith("NDF") ||
+      normName.includes("quoc phong") ||
+      normName.includes("gdqp")
+    ) {
       return { category: "national_defense", valid: true };
     }
-    if (normName.includes("giao duc the chat") || normName.includes("gdtc")) {
+    if (
+      normCode.startsWith("PHT") ||
+      normName.includes("giao duc the chat") ||
+      normName.includes("the hinh") ||
+      normName.includes("gdtc")
+    ) {
       return { category: "physical_education", valid: true };
     }
-    if (normName.includes("thuc tap")) {
+    if (normName.includes("thuc tap") || normName.includes("thuc te doanh nghiep")) {
       return { category: "internship", valid: true };
+    }
+    if (/^(POS|MAT|LAW|SKL|KOR)/.test(normCode)) {
+      return { category: "general", valid: true };
     }
     return { category: "core", valid: true };
   }
