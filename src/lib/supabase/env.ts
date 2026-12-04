@@ -35,5 +35,13 @@ export function getAppBaseUrl(): string {
   if (raw && (raw.startsWith("http://") || raw.startsWith("https://"))) {
     return raw.replace(/\/+$/, "");
   }
+  const prodUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (prodUrl) {
+    return `https://${prodUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  const vercelUrl = process.env.VERCEL_URL?.trim();
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
   return "http://localhost:3000";
 }
