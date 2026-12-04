@@ -55,6 +55,14 @@ export async function loginAction(
   });
 
   if (error || !data.user) {
+    const errCode = error?.code ?? "";
+    const errMsg = error?.message?.toLowerCase() ?? "";
+    if (errCode === "email_not_confirmed" || errMsg.includes("email not confirmed")) {
+      return errResult(
+        "FORBIDDEN",
+        "Email của bạn chưa được xác minh. Vui lòng kiểm tra hộp thư (kể cả mục Spam) và bấm liên kết xác nhận trước khi đăng nhập.",
+      );
+    }
     return errResult("UNAUTHENTICATED", "Email hoặc mật khẩu không chính xác.");
   }
 
@@ -120,6 +128,14 @@ export async function registerAction(
   });
 
   if (error) {
+    const errCode = error.code ?? "";
+    const errMsg = error.message.toLowerCase();
+    if (errCode === "over_email_send_rate_limit" || errMsg.includes("rate limit")) {
+      return errResult(
+        "RATE_LIMITED",
+        "Hệ thống gửi email xác minh đang bị giới hạn tạm thời (SMTP mặc định của Supabase). Vui lòng thử lại sau hoặc cấu hình Custom SMTP.",
+      );
+    }
     return errResult("CONFLICT", "Không thể đăng ký với email này. Email có thể đã tồn tại hoặc không hợp lệ.");
   }
 
