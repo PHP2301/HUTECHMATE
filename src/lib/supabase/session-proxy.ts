@@ -35,6 +35,21 @@ export async function updateSessionProxy(request: NextRequest) {
     return response;
   }
 
+  // Fast path: if no Supabase auth cookie exists, avoid an unnecessary Auth network round-trip
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+
+  if (!hasAuthCookie) {
+    if (!isPublicPath(pathname)) {
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = "/login";
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return response;
+  }
+
   const supabase = createServerClient(env.url, env.anonKey, {
     cookies: {
       getAll() {
