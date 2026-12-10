@@ -49,11 +49,11 @@ export function AccountDeletionCard({
   }
 
   return (
-    <Card className="border-[#FECACA]">
+    <Card className="border-[#FCA5A5]">
       <CardHeader>
         <CardTitle className="text-[#DC2626]">Yêu cầu xóa tài khoản</CardTitle>
         <CardDescription>
-          Email tài khoản hiện tại: <span className="font-medium text-[#0F172A]">{email}</span>. Khi xác nhận,
+          Email tài khoản hiện tại: <span className="font-medium text-[#1F1219]">{email}</span>. Khi xác nhận,
           phiên đăng nhập sẽ bị đóng và tài khoản chuyển sang trạng thái chờ xóa.
         </CardDescription>
       </CardHeader>

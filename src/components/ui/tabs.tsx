@@ -13,7 +13,7 @@ export const TabsList = React.forwardRef<
   <RadixTabs.List
     ref={ref}
     className={cn(
-      "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-1 text-[#64748B]",
+      "inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#F3DCE6] bg-[#FDF2F8] p-1 text-[#6B5B65]",
       className,
     )}
     {...props}
@@ -28,11 +28,11 @@ export const TabsTrigger = React.forwardRef<
   <RadixTabs.Trigger
     ref={ref}
     className={cn(
-      "inline-flex min-h-[44px] sm:min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium text-[#64748B] transition-[color,background-color,box-shadow] duration-150 cursor-pointer",
-      "hover:text-[#0F172A]",
-      "data-[state=active]:bg-[#FFFFFF] data-[state=active]:text-[#0F172A] data-[state=active]:shadow-2xs",
+      "inline-flex min-h-[44px] sm:min-h-[36px] items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium text-[#6B5B65] transition-[color,background-color] duration-150 cursor-pointer",
+      "hover:text-[#1F1219]",
+      "data-[state=active]:bg-[#FFFFFF] data-[state=active]:text-[#BE185D] data-[state=active]:font-semibold",
       "disabled:pointer-events-none disabled:opacity-50",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
       className,
     )}
     {...props}
@@ -47,7 +47,7 @@ export const TabsContent = React.forwardRef<
   <RadixTabs.Content
     ref={ref}
     className={cn(
-      "mt-4 motion-safe:fade-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
+      "mt-4 motion-safe:fade-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
       className,
     )}
     {...props}

@@ -105,13 +105,13 @@ export default async function DashboardPage() {
       />
 
       {!user.onboardingCompleted && (
-        <Card className="border-[#BFDBFE] bg-[#EFF6FF]">
+        <Card className="border-[#F3DCE6] bg-[#FCE7F3]/60">
           <CardContent className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center">
             <div className="space-y-0.5">
-              <p className="text-sm font-semibold text-[#1E3A8A]">
+              <p className="text-sm font-semibold text-[#9D174D]">
                 Hoàn thiện hồ sơ kỹ năng để nhận gợi ý nhóm chính xác hơn
               </p>
-              <p className="text-xs text-[#1D4ED8]">
+              <p className="text-xs text-[#6B5B65]">
                 Cập nhật ngành học, vai trò mong muốn và danh sách kỹ năng của bạn.
               </p>
             </div>
@@ -128,17 +128,17 @@ export default async function DashboardPage() {
           <div className="min-w-0">
             <h2
               id="heading-recommended-groups"
-              className="text-base font-semibold text-[#0F172A]"
+              className="text-lg font-semibold tracking-tight text-[#1F1219]"
             >
               Nhóm phù hợp với bạn
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#6B5B65]">
               Đối chiếu theo kỹ năng bắt buộc và kỹ năng ưu tiên trong hồ sơ của bạn.
             </p>
           </div>
           <Link
             href="/projects"
-            className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8]"
+            className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#BE185D] hover:text-[#9D174D]"
           >
             <span>Xem tất cả</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -172,17 +172,17 @@ export default async function DashboardPage() {
           <div className="min-w-0">
             <h2
               id="heading-recruiting-courses"
-              className="text-base font-semibold text-[#0F172A]"
+              className="text-lg font-semibold tracking-tight text-[#1F1219]"
             >
               Môn học đang tuyển thành viên
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#6B5B65]">
               Các học phần hiện có nhóm tập hợp nhu cầu học vượt, học lại hoặc cải thiện.
             </p>
           </div>
           <Link
             href="/courses"
-            className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8]"
+            className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#BE185D] hover:text-[#9D174D]"
           >
             <span>Xem tất cả</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -190,11 +190,12 @@ export default async function DashboardPage() {
         </div>
 
         {recruitingCourses.length > 0 ? (
-          <div className="space-y-2.5">
+          <div className="overflow-hidden rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] divide-y divide-[#F3DCE6]">
             {recruitingCourses.map((course) => (
               <CourseRowCard
                 key={course.id}
                 course={course}
+                className="rounded-none border-0 hover:bg-[#FDF2F8]/60"
                 viewHref={`/courses/${course.id}`}
                 createHref={
                   course.linkedProjectType
@@ -222,7 +223,7 @@ export default async function DashboardPage() {
             <CardTitle className="min-w-0">Nhóm đã tham gia</CardTitle>
             <Link
               href="/my-groups"
-              className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8]"
+              className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#BE185D] hover:text-[#9D174D]"
             >
               <span>Xem tất cả</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -230,18 +231,18 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             {joinedGroups.length > 0 ? (
-              <ul className="divide-y divide-[#E2E8F0]">
+              <ul className="divide-y divide-[#F3DCE6]">
                 {joinedGroups.map((item) => (
                   <li key={`${item.kindLabel}-${item.id}`} className="py-2.5 first:pt-0 last:pb-0">
                     <Link
                       href={item.href}
-                      className="flex items-center justify-between gap-3 rounded-lg p-1.5 transition-colors hover:bg-[#F8FAFC]"
+                      className="flex items-center justify-between gap-3 rounded-lg p-1.5 transition-colors hover:bg-[#FDF2F8]/60"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#0F172A]">
+                        <p className="truncate text-sm font-medium text-[#1F1219]">
                           {item.title}
                         </p>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#6B5B65] tabular-nums">
                           {item.kindLabel} · {item.memberInfo}
                         </p>
                       </div>
@@ -257,7 +258,7 @@ export default async function DashboardPage() {
                 description="Tham gia một nhóm đồ án hoặc nhóm học vượt để bắt đầu trao đổi cùng thành viên."
                 actionLabel="Đi tới Nhóm của tôi"
                 actionHref="/my-groups"
-                className="border-none bg-[#F8FAFC] py-8"
+                className="border-none bg-[#FDF8FA] py-8"
               />
             )}
           </CardContent>
@@ -268,7 +269,7 @@ export default async function DashboardPage() {
             <CardTitle className="min-w-0">Yêu cầu đang chờ xử lý</CardTitle>
             <Link
               href="/my-groups"
-              className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8]"
+              className="inline-flex min-h-[44px] sm:min-h-0 shrink-0 items-center gap-1 rounded px-1 text-xs font-medium text-[#BE185D] hover:text-[#9D174D]"
             >
               <span>Xem tất cả</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -276,18 +277,18 @@ export default async function DashboardPage() {
           </CardHeader>
           <CardContent>
             {pendingRequests.length > 0 ? (
-              <ul className="divide-y divide-[#E2E8F0]">
+              <ul className="divide-y divide-[#F3DCE6]">
                 {pendingRequests.map((req) => (
                   <li key={req.id} className="py-2.5 first:pt-0 last:pb-0">
                     <Link
                       href={req.href}
-                      className="flex items-center justify-between gap-3 rounded-lg p-1.5 transition-colors hover:bg-[#F8FAFC]"
+                      className="flex items-center justify-between gap-3 rounded-lg p-1.5 transition-colors hover:bg-[#FDF2F8]/60"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#0F172A]">
+                        <p className="truncate text-sm font-medium text-[#1F1219]">
                           {req.title}
                         </p>
-                        <p className="text-xs text-[#64748B]">{req.subtitle}</p>
+                        <p className="text-xs text-[#6B5B65]">{req.subtitle}</p>
                       </div>
                       <StatusPill status="pending" label={req.badge} />
                     </Link>
@@ -301,7 +302,7 @@ export default async function DashboardPage() {
                 description="Các yêu cầu xin gia nhập nhóm bạn đã gửi hoặc cần xét duyệt sẽ hiển thị tại đây."
                 actionLabel="Xem bài tuyển thành viên"
                 actionHref="/recruitment"
-                className="border-none bg-[#F8FAFC] py-8"
+                className="border-none bg-[#FDF8FA] py-8"
               />
             )}
           </CardContent>

@@ -286,7 +286,7 @@ export function CreateStudyGroupForm({
           </Field>
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-4">
           <Button asChild variant="outline">
             <Link href="/courses">Hủy</Link>
           </Button>

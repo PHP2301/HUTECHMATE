@@ -61,12 +61,12 @@ export interface MessagesWorkspaceProps {
 }
 
 const CONNECTION_LABELS: Record<string, { label: string; tone: string }> = {
-  idle: { label: "Chưa kết nối", tone: "text-[#64748B]" },
-  connecting: { label: "Đang kết nối realtime...", tone: "text-[#64748B]" },
+  idle: { label: "Chưa kết nối", tone: "text-[#6B5B65]" },
+  connecting: { label: "Đang kết nối realtime...", tone: "text-[#6B5B65]" },
   subscribed: { label: "Đã kết nối trực tiếp", tone: "text-[#15803D]" },
   reconnecting: { label: "Đang kết nối lại...", tone: "text-[#B45309]" },
   revoked: { label: "Đã thu hồi quyền truy cập", tone: "text-[#DC2626]" },
-  error: { label: "Chế độ ngoại tuyến (chưa cấu hình Realtime)", tone: "text-[#64748B]" },
+  error: { label: "Chế độ ngoại tuyến (chưa cấu hình Realtime)", tone: "text-[#6B5B65]" },
 };
 
 interface ActiveThreadPaneProps {
@@ -182,7 +182,7 @@ function ActiveThreadPane({
 
   return (
     <Card className="flex h-[680px] max-h-[calc(100vh-13rem)] min-h-[420px] sm:min-h-[480px] flex-col overflow-hidden">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#E2E8F0] px-4 py-3">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[#F3DCE6] px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <Button
             variant="ghost"
@@ -210,14 +210,14 @@ function ActiveThreadPane({
       {(membershipRevoked || errorMessage) && (
         <div
           role="alert"
-          className="flex items-center gap-2 border-b border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-xs text-[#991B1B]"
+          className="flex items-center gap-2 border-b border-[#FCA5A5] bg-[#FFEDEA] px-4 py-2.5 text-xs text-[#991B1B]"
         >
           <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" strokeWidth={1.75} aria-hidden="true" />
           <span>{errorMessage ?? "Quyền truy cập cuộc trò chuyện này đã bị thu hồi."}</span>
         </div>
       )}
 
-      <CardContent className="flex-1 overflow-y-auto bg-[#F8FAFC] p-4 space-y-3">
+      <CardContent className="flex-1 overflow-y-auto bg-[#FDF8FA] p-4 space-y-3">
         {hasMore && (
           <div className="flex justify-center pb-2">
             <Button
@@ -247,11 +247,11 @@ function ActiveThreadPane({
                   key={`${msg.senderId}:${msg.clientMessageId}`}
                   className={cn("flex flex-col gap-1", isOwn ? "items-end" : "items-start")}
                 >
-                  <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
-                    <span className="font-medium text-[#0F172A]">
+                  <div className="flex items-center gap-2 text-[11px] text-[#6B5B65]">
+                    <span className="font-medium text-[#1F1219]">
                       {isOwn ? "Bạn" : msg.senderName}
                     </span>
-                    <span>{formatTimeShortVi(msg.createdAt)}</span>
+                    <span className="tabular-nums">{formatTimeShortVi(msg.createdAt)}</span>
                   </div>
 
                   <div className="group flex max-w-[85%] items-end gap-1.5 sm:max-w-[75%]">
@@ -268,16 +268,16 @@ function ActiveThreadPane({
                           setReportErrors([]);
                         }}
                       >
-                        <Flag className="h-3.5 w-3.5 text-[#64748B]" strokeWidth={1.75} aria-hidden="true" />
+                        <Flag className="h-3.5 w-3.5 text-[#6B5B65]" strokeWidth={1.75} aria-hidden="true" />
                       </Button>
                     )}
 
                     <div
                       className={cn(
-                        "rounded-xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap",
+                        "rounded-xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap motion-safe:message-in",
                         isOwn
-                          ? "bg-[#2563EB] text-white"
-                          : "border border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A]",
+                          ? "bg-[#BE185D] text-white"
+                          : "border border-[#F3DCE6] bg-[#FFFFFF] text-[#1F1219]",
                       )}
                     >
                       {msg.body}
@@ -285,7 +285,7 @@ function ActiveThreadPane({
                   </div>
 
                   {isOwn && msg.deliveryState === "sending" && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#64748B]">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#6B5B65]">
                       <Clock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                       Đang gửi...
                     </span>
@@ -314,7 +314,7 @@ function ActiveThreadPane({
 
       <form
         onSubmit={handleSubmit}
-        className="flex items-center gap-2 border-t border-[#E2E8F0] bg-[#FFFFFF] p-3"
+        className="flex items-center gap-2 border-t border-[#F3DCE6] bg-[#FFFFFF] p-3"
       >
         <Input
           aria-label="Nội dung tin nhắn"
@@ -510,26 +510,26 @@ export function MessagesWorkspace({
                       onClick={() => handleSelectConversation(conv.id)}
                       className={cn(
                         "w-full rounded-xl border p-3.5 text-left transition-colors cursor-pointer",
-                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
+                        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
                         isActive
-                          ? "border-[#2563EB] bg-[#EFF6FF]"
-                          : "border-[#E2E8F0] bg-[#FFFFFF] hover:bg-[#F8FAFC]",
+                          ? "border-[#BE185D] bg-[#FCE7F3]/70"
+                          : "border-[#F3DCE6] bg-[#FFFFFF] hover:bg-[#FDF2F8]/60",
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="truncate text-sm font-semibold text-[#0F172A]">
+                        <p className="truncate text-sm font-semibold text-[#1F1219]">
                           {conv.title}
                         </p>
                         {conv.unreadCount > 0 && (
-                          <Badge variant="primary" className="shrink-0">
+                          <Badge variant="primary" className="shrink-0 tabular-nums">
                             {conv.unreadCount} mới
                           </Badge>
                         )}
                       </div>
-                      <p className="mt-1 truncate text-xs text-[#64748B]">
+                      <p className="mt-1 truncate text-xs text-[#6B5B65]">
                         {conv.lastMessageBody ?? "Chưa có tin nhắn"}
                       </p>
-                      <div className="mt-2 flex items-center justify-between text-[11px] text-[#64748B]">
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B5B65]">
                         <span>
                           {conv.conversationType === "direct"
                             ? "1-1"
@@ -561,18 +561,18 @@ export function MessagesWorkspace({
                   <CardContent className="p-4 space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#0F172A]">
+                        <p className="truncate text-sm font-semibold text-[#1F1219]">
                           {req.direction === "incoming"
                             ? req.requesterName
                             : `Gửi đến ${req.recipientName}`}
                         </p>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#6B5B65]">
                           {formatRelativeTimeVi(req.createdAt)}
                         </p>
                       </div>
                       <StatusPill status={req.status} />
                     </div>
-                    <p className="text-xs leading-relaxed text-[#0F172A]">
+                    <p className="text-xs leading-relaxed text-[#1F1219]">
                       {req.introMessage}
                     </p>
                     {req.direction === "incoming" && req.status === "pending" && (

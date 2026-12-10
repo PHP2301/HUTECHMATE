@@ -29,7 +29,8 @@ enable_signup = true
 
 [auth.email]
 enabled = true
-enable_confirmations = true
+# Temporarily disabled per project owner request while testing before Custom SMTP (BLK-05) is configured
+enable_confirmations = false
 
 [realtime]
 enabled = true

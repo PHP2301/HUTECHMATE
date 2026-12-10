@@ -251,14 +251,14 @@ export function AdminUsersSkillsManager({
             <CardHeader className="space-y-4">
               <div>
                 <CardTitle>Quản lý tài khoản sinh viên &amp; quản trị</CardTitle>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1 text-xs text-[#6B5B65]">
                   Khóa hoặc khôi phục tài khoản vi phạm quy định. Mọi thay đổi yêu cầu lý do và ghi vào nhật ký kiểm duyệt.
                 </p>
               </div>
               <div className="grid gap-3 sm:grid-cols-12">
                 <div className="relative sm:col-span-8">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -292,9 +292,9 @@ export function AdminUsersSkillsManager({
                   description="Thử điều chỉnh từ khóa tìm kiếm hoặc bộ lọc trạng thái."
                 />
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+                <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
                   <table className="w-full min-w-[700px] text-left text-sm">
-                    <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#64748B]">
+                    <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Người dùng</th>
                         <th className="px-4 py-3 font-semibold">Vai trò</th>
@@ -304,14 +304,14 @@ export function AdminUsersSkillsManager({
                         <th className="px-4 py-3 font-semibold">Thao tác</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] bg-[#FFFFFF]">
+                    <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
                       {filteredUsers.map((user) => {
                         const isSelf = user.id === currentAdminId;
                         return (
                           <tr key={user.id}>
                             <td className="px-4 py-3">
-                              <p className="font-medium text-[#0F172A]">{user.displayName}</p>
-                              <p className="text-xs text-[#64748B]">
+                              <p className="font-medium text-[#1F1219]">{user.displayName}</p>
+                              <p className="text-xs text-[#6B5B65]">
                                 {user.email ?? "Ẩn email (chưa cấu hình service key)"}
                               </p>
                             </td>
@@ -337,15 +337,15 @@ export function AdminUsersSkillsManager({
                                     : "Yêu cầu xóa"}
                               </Badge>
                             </td>
-                            <td className="px-4 py-3 text-xs text-[#64748B]">
+                            <td className="px-4 py-3 text-xs text-[#6B5B65]">
                               {user.onboardingCompleted ? "Đã hoàn tất" : "Chưa hoàn tất"}
                             </td>
-                            <td className="px-4 py-3 text-xs text-[#64748B]">
+                            <td className="px-4 py-3 text-xs text-[#6B5B65]">
                               {formatDateVi(user.createdAt)}
                             </td>
                             <td className="px-4 py-3">
                               {isSelf ? (
-                                <span className="text-xs text-[#64748B]">Tài khoản hiện tại</span>
+                                <span className="text-xs text-[#6B5B65]">Tài khoản hiện tại</span>
                               ) : user.accountStatus === "active" ? (
                                 <Button
                                   size="sm"
@@ -390,7 +390,7 @@ export function AdminUsersSkillsManager({
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle>Danh mục kỹ năng chuẩn hóa</CardTitle>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1 text-xs text-[#6B5B65]">
                   Hệ thống gợi ý nhóm đồ án chỉ đối chiếu theo các kỹ năng đang bật (`is_active = true`).
                 </p>
               </div>
@@ -409,9 +409,9 @@ export function AdminUsersSkillsManager({
                   onAction={openNewSkillDialog}
                 />
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+                <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
                   <table className="w-full min-w-[600px] text-left text-sm">
-                    <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#64748B]">
+                    <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Tên kỹ năng</th>
                         <th className="px-4 py-3 font-semibold">Slug</th>
@@ -420,11 +420,11 @@ export function AdminUsersSkillsManager({
                         <th className="px-4 py-3 font-semibold">Thao tác</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] bg-[#FFFFFF]">
+                    <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
                       {skills.map((skill) => (
                         <tr key={skill.id}>
-                          <td className="px-4 py-3 font-medium text-[#0F172A]">{skill.name}</td>
-                          <td className="px-4 py-3 font-mono text-xs text-[#64748B]">
+                          <td className="px-4 py-3 font-medium text-[#1F1219]">{skill.name}</td>
+                          <td className="px-4 py-3 font-mono text-xs text-[#6B5B65]">
                             {skill.slug}
                           </td>
                           <td className="px-4 py-3">
@@ -440,7 +440,7 @@ export function AdminUsersSkillsManager({
                                   void handleToggleSkillActive(skill, Boolean(checked))
                                 }
                               />
-                              <span className="text-xs text-[#64748B]">
+                              <span className="text-xs text-[#6B5B65]">
                                 {skill.is_active ? "Đang bật" : "Đã tắt"}
                               </span>
                             </div>
@@ -481,7 +481,7 @@ export function AdminUsersSkillsManager({
             </DialogTitle>
             <DialogDescription>
               Cập nhật trạng thái cho{" "}
-              <span className="font-medium text-[#0F172A]">
+              <span className="font-medium text-[#1F1219]">
                 {userDialog?.user.displayName}
               </span>
               . Bắt buộc nhập lý do để lưu vào nhật ký kiểm duyệt.
@@ -577,7 +577,7 @@ export function AdminUsersSkillsManager({
               </NativeSelect>
             </Field>
 
-            <label className="inline-flex items-center gap-2 text-sm text-[#0F172A] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-sm text-[#1F1219] cursor-pointer">
               <Checkbox
                 checked={skillActive}
                 onCheckedChange={(checked) => setSkillActive(Boolean(checked))}

@@ -7,20 +7,20 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
   {
     variants: {
       variant: {
         primary:
-          "bg-[#2563EB] text-white hover:bg-[#1D4ED8] shadow-xs",
+          "bg-[#BE185D] text-white hover:bg-[#9D174D]",
         secondary:
-          "bg-[#F1F5F9] text-[#0F172A] hover:bg-[#E2E8F0] border border-[#E2E8F0]",
+          "bg-[#FDF2F8] text-[#1F1219] hover:bg-[#FCE7F3] border border-[#F3DCE6]",
         outline:
-          "border border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] hover:bg-[#F8FAFC] hover:border-[#CBD5E1]",
+          "border border-[#F3DCE6] bg-[#FFFFFF] text-[#1F1219] hover:bg-[#FDF2F8] hover:border-[#E5C7D5]",
         ghost:
-          "bg-transparent text-[#0F172A] hover:bg-[#F1F5F9]",
+          "bg-transparent text-[#1F1219] hover:bg-[#FDF2F8]",
         destructive:
-          "bg-[#DC2626] text-white hover:bg-[#B91C1C] shadow-xs",
+          "bg-[#DC2626] text-white hover:bg-[#B91C1C]",
       },
       size: {
         sm: "min-h-[44px] sm:min-h-[36px] px-3 text-sm",

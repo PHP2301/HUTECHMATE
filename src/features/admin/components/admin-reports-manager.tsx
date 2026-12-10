@@ -55,14 +55,14 @@ function renderEvidenceSnapshot(snapshot: Record<string, unknown>, targetType: s
     const createdAt = typeof snapshot.createdAt === "string" ? snapshot.createdAt : "";
 
     return (
-      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs space-y-1">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[#64748B]">
+      <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[#6B5B65]">
           <span>
-            Trích đoạn tin nhắn từ <span className="font-semibold text-[#0F172A]">{sender}</span>
+            Trích đoạn tin nhắn từ <span className="font-semibold text-[#1F1219]">{sender}</span>
           </span>
           {createdAt && <span>{formatRelativeTimeVi(createdAt)}</span>}
         </div>
-        <p className="text-sm text-[#0F172A] break-words whitespace-pre-wrap">{excerpt}</p>
+        <p className="text-sm text-[#1F1219] break-words whitespace-pre-wrap">{excerpt}</p>
       </div>
     );
   }
@@ -76,8 +76,8 @@ function renderEvidenceSnapshot(snapshot: Record<string, unknown>, targetType: s
 
   if (titleOrName) {
     return (
-      <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs text-[#64748B]">
-        Đối tượng bị báo cáo: <span className="font-medium text-[#0F172A]">{titleOrName}</span>
+      <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs text-[#6B5B65]">
+        Đối tượng bị báo cáo: <span className="font-medium text-[#1F1219]">{titleOrName}</span>
       </div>
     );
   }
@@ -150,8 +150,8 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
 
   return (
     <>
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-3.5 text-xs text-[#1E3A8A]">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" strokeWidth={1.75} aria-hidden="true" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-[#F3DCE6] bg-[#FCE7F3] p-3.5 text-xs text-[#9D174D]">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
         <p className="leading-relaxed">
           Bảo vệ quyền riêng tư: Quản trị viên không có quyền đọc toàn bộ tin nhắn riêng tư của sinh viên, chỉ xem đúng trích đoạn được người dùng đính kèm trong báo cáo vi phạm (`evidence_snapshot`).
         </p>
@@ -171,7 +171,7 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
 
         <TabsContent value="reports" className="space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[#64748B]">
+            <p className="text-sm text-[#6B5B65]">
               Hiển thị {filteredReports.length} báo cáo.
             </p>
             <div className="w-full sm:w-64">
@@ -207,21 +207,21 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
                         </Badge>
                         <StatusPill status={report.status} />
                       </div>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-[#6B5B65]">
                         {formatRelativeTimeVi(report.createdAt)}
                       </span>
                     </div>
                     <CardTitle className="text-base break-words">{report.reason}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-[#6B5B65]">
                       Người báo cáo:{" "}
-                      <span className="font-medium text-[#0F172A]">{report.reporterName}</span> ·
+                      <span className="font-medium text-[#1F1219]">{report.reporterName}</span> ·
                       Mã đối tượng: <span className="font-mono">{report.targetId}</span>
                     </p>
 
                     {report.details && (
-                      <p className="text-xs leading-relaxed text-[#0F172A] break-words">
+                      <p className="text-xs leading-relaxed text-[#1F1219] break-words">
                         Chi tiết: {report.details}
                       </p>
                     )}
@@ -265,9 +265,9 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
                   description="Mọi thao tác duyệt, từ chối, ẩn nội dung, khóa tài khoản hoặc xử lý báo cáo sẽ được ghi lại tại đây."
                 />
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+                <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
                   <table className="w-full min-w-[680px] text-left text-sm">
-                    <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#64748B]">
+                    <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
                       <tr>
                         <th className="px-4 py-3 font-semibold">Quản trị viên</th>
                         <th className="px-4 py-3 font-semibold">Hành động</th>
@@ -276,22 +276,22 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
                         <th className="px-4 py-3 font-semibold">Thời gian</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] bg-[#FFFFFF]">
+                    <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
                       {logs.map((log) => (
                         <tr key={log.id}>
-                          <td className="px-4 py-3 font-medium text-[#0F172A]">
+                          <td className="px-4 py-3 font-medium text-[#1F1219]">
                             {log.actorName}
                           </td>
                           <td className="px-4 py-3">
                             <Badge variant="outline">{log.action}</Badge>
                           </td>
-                          <td className="px-4 py-3 text-xs text-[#64748B]">
+                          <td className="px-4 py-3 text-xs text-[#6B5B65]">
                             {TARGET_TYPE_LABELS[log.targetType] ?? log.targetType}
                           </td>
-                          <td className="px-4 py-3 text-xs text-[#0F172A] max-w-xs break-words">
+                          <td className="px-4 py-3 text-xs text-[#1F1219] max-w-xs break-words">
                             {log.reason ?? "—"}
                           </td>
-                          <td className="px-4 py-3 text-xs text-[#64748B]">
+                          <td className="px-4 py-3 text-xs text-[#6B5B65]">
                             {formatRelativeTimeVi(log.createdAt)}
                           </td>
                         </tr>

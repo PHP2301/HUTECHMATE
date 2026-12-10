@@ -44,9 +44,9 @@ export function Pagination({
         className,
       )}
     >
-      <p className="text-xs text-[#64748B]">
-        Trang <span className="font-medium text-[#0F172A]">{currentPage}</span> /{" "}
-        <span className="font-medium text-[#0F172A]">{totalPages}</span>{" "}
+      <p className="text-xs text-[#6B5B65]">
+        Trang <span className="font-medium text-[#1F1219]">{currentPage}</span> /{" "}
+        <span className="font-medium text-[#1F1219]">{totalPages}</span>{" "}
         ({totalCount} kết quả)
       </p>
 

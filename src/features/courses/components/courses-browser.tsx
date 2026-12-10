@@ -155,12 +155,12 @@ export function CoursesBrowser({
     <div className="space-y-6">
       <form
         onSubmit={handleFilterSubmit}
-        className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4"
+        className="rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4"
       >
         <div className="grid gap-3 md:grid-cols-12">
           <div className="relative md:col-span-5">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
               aria-hidden="true"
             />
             <Input
@@ -211,8 +211,8 @@ export function CoursesBrowser({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-[#0F172A] cursor-pointer">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-3">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F1219] cursor-pointer">
             <input
               type="checkbox"
               checked={onlyRecruiting}
@@ -221,7 +221,7 @@ export function CoursesBrowser({
                 setOnlyRecruiting(checked);
                 router.push(buildUrl({ onlyRecruiting: checked, page: 1 }));
               }}
-              className="h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB]"
+              className="h-4 w-4 rounded border-[#E5C7D5] accent-[#BE185D]"
             />
             <span>Chỉ hiển thị môn đang có nhóm mở</span>
           </label>
@@ -230,7 +230,7 @@ export function CoursesBrowser({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs font-medium text-[#2563EB] hover:underline cursor-pointer"
+              className="text-xs font-medium text-[#BE185D] hover:underline cursor-pointer"
             >
               Xóa bộ lọc
             </button>
@@ -292,9 +292,13 @@ export function CoursesBrowser({
             )
           ) : (
             <>
-              <div className="space-y-3">
+              <div className="overflow-hidden rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] divide-y divide-[#F3DCE6]">
                 {courses.map((course) => (
-                  <CourseRowCard key={course.id} course={course} />
+                  <CourseRowCard
+                    key={course.id}
+                    course={course}
+                    className="rounded-none border-0 hover:bg-[#FDF2F8]/60"
+                  />
                 ))}
               </div>
               <Pagination

@@ -12,7 +12,7 @@ export interface ProgressProps
 }
 
 const indicatorVariantClasses: Record<NonNullable<ProgressProps["variant"]>, string> = {
-  primary: "bg-[#2563EB]",
+  primary: "bg-[#BE185D]",
   success: "bg-[#15803D]",
   warning: "bg-[#B45309]",
 };
@@ -31,14 +31,14 @@ export const Progress = React.forwardRef<
       value={clamped}
       max={safeMax}
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-md bg-[#E2E8F0]",
+        "relative h-2 w-full overflow-hidden rounded-full bg-[#FCE7F3]",
         className,
       )}
       {...props}
     >
       <RadixProgress.Indicator
         className={cn(
-          "h-full rounded-md transition-[width] duration-300 ease-out",
+          "h-full rounded-full transition-[width] duration-300 ease-out",
           indicatorVariantClasses[variant],
         )}
         style={{ width: `${percentage}%` }}

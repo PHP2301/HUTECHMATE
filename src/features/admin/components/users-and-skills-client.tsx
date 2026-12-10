@@ -218,7 +218,7 @@ export function UsersAndSkillsClient({
                   description="Thử thay đổi từ khóa tìm kiếm."
                 />
               ) : (
-                <div className="divide-y divide-[#E2E8F0]">
+                <div className="divide-y divide-[#F3DCE6]">
                   {filteredUsers.map((u) => {
                     const isSelf = u.id === currentAdminId;
                     const isSuspended = u.accountStatus === "suspended";
@@ -229,7 +229,7 @@ export function UsersAndSkillsClient({
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-semibold text-[#0F172A]">{u.displayName}</p>
+                            <p className="text-sm font-semibold text-[#1F1219]">{u.displayName}</p>
                             <Badge variant={u.role === "admin" ? "primary" : "secondary"}>
                               {u.role === "admin" ? "Quản trị viên" : "Sinh viên"}
                             </Badge>
@@ -249,7 +249,7 @@ export function UsersAndSkillsClient({
                                   : "Yêu cầu xóa"}
                             </Badge>
                           </div>
-                          {u.email && <p className="text-xs text-[#64748B]">{u.email}</p>}
+                          {u.email && <p className="text-xs text-[#6B5B65]">{u.email}</p>}
                         </div>
 
                         <div className="flex shrink-0 items-center gap-2">
@@ -286,7 +286,7 @@ export function UsersAndSkillsClient({
             <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <CardTitle className="text-base">Kỹ năng chuẩn hóa (Skill Matching)</CardTitle>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#6B5B65]">
                   Chỉ kỹ năng đang kích hoạt (is_active = true) được tính vào điểm gợi ý nhóm đồ án.
                 </p>
               </div>
@@ -303,16 +303,16 @@ export function UsersAndSkillsClient({
                   description="Thêm kỹ năng chuẩn hóa để sinh viên và trưởng nhóm gắn thẻ."
                 />
               ) : (
-                <div className="divide-y divide-[#E2E8F0]">
+                <div className="divide-y divide-[#F3DCE6]">
                   {skills.map((skill) => (
                     <div
                       key={skill.id}
                       className="flex flex-col gap-2 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-[#0F172A]">{skill.name}</span>
+                        <span className="text-sm font-medium text-[#1F1219]">{skill.name}</span>
                         <Badge variant="outline">{skill.category}</Badge>
-                        <span className="font-mono text-xs text-[#64748B]">{skill.slug}</span>
+                        <span className="font-mono text-xs text-[#6B5B65]">{skill.slug}</span>
                       </div>
 
                       <div className="flex items-center gap-3">

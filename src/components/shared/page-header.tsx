@@ -26,13 +26,13 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 border-b border-[#E2E8F0] pb-5 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-3 border-b border-[#F3DCE6] pb-5 sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0 space-y-1">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Đường dẫn trang" className="mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0 text-xs text-[#64748B]">
+          <nav aria-label="Đường dẫn trang" className="mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0 text-xs text-[#6B5B65]">
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={`${crumb.label}-${idx}`}>
                 {idx > 0 && (
@@ -41,22 +41,22 @@ export function PageHeader({
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded hover:text-[#0F172A] transition-colors"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded hover:text-[#1F1219] transition-colors"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="font-medium text-[#0F172A]">{crumb.label}</span>
+                  <span className="font-medium text-[#1F1219]">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
           </nav>
         )}
-        <h1 className="break-words text-xl font-semibold tracking-tight text-[#0F172A] sm:text-2xl">
+        <h1 className="break-words text-xl font-semibold tracking-tight text-[#1F1219] sm:text-2xl">
           {title}
         </h1>
         {description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-[#64748B]">
+          <p className="max-w-2xl text-sm leading-relaxed text-[#6B5B65]">
             {description}
           </p>
         )}

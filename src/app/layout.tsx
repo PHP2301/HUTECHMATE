@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Be_Vietnam_Pro, Fira_Code } from "next/font/google";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-be-vietnam-pro",
+  display: "swap",
+});
+
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-fira-code",
   display: "swap",
 });
 
@@ -24,8 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={beVietnamPro.variable}>
-      <body className="min-h-screen bg-[#F8FAFC] font-sans text-[#0F172A] antialiased selection:bg-[#DBEAFE] selection:text-[#1E3A8A]">
+    <html lang="vi" className={`${beVietnamPro.variable} ${firaCode.variable}`}>
+      <body className="min-h-screen bg-[#FDF8FA] font-sans text-[#1F1219] antialiased selection:bg-[#FCE7F3] selection:text-[#9D174D]">
         {children}
       </body>
     </html>

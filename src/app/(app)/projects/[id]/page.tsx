@@ -114,11 +114,11 @@ export default async function ProjectGroupDetailPage({
               <CardTitle className="mt-2">Định hướng đề tài</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[#0F172A]">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1219]">
                 {group.summary}
               </p>
 
-              <div className="grid gap-3 border-t border-[#E2E8F0] pt-4 text-sm text-[#64748B] sm:grid-cols-2">
+              <div className="grid gap-3 border-t border-[#F3DCE6] pt-4 text-sm text-[#6B5B65] sm:grid-cols-2">
                 <div className="flex items-center gap-2">
                   <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
@@ -134,8 +134,8 @@ export default async function ProjectGroupDetailPage({
               </div>
 
               {group.recruitingRoles.length > 0 && (
-                <div className="space-y-1.5 border-t border-[#E2E8F0] pt-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+                <div className="space-y-1.5 border-t border-[#F3DCE6] pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
                     Vai trò đang cần tuyển
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -156,17 +156,17 @@ export default async function ProjectGroupDetailPage({
             </CardHeader>
             <CardContent className="space-y-4">
               {group.skills.length === 0 ? (
-                <p className="text-sm text-[#64748B]">
+                <p className="text-sm text-[#6B5B65]">
                   Nhóm chưa khai báo yêu cầu kỹ năng (Chưa đủ dữ liệu đối chiếu).
                 </p>
               ) : (
                 <>
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#1D4ED8]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#9D174D]">
                       Kỹ năng bắt buộc (trọng số 2)
                     </p>
                     {requiredSkills.length === 0 ? (
-                      <p className="text-xs text-[#64748B]">Không có kỹ năng bắt buộc.</p>
+                      <p className="text-xs text-[#6B5B65]">Không có kỹ năng bắt buộc.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {requiredSkills.map((skill) => (
@@ -182,11 +182,11 @@ export default async function ProjectGroupDetailPage({
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
                       Kỹ năng ưu tiên (trọng số 1)
                     </p>
                     {preferredSkills.length === 0 ? (
-                      <p className="text-xs text-[#64748B]">Không có kỹ năng ưu tiên.</p>
+                      <p className="text-xs text-[#6B5B65]">Không có kỹ năng ưu tiên.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {preferredSkills.map((skill) => (
@@ -202,8 +202,8 @@ export default async function ProjectGroupDetailPage({
                   </div>
 
                   {user && group.matchScore !== null && (
-                    <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs space-y-1.5">
-                      <p className="font-semibold text-[#0F172A]">
+                    <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3.5 text-xs space-y-1.5">
+                      <p className="font-semibold text-[#1F1219]">
                         Giải thích mức độ phù hợp kỹ năng ({group.matchScore}%):
                       </p>
                       <p className="text-[#15803D]">
@@ -212,7 +212,7 @@ export default async function ProjectGroupDetailPage({
                           ? group.matchedSkills.join(", ")
                           : "Chưa có kỹ năng trùng khớp"}
                       </p>
-                      <p className="text-[#64748B]">
+                      <p className="text-[#6B5B65]">
                         Còn thiếu:{" "}
                         {group.missingSkills.length > 0
                           ? group.missingSkills.join(", ")
@@ -230,7 +230,7 @@ export default async function ProjectGroupDetailPage({
               <CardTitle>Thành viên hiện tại ({members.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="divide-y divide-[#E2E8F0]">
+              <ul className="divide-y divide-[#F3DCE6]">
                 {members.map((member) => (
                   <li
                     key={member.userId}
@@ -238,7 +238,7 @@ export default async function ProjectGroupDetailPage({
                   >
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-[#0F172A]">
+                        <span className="text-sm font-medium text-[#1F1219]">
                           {member.displayName}
                         </span>
                         {member.memberRole === "leader" ? (
@@ -250,7 +250,7 @@ export default async function ProjectGroupDetailPage({
                           <Badge variant="secondary">Thành viên</Badge>
                         )}
                       </div>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-[#6B5B65]">
                         Vai trò: {member.positionLabel || "Thành viên"} · Tham gia{" "}
                         {formatDateVi(member.joinedAt)}
                       </p>
@@ -289,11 +289,11 @@ export default async function ProjectGroupDetailPage({
               <CardTitle>Thông tin trưởng nhóm</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <p className="font-medium text-[#0F172A]">{group.leaderName}</p>
-              <p className="text-xs text-[#64748B]">
+              <p className="font-medium text-[#1F1219]">{group.leaderName}</p>
+              <p className="text-xs text-[#6B5B65]">
                 Ngành: {group.majorName}
               </p>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#6B5B65]">
                 Cập nhật lần cuối: {formatDateVi(group.updatedAt)}
               </p>
             </CardContent>

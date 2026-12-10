@@ -329,7 +329,7 @@ export function RecruitmentBoard({
             />
           </div>
           <CardTitle className="mt-2">{post.title}</CardTitle>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[#6B5B65]">
             {post.authorName}
             {post.majorName ? ` · ${post.majorName}` : ""} ·{" "}
             {formatRelativeTimeVi(post.createdAt)}
@@ -337,7 +337,7 @@ export function RecruitmentBoard({
         </CardHeader>
 
         <CardContent className="space-y-3">
-          <p className="whitespace-pre-line text-sm leading-relaxed text-[#334155]">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1219]">
             {post.content}
           </p>
 
@@ -352,11 +352,11 @@ export function RecruitmentBoard({
           )}
 
           {post.projectGroupId && post.projectGroupTitle && (
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-xs">
-              <span className="text-[#64748B]">Nhóm liên kết: </span>
+            <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] px-3 py-2 text-xs">
+              <span className="text-[#6B5B65]">Nhóm liên kết: </span>
               <Link
                 href={`/projects/${post.projectGroupId}`}
-                className="font-semibold text-[#2563EB] hover:underline"
+                className="font-semibold text-[#BE185D] hover:underline"
               >
                 {post.projectGroupTitle}
               </Link>
@@ -366,13 +366,13 @@ export function RecruitmentBoard({
           {showModeration &&
             post.moderationStatus === "rejected" &&
             post.rejectionReason && (
-              <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
+              <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] px-3 py-2 text-xs text-[#991B1B]">
                 Lý do từ chối: {post.rejectionReason}
               </div>
             )}
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F3DCE6] pt-3">
           <div className="flex flex-wrap items-center gap-2">
             {post.projectGroupId && (
               <Button asChild size="sm" variant="outline">
@@ -615,12 +615,12 @@ export function RecruitmentBoard({
         <>
           <form
             onSubmit={handleFilterSubmit}
-            className="rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4"
+            className="rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4"
           >
             <div className="grid gap-3 md:grid-cols-12">
               <div className="relative md:col-span-4">
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
                   aria-hidden="true"
                 />
                 <Input
@@ -679,8 +679,8 @@ export function RecruitmentBoard({
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#0F172A] cursor-pointer">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-3">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F1219] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={onlyOpen}
@@ -689,7 +689,7 @@ export function RecruitmentBoard({
                     setOnlyOpen(checked);
                     router.push(buildUrl({ onlyOpen: checked, page: 1 }));
                   }}
-                  className="h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB]"
+                  className="h-4 w-4 rounded border-[#E5C7D5] text-[#BE185D]"
                 />
                 <span>Chỉ hiển thị bài đăng đang mở</span>
               </label>
@@ -698,7 +698,7 @@ export function RecruitmentBoard({
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="text-xs font-medium text-[#2563EB] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#BE185D] hover:underline cursor-pointer"
                 >
                   Xóa bộ lọc
                 </button>

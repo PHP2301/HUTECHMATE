@@ -98,7 +98,7 @@ export default async function CourseDetailPage({
         )}
 
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-[#0F172A]">
+          <h2 className="text-lg font-semibold text-[#1F1219]">
             Nhóm học vượt đã duyệt ({studyGroups.length})
           </h2>
           <CourseStudyGroupsSection

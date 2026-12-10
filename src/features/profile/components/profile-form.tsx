@@ -329,7 +329,7 @@ export function ProfileForm({
         </CardHeader>
         <CardContent className="space-y-4">
           {selectedSkillsList.length > 0 ? (
-            <div className="flex flex-wrap gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+            <div className="flex flex-wrap gap-2 rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3">
               {selectedSkillsList.map((skill) => (
                 <SkillTag
                   key={skill.id}
@@ -344,7 +344,7 @@ export function ProfileForm({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
                 aria-hidden="true"
               />
               <Input
@@ -382,8 +382,8 @@ export function ProfileForm({
                   aria-pressed={selected}
                   className={`min-h-9 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
                     selected
-                      ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
-                      : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#CBD5E1] hover:bg-[#F8FAFC]"
+                      ? "border-[#BE185D] bg-[#FCE7F3] text-[#9D174D]"
+                      : "border-[#F3DCE6] bg-white text-[#1F1219] hover:border-[#E5C7D5] hover:bg-[#FDF8FA]"
                   }`}
                 >
                   {skill.name}

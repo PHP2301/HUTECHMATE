@@ -17,26 +17,26 @@ export function BrandMark({
   const content = (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <svg
-        width="28"
-        height="28"
-        viewBox="0 0 28 28"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect x="2" y="2" width="24" height="24" rx="6" fill="#2563EB" />
-        <rect x="7" y="8" width="6" height="12" rx="2" fill="#FFFFFF" />
-        <rect x="15" y="8" width="6" height="7" rx="2" fill="#FFFFFF" />
-        <rect x="15" y="17" width="6" height="3" rx="1.5" fill="#93C5FD" />
+        <rect x="2" y="2" width="9" height="9" rx="2.5" fill="#BE185D" />
+        <rect x="13" y="2" width="9" height="9" rx="2.5" fill="#1F1219" />
+        <rect x="2" y="13" width="9" height="9" rx="2.5" fill="#FCE7F3" />
+        <rect x="13" y="13" width="9" height="9" rx="2.5" fill="#DB2777" />
       </svg>
       {!compact && (
         <span className="flex flex-col">
-          <span className="text-base font-bold tracking-tight text-[#0F172A] leading-none">
+          <span className="text-[16px] font-bold tracking-tight text-[#1F1219] leading-none">
             UniMate
           </span>
           {subtitle && (
-            <span className="mt-0.5 text-[11px] font-medium text-[#64748B] leading-none">
+            <span className="mt-0.5 text-[11px] font-medium text-[#6B5B65] leading-none">
               {subtitle}
             </span>
           )}
@@ -49,7 +49,7 @@ export function BrandMark({
     <Link
       href={href}
       aria-label="UniMate Trang chủ"
-      className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+      className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
     >
       {content}
     </Link>

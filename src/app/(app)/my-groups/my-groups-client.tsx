@@ -215,7 +215,7 @@ export function MyGroupsClient({
                     <CardTitle className="mt-2">
                       <Link
                         href={`/projects/${group.id}`}
-                        className="hover:text-[#2563EB] transition-colors"
+                        className="hover:text-[#BE185D] transition-colors"
                       >
                         {group.title}
                       </Link>
@@ -225,20 +225,20 @@ export function MyGroupsClient({
                     </CardDescription>
                   </CardHeader>
 
-                  <CardContent className="space-y-2 text-sm text-[#64748B]">
+                  <CardContent className="space-y-2 text-sm text-[#6B5B65]">
                     <p className="line-clamp-2">{group.summary}</p>
-                    <p className="text-xs font-medium text-[#0F172A]">
+                    <p className="text-xs font-medium text-[#1F1219]">
                       Sĩ số: {group.currentMemberCount}/{group.maxMembers} thành viên
                     </p>
                     {group.moderationStatus === "rejected" &&
                       group.rejectionReason && (
-                        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#991B1B]">
+                        <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
                           Lý do từ chối: {group.rejectionReason}
                         </div>
                       )}
                   </CardContent>
 
-                  <CardFooter className="border-t border-[#E2E8F0] pt-3">
+                  <CardFooter className="border-t border-[#F3DCE6] pt-3">
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/projects/${group.id}`}>Quản lý &amp; Chi tiết</Link>
                     </Button>
@@ -308,7 +308,7 @@ export function MyGroupsClient({
                     <CardTitle className="mt-2">
                       <Link
                         href={`/study-groups/${group.id}`}
-                        className="hover:text-[#2563EB] transition-colors"
+                        className="hover:text-[#BE185D] transition-colors"
                       >
                         {group.title}
                       </Link>
@@ -321,10 +321,10 @@ export function MyGroupsClient({
                   <CardContent className="space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#0F172A]">
+                        <span className="font-medium text-[#1F1219]">
                           {group.memberCount}/{group.targetSize} thành viên mục tiêu
                         </span>
-                        <span className="text-[#64748B]">
+                        <span className="text-[#6B5B65]">
                           Tối đa {group.maxSize}
                         </span>
                       </div>
@@ -342,13 +342,13 @@ export function MyGroupsClient({
 
                     {group.moderationStatus === "rejected" &&
                       group.rejectionReason && (
-                        <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#991B1B]">
+                        <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
                           Lý do từ chối: {group.rejectionReason}
                         </div>
                       )}
                   </CardContent>
 
-                  <CardFooter className="border-t border-[#E2E8F0] pt-3">
+                  <CardFooter className="border-t border-[#F3DCE6] pt-3">
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/study-groups/${group.id}`}>Xem chi tiết</Link>
                     </Button>
@@ -363,12 +363,12 @@ export function MyGroupsClient({
       {/* Tab 3: Join Requests (Incoming & Outgoing) */}
       <TabsContent value="requests" className="space-y-6">
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-[#0F172A]">
+          <h2 className="text-base font-semibold text-[#1F1219]">
             Yêu cầu chờ bạn xét duyệt ({incomingRequests.length})
           </h2>
           {incomingRequests.length === 0 ? (
             <Card>
-              <CardContent className="py-6 text-sm text-[#64748B]">
+              <CardContent className="py-6 text-sm text-[#6B5B65]">
                 Không có ứng viên nào đang chờ bạn xét duyệt cho các nhóm bạn làm trưởng nhóm.
               </CardContent>
             </Card>
@@ -379,21 +379,21 @@ export function MyGroupsClient({
                   <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[#0F172A]">
+                        <span className="text-sm font-semibold text-[#1F1219]">
                           {req.applicantName}
                         </span>
                         <Badge variant="primary">{req.desiredRole}</Badge>
-                        <span className="text-xs text-[#64748B]">
+                        <span className="text-xs text-[#6B5B65]">
                           →{" "}
                           <Link
                             href={`/projects/${req.projectGroupId}`}
-                            className="font-medium text-[#2563EB] hover:underline"
+                            className="font-medium text-[#BE185D] hover:underline"
                           >
                             {req.projectGroupTitle}
                           </Link>
                         </span>
                       </div>
-                      <p className="text-xs text-[#64748B]">{req.message}</p>
+                      <p className="text-xs text-[#6B5B65]">{req.message}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Button
@@ -425,7 +425,7 @@ export function MyGroupsClient({
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-[#0F172A]">
+          <h2 className="text-base font-semibold text-[#1F1219]">
             Yêu cầu bạn đã gửi ({outgoingRequests.length})
           </h2>
           {outgoingRequests.length === 0 ? (
@@ -445,14 +445,14 @@ export function MyGroupsClient({
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/projects/${req.projectGroupId}`}
-                          className="text-sm font-semibold text-[#0F172A] hover:text-[#2563EB]"
+                          className="text-sm font-semibold text-[#1F1219] hover:text-[#BE185D]"
                         >
                           {req.projectGroupTitle}
                         </Link>
                         <StatusPill status={req.status} />
                         <Badge variant="secondary">{req.desiredRole}</Badge>
                       </div>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-xs text-[#6B5B65]">
                         Gửi ngày {formatDateVi(req.createdAt)} · {req.message}
                       </p>
                     </div>
@@ -509,17 +509,17 @@ export function MyGroupsClient({
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-2 text-sm text-[#64748B]">
-                  <p className="line-clamp-3 text-[#0F172A]">{post.content}</p>
+                <CardContent className="space-y-2 text-sm text-[#6B5B65]">
+                  <p className="line-clamp-3 text-[#1F1219]">{post.content}</p>
                   {post.moderationStatus === "rejected" &&
                     post.rejectionReason && (
-                      <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-2.5 text-xs text-[#991B1B]">
+                      <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
                         Lý do từ chối: {post.rejectionReason}
                       </div>
                     )}
                 </CardContent>
 
-                <CardFooter className="border-t border-[#E2E8F0] pt-3">
+                <CardFooter className="border-t border-[#F3DCE6] pt-3">
                   <Button asChild variant="outline" size="sm">
                     <Link href="/recruitment">Xem trên Bảng tin</Link>
                   </Button>

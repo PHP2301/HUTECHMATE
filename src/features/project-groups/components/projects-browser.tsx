@@ -128,7 +128,7 @@ export function ProjectsBrowser({
   const renderGroupList = () => (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold text-[#0F172A]">
+        <h2 className="text-base font-semibold text-[#1F1219]">
           {projectType === "specialized"
             ? "Danh sách nhóm Đồ án chuyên ngành"
             : "Danh sách nhóm Đồ án tốt nghiệp"}{" "}
@@ -206,12 +206,12 @@ export function ProjectsBrowser({
 
         <form
           onSubmit={handleFilterSubmit}
-          className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-4"
+          className="mt-4 rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4"
         >
           <div className="grid gap-3 md:grid-cols-12">
             <div className="relative md:col-span-4">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
                 aria-hidden="true"
               />
               <Input
@@ -276,8 +276,8 @@ export function ProjectsBrowser({
             </div>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3">
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#0F172A] cursor-pointer">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-3">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F1219] cursor-pointer">
               <input
                 type="checkbox"
                 checked={onlyMissingSlots}
@@ -286,7 +286,7 @@ export function ProjectsBrowser({
                   setOnlyMissingSlots(checked);
                   router.push(buildUrl({ onlyMissingSlots: checked, page: 1 }));
                 }}
-                className="h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB]"
+                className="h-4 w-4 rounded border-[#E5C7D5] accent-[#BE185D]"
               />
               <span>Chỉ hiện nhóm còn vị trí trống</span>
             </label>
@@ -295,7 +295,7 @@ export function ProjectsBrowser({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="text-xs font-medium text-[#2563EB] hover:underline cursor-pointer"
+                className="text-xs font-medium text-[#BE185D] hover:underline cursor-pointer"
               >
                 Xóa bộ lọc
               </button>
@@ -306,29 +306,29 @@ export function ProjectsBrowser({
         {isAuthenticated && (
           <section
             aria-labelledby="heading-suitable-groups"
-            className="mt-6 space-y-3 rounded-xl border border-[#BFDBFE] bg-[#F8FAFC] p-4"
+            className="mt-6 space-y-3 rounded-xl border border-[#F3DCE6] bg-[#FDF2F8]/60 p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-start gap-2">
                 <SlidersHorizontal
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#BE185D]"
                   aria-hidden="true"
                 />
                 <div>
                   <h2
                     id="heading-suitable-groups"
-                    className="text-base font-semibold text-[#0F172A]"
+                    className="text-base font-semibold text-[#1F1219]"
                   >
                     Nhóm phù hợp với bạn
                   </h2>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#6B5B65]">
                     Đối chiếu trực tiếp từ kỹ năng hồ sơ của bạn (kỹ năng bắt buộc trọng số 2, ưu tiên trọng số 1).
                   </p>
                 </div>
               </div>
               <Link
                 href="/profile"
-                className="text-xs font-medium text-[#2563EB] hover:underline"
+                className="text-xs font-medium text-[#BE185D] hover:underline"
               >
                 Cập nhật kỹ năng hồ sơ
               </Link>
@@ -341,7 +341,7 @@ export function ProjectsBrowser({
                 ))}
               </div>
             ) : (
-              <p className="rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3 text-xs text-[#64748B]">
+              <p className="rounded-lg border border-[#F3DCE6] bg-[#FFFFFF] px-4 py-3 text-xs text-[#6B5B65]">
                 Chưa có nhóm đồ án đang tuyển phù hợp với bộ lọc hiện tại hoặc bạn đã tham gia các nhóm liên quan. Hãy cập nhật thêm kỹ năng trong hồ sơ cá nhân để nhận đối chiếu chính xác hơn.
               </p>
             )}

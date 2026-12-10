@@ -337,12 +337,12 @@ export function CreateProjectGroupForm({
             </Field>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-[#E2E8F0] p-4">
+          <div className="space-y-3 rounded-xl border border-[#F3DCE6] p-4">
             <div>
-              <p className="text-sm font-semibold text-[#0F172A]">
+              <p className="text-sm font-semibold text-[#1F1219]">
                 Vai trò đang cần tuyển (tối đa 10)
               </p>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#6B5B65]">
                 Chọn nhanh hoặc nhập vai trò cụ thể bạn muốn tìm cho nhóm.
               </p>
             </div>
@@ -359,8 +359,8 @@ export function CreateProjectGroupForm({
                     }
                     className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? "border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8]"
-                        : "border-[#E2E8F0] bg-[#FFFFFF] text-[#475569] hover:bg-[#F8FAFC]"
+                        ? "border-[#BE185D] bg-[#FCE7F3] text-[#9D174D]"
+                        : "border-[#F3DCE6] bg-[#FFFFFF] text-[#6B5B65] hover:bg-[#FDF8FA]"
                     }`}
                   >
                     {preset}
@@ -398,14 +398,14 @@ export function CreateProjectGroupForm({
                 {recruitingRoles.map((role) => (
                   <span
                     key={role}
-                    className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A]"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#F3DCE6] bg-[#FDF8FA] px-2.5 py-1 text-xs font-medium text-[#1F1219]"
                   >
                     <span>{role}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveRole(role)}
                       aria-label={`Xóa vai trò ${role}`}
-                      className="rounded hover:bg-[#E2E8F0] p-0.5 cursor-pointer"
+                      className="rounded hover:bg-[#F3DCE6] p-0.5 cursor-pointer"
                     >
                       <X className="h-3 w-3" aria-hidden="true" />
                     </button>
@@ -415,13 +415,13 @@ export function CreateProjectGroupForm({
             )}
           </div>
 
-          <div className="space-y-4 rounded-xl border border-[#E2E8F0] p-4">
+          <div className="space-y-4 rounded-xl border border-[#F3DCE6] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-sm font-semibold text-[#0F172A]">
+                <p className="text-sm font-semibold text-[#1F1219]">
                   Kỹ năng yêu cầu &amp; ưu tiên
                 </p>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#6B5B65]">
                   Kỹ năng Bắt buộc có trọng số 2, kỹ năng Ưu tiên có trọng số 1 khi tính điểm phù hợp.
                 </p>
               </div>
@@ -436,10 +436,10 @@ export function CreateProjectGroupForm({
             </div>
 
             {(requiredSkillIds.length > 0 || preferredSkillIds.length > 0) && (
-              <div className="space-y-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+              <div className="space-y-2 rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3">
                 {requiredSkillIds.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#1D4ED8]">
+                    <span className="text-xs font-semibold text-[#9D174D]">
                       Bắt buộc ({requiredSkillIds.length}):
                     </span>
                     {requiredSkillIds.map((id) => {
@@ -458,7 +458,7 @@ export function CreateProjectGroupForm({
                 )}
                 {preferredSkillIds.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#475569]">
+                    <span className="text-xs font-semibold text-[#6B5B65]">
                       Ưu tiên ({preferredSkillIds.length}):
                     </span>
                     {preferredSkillIds.map((id) => {
@@ -478,7 +478,7 @@ export function CreateProjectGroupForm({
               </div>
             )}
 
-            <div className="max-h-64 overflow-y-auto rounded-lg border border-[#E2E8F0] divide-y divide-[#E2E8F0]">
+            <div className="max-h-64 overflow-y-auto rounded-lg border border-[#F3DCE6] divide-y divide-[#F3DCE6]">
               {filteredSkills.map((skill) => {
                 const isReq = requiredSkillIds.includes(skill.id);
                 const isPref = preferredSkillIds.includes(skill.id);
@@ -488,10 +488,10 @@ export function CreateProjectGroupForm({
                     className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm bg-[#FFFFFF]"
                   >
                     <div>
-                      <span className="font-medium text-[#0F172A]">
+                      <span className="font-medium text-[#1F1219]">
                         {skill.name}
                       </span>
-                      <span className="ml-2 text-xs text-[#64748B]">
+                      <span className="ml-2 text-xs text-[#6B5B65]">
                         {skill.category}
                       </span>
                     </div>
@@ -520,7 +520,7 @@ export function CreateProjectGroupForm({
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-4">
           <Button asChild variant="outline">
             <Link href={`/projects?type=${projectType}`}>Hủy</Link>
           </Button>

@@ -37,13 +37,13 @@ export function StudyGroupCard({
       group.operationalStatus === "target_reached");
 
   return (
-    <Card className={cn("flex flex-col justify-between", className)}>
+    <Card className={cn("flex flex-col justify-between hover:border-[#E5C7D5]", className)}>
       <CardHeader className="pb-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="primary" className="font-mono">
+            <span className="inline-flex items-center rounded-md bg-[#FDF2F8] border border-[#F3DCE6] px-2 py-0.5 font-mono text-xs font-medium text-[#BE185D]">
               {group.courseCode}
-            </Badge>
+            </span>
             <StatusPill status={group.demandReason} />
           </div>
           <StatusPill
@@ -54,31 +54,31 @@ export function StudyGroupCard({
         <CardTitle className="mt-2 min-w-0 break-words">
           <Link
             href={detailHref}
-            className="block rounded hover:text-[#2563EB] transition-colors"
+            className="block rounded hover:text-[#BE185D] transition-colors"
           >
             <span className="line-clamp-2">{group.title}</span>
           </Link>
         </CardTitle>
-        <p className="text-xs font-medium text-[#64748B]">
+        <p className="text-xs font-medium text-[#6B5B65]">
           {group.courseName} · {group.courseCredits} tín chỉ
         </p>
       </CardHeader>
 
       <CardContent className="space-y-3">
-        <div className="flex items-center gap-1.5 text-xs text-[#64748B]">
+        <div className="flex items-center gap-1.5 text-xs text-[#6B5B65]">
           <Calendar className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           <span>{group.termName}</span>
         </div>
 
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
-              <Users className="h-3.5 w-3.5 text-[#64748B]" strokeWidth={1.75} aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#1F1219] tabular-nums">
+              <Users className="h-3.5 w-3.5 text-[#6B5B65]" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {group.memberCount}/{group.targetSize} thành viên mục tiêu
               </span>
             </span>
-            <span className="text-[#64748B]">Tối đa {group.maxSize}</span>
+            <span className="text-[#6B5B65] tabular-nums">Tối đa {group.maxSize}</span>
           </div>
           <Progress
             value={group.memberCount}

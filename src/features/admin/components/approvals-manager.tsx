@@ -165,13 +165,13 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
         {/* Study Groups */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#2563EB]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#0F172A]">
+            <BookOpen className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#1F1219]">
               Nhóm học vượt ({bundle.studyGroups.length})
             </h2>
           </div>
           {bundle.studyGroups.length === 0 ? (
-            <p className="text-sm text-[#64748B]">Không có nhóm học vượt nào trong mục này.</p>
+            <p className="text-sm text-[#6B5B65]">Không có nhóm học vượt nào trong mục này.</p>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {bundle.studyGroups.map((item) => (
@@ -185,21 +185,21 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
                         <StatusPill status={item.demandReason} />
                         <StatusPill status={item.moderationStatus} />
                       </div>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-[#6B5B65]">
                         {formatRelativeTimeVi(item.createdAt)}
                       </span>
                     </div>
                     <CardTitle className="text-base break-words">{item.title}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#64748B]">
-                      Học phần: <span className="font-medium text-[#0F172A]">{item.courseName}</span>{" "}
+                    <p className="text-xs text-[#6B5B65]">
+                      Học phần: <span className="font-medium text-[#1F1219]">{item.courseName}</span>{" "}
                       · Người tạo:{" "}
-                      <span className="font-medium text-[#0F172A]">{item.creatorName}</span> · Sĩ
+                      <span className="font-medium text-[#1F1219]">{item.creatorName}</span> · Sĩ
                       số đề xuất: {item.targetSize}/{item.maxSize}
                     </p>
                     {item.description && (
-                      <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed text-[#0F172A] break-words">
+                      <p className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs leading-relaxed text-[#1F1219] break-words">
                         {item.description}
                       </p>
                     )}
@@ -274,13 +274,13 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
         {/* Project Groups */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <FolderKanban className="h-4 w-4 text-[#2563EB]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#0F172A]">
+            <FolderKanban className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#1F1219]">
               Nhóm đồ án ({bundle.projectGroups.length})
             </h2>
           </div>
           {bundle.projectGroups.length === 0 ? (
-            <p className="text-sm text-[#64748B]">Không có nhóm đồ án nào trong mục này.</p>
+            <p className="text-sm text-[#6B5B65]">Không có nhóm đồ án nào trong mục này.</p>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {bundle.projectGroups.map((item) => (
@@ -291,20 +291,20 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
                         <StatusPill status={item.projectType} />
                         <StatusPill status={item.moderationStatus} />
                       </div>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-[#6B5B65]">
                         {formatRelativeTimeVi(item.createdAt)}
                       </span>
                     </div>
                     <CardTitle className="text-base break-words">{item.title}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#64748B]">
-                      Ngành: <span className="font-medium text-[#0F172A]">{item.majorName}</span> ·
+                    <p className="text-xs text-[#6B5B65]">
+                      Ngành: <span className="font-medium text-[#1F1219]">{item.majorName}</span> ·
                       Trưởng nhóm:{" "}
-                      <span className="font-medium text-[#0F172A]">{item.leaderName}</span> · Tối
+                      <span className="font-medium text-[#1F1219]">{item.leaderName}</span> · Tối
                       đa {item.maxMembers} thành viên
                     </p>
-                    <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed text-[#0F172A] break-words">
+                    <p className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs leading-relaxed text-[#1F1219] break-words">
                       {item.summary}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -382,13 +382,13 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
         {/* Recruitment Posts */}
         <section className="space-y-3">
           <div className="flex items-center gap-2">
-            <Megaphone className="h-4 w-4 text-[#2563EB]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#0F172A]">
+            <Megaphone className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
+            <h2 className="text-base font-semibold text-[#1F1219]">
               Bài đăng tuyển thành viên ({bundle.recruitmentPosts.length})
             </h2>
           </div>
           {bundle.recruitmentPosts.length === 0 ? (
-            <p className="text-sm text-[#64748B]">Không có bài đăng nào trong mục này.</p>
+            <p className="text-sm text-[#6B5B65]">Không có bài đăng nào trong mục này.</p>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {bundle.recruitmentPosts.map((item) => (
@@ -400,17 +400,17 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
                         <StatusPill status={item.projectType} />
                         <StatusPill status={item.moderationStatus} />
                       </div>
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-[#6B5B65]">
                         {formatRelativeTimeVi(item.createdAt)}
                       </span>
                     </div>
                     <CardTitle className="text-base break-words">{item.title}</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#64748B]">
-                      Tác giả: <span className="font-medium text-[#0F172A]">{item.authorName}</span>
+                    <p className="text-xs text-[#6B5B65]">
+                      Tác giả: <span className="font-medium text-[#1F1219]">{item.authorName}</span>
                     </p>
-                    <p className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs leading-relaxed text-[#0F172A] break-words">
+                    <p className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs leading-relaxed text-[#1F1219] break-words">
                       {item.content}
                     </p>
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -513,7 +513,7 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
             </DialogTitle>
             <DialogDescription>
               Bắt buộc nhập lý do rõ ràng cho{" "}
-              <span className="font-medium text-[#0F172A]">
+              <span className="font-medium text-[#1F1219]">
                 {reasonDialog?.targetTitle ?? "nội dung này"}
               </span>
               . Lý do sẽ được lưu vào nhật ký kiểm duyệt và gửi tới người tạo.

@@ -22,13 +22,13 @@ export const SelectTrigger = React.forwardRef<
     ref={ref}
     aria-invalid={error || undefined}
     className={cn(
-      "flex min-h-[44px] sm:min-h-[40px] w-full items-center justify-between gap-2 rounded-lg border bg-[#FFFFFF] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] transition-colors duration-150 cursor-pointer",
-      "disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-[#64748B]",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
-      "data-[placeholder]:text-[#64748B]",
+      "flex min-h-[44px] sm:min-h-[40px] w-full items-center justify-between gap-2 rounded-lg border bg-[#FFFFFF] px-3 py-2 text-sm text-[#1F1219] placeholder:text-[#6B5B65] transition-colors duration-150 cursor-pointer",
+      "disabled:cursor-not-allowed disabled:bg-[#FDF8FA] disabled:text-[#6B5B65]",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
+      "data-[placeholder]:text-[#6B5B65]",
       error
         ? "border-[#DC2626] focus-visible:outline-[#DC2626]"
-        : "border-[#E2E8F0] hover:border-[#CBD5E1]",
+        : "border-[#F3DCE6] hover:border-[#E5C7D5]",
       className,
     )}
     {...props}
@@ -36,7 +36,7 @@ export const SelectTrigger = React.forwardRef<
     {children}
     <RadixSelect.Icon asChild>
       <ChevronDown
-        className="h-4 w-4 shrink-0 text-[#64748B]"
+        className="h-4 w-4 shrink-0 text-[#6B5B65]"
         strokeWidth={1.75}
         aria-hidden="true"
       />
@@ -54,13 +54,13 @@ export const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        "relative z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] shadow-md motion-safe:scale-in",
+        "relative z-50 max-h-80 min-w-[8rem] overflow-hidden rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] text-[#1F1219] shadow-md motion-safe:scale-in",
         position === "popper" && "translate-y-1",
         className,
       )}
       {...props}
     >
-      <RadixSelect.ScrollUpButton className="flex cursor-default items-center justify-center py-1 text-[#64748B]">
+      <RadixSelect.ScrollUpButton className="flex cursor-default items-center justify-center py-1 text-[#6B5B65]">
         <ChevronUp className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </RadixSelect.ScrollUpButton>
       <RadixSelect.Viewport
@@ -72,7 +72,7 @@ export const SelectContent = React.forwardRef<
       >
         {children}
       </RadixSelect.Viewport>
-      <RadixSelect.ScrollDownButton className="flex cursor-default items-center justify-center py-1 text-[#64748B]">
+      <RadixSelect.ScrollDownButton className="flex cursor-default items-center justify-center py-1 text-[#6B5B65]">
         <ChevronDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </RadixSelect.ScrollDownButton>
     </RadixSelect.Content>
@@ -86,7 +86,7 @@ export const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixSelect.Label
     ref={ref}
-    className={cn("px-2.5 py-1.5 text-xs font-semibold text-[#64748B]", className)}
+    className={cn("px-2.5 py-1.5 text-xs font-semibold text-[#6B5B65]", className)}
     {...props}
   />
 ));
@@ -99,15 +99,15 @@ export const SelectItem = React.forwardRef<
   <RadixSelect.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-[44px] sm:min-h-[38px] w-full cursor-pointer select-none items-center rounded-lg py-1.5 pl-8 pr-3 text-sm text-[#0F172A] outline-none transition-colors",
-      "focus:bg-[#EFF6FF] focus:text-[#1D4ED8] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex min-h-[44px] sm:min-h-[38px] w-full cursor-pointer select-none items-center rounded-lg py-1.5 pl-8 pr-3 text-sm text-[#1F1219] outline-none transition-colors",
+      "focus:bg-[#FCE7F3] focus:text-[#9D174D] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
   >
     <span className="absolute left-2.5 flex h-4 w-4 items-center justify-center">
       <RadixSelect.ItemIndicator>
-        <Check className="h-4 w-4 text-[#2563EB]" strokeWidth={1.75} aria-hidden="true" />
+        <Check className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
       </RadixSelect.ItemIndicator>
     </span>
     <RadixSelect.ItemText>{children}</RadixSelect.ItemText>
@@ -121,7 +121,7 @@ export const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixSelect.Separator
     ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-[#E2E8F0]", className)}
+    className={cn("-mx-1 my-1 h-px bg-[#F3DCE6]", className)}
     {...props}
   />
 ));
@@ -139,12 +139,12 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProp
         ref={ref}
         aria-invalid={error || undefined}
         className={cn(
-          "flex min-h-[44px] sm:min-h-[40px] w-full appearance-none rounded-lg border bg-[#FFFFFF] py-2 pl-3 pr-9 text-sm text-[#0F172A] transition-colors duration-150 cursor-pointer",
-          "disabled:cursor-not-allowed disabled:bg-[#F8FAFC] disabled:text-[#64748B]",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
+          "flex min-h-[44px] sm:min-h-[40px] w-full appearance-none rounded-lg border bg-[#FFFFFF] py-2 pl-3 pr-9 text-sm text-[#1F1219] transition-colors duration-150 cursor-pointer",
+          "disabled:cursor-not-allowed disabled:bg-[#FDF8FA] disabled:text-[#6B5B65]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
           error
             ? "border-[#DC2626] focus-visible:outline-[#DC2626]"
-            : "border-[#E2E8F0] hover:border-[#CBD5E1]",
+            : "border-[#F3DCE6] hover:border-[#E5C7D5]",
           className,
         )}
         {...props}
@@ -152,7 +152,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProp
         {children}
       </select>
       <ChevronDown
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
         strokeWidth={1.75}
         aria-hidden="true"
       />

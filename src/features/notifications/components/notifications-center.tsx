@@ -51,17 +51,17 @@ export function NotificationsCenter({
             key={item.id}
             className={cn(
               "transition-colors",
-              !item.isRead && "border-[#BFDBFE] bg-[#EFF6FF]/40",
+              !item.isRead && "border-[#F3DCE6] bg-[#FCE7F3]/40",
             )}
           >
             <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-[#0F172A]">{item.title}</p>
+                  <p className="text-sm font-semibold text-[#1F1219]">{item.title}</p>
                   {!item.isRead && <Badge variant="primary">Chưa đọc</Badge>}
                 </div>
-                <p className="text-sm leading-relaxed text-[#64748B]">{item.body}</p>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-sm leading-relaxed text-[#6B5B65]">{item.body}</p>
+                <p className="text-xs text-[#6B5B65]">
                   {formatRelativeTimeVi(item.createdAt)}
                 </p>
               </div>

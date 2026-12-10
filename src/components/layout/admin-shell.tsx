@@ -70,14 +70,14 @@ function AdminNavList({
                 className={cn(
                   "flex min-h-[44px] sm:min-h-[40px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                    : "text-[#0F172A] hover:bg-[#F1F5F9]",
+                    ? "bg-[#FCE7F3] text-[#BE185D]"
+                    : "text-[#1F1219] hover:bg-[#FDF2F8]",
                 )}
               >
                 <Icon
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    active ? "text-[#2563EB]" : "text-[#64748B]",
+                    active ? "text-[#BE185D]" : "text-[#6B5B65]",
                   )}
                   strokeWidth={1.75}
                   aria-hidden="true"
@@ -88,11 +88,11 @@ function AdminNavList({
           })}
         </nav>
 
-        <div className="border-t border-[#E2E8F0] pt-4">
+        <div className="border-t border-[#F3DCE6] pt-4">
           <Link
             href="/dashboard"
             onClick={onNavigate}
-            className="flex min-h-[44px] sm:min-h-[38px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A]"
+            className="flex min-h-[44px] sm:min-h-[38px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-[#6B5B65] transition-colors hover:bg-[#FDF2F8] hover:text-[#1F1219]"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Quay lại bảng điều khiển</span>
@@ -100,13 +100,13 @@ function AdminNavList({
         </div>
       </div>
 
-      <div className="border-t border-[#E2E8F0] pt-4 space-y-2.5">
+      <div className="border-t border-[#F3DCE6] pt-4 space-y-2.5">
         {user && (
           <div className="px-3">
-            <p className="truncate text-sm font-semibold text-[#0F172A]">
+            <p className="truncate text-sm font-semibold text-[#1F1219]">
               {user.displayName}
             </p>
-            <p className="truncate text-xs text-[#64748B]">Quản trị viên</p>
+            <p className="truncate text-xs text-[#6B5B65]">Quản trị viên</p>
           </div>
         )}
         <form action={logoutAction}>
@@ -114,7 +114,7 @@ function AdminNavList({
             type="submit"
             variant="ghost"
             size="md"
-            className="w-full justify-start text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+            className="w-full justify-start text-[#6B5B65] hover:bg-[#FFEDEA] hover:text-[#DC2626]"
           >
             <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Đăng xuất</span>
@@ -137,17 +137,17 @@ export function AdminShell({ user, children }: AdminShellProps) {
     <ToastProvider>
       <a
         href="#admin-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-[#BE185D] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         Chuyển đến nội dung quản trị
       </a>
 
-      <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+      <div className="flex min-h-screen bg-[#FDF8FA] text-[#1F1219]">
         <aside
           aria-label="Thanh bên quản trị"
-          className="hidden w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-[#FFFFFF] lg:flex"
+          className="hidden w-[240px] shrink-0 flex-col border-r border-[#F3DCE6] bg-[#FFFFFF] lg:flex"
         >
-          <div className="flex h-16 items-center border-b border-[#E2E8F0] px-4">
+          <div className="flex h-16 items-center border-b border-[#F3DCE6] px-4">
             <BrandMark href="/admin" subtitle="Quản trị hệ thống" />
           </div>
           <div className="flex-1 overflow-y-auto p-3">
@@ -156,7 +156,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#E2E8F0] bg-[#FFFFFF] px-4 lg:hidden">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3DCE6] bg-[#FFFFFF] px-4 lg:hidden">
             <BrandMark href="/admin" subtitle="Quản trị" />
             <Sheet open={open} onOpenChange={setOpen}>
               <SheetTrigger asChild>
@@ -173,7 +173,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
                 <SheetDescription className="sr-only">
                   Các phân hệ quản trị UniMate
                 </SheetDescription>
-                <div className="flex h-16 items-center border-b border-[#E2E8F0] px-4">
+                <div className="flex h-16 items-center border-b border-[#F3DCE6] px-4">
                   <BrandMark href="/admin" subtitle="Quản trị hệ thống" />
                 </div>
                 <div className="flex-1 overflow-y-auto p-3">

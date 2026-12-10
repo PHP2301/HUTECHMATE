@@ -98,13 +98,13 @@ export default async function StudyGroupDetailPage({
               </div>
               <CardTitle className="mt-2">{group.courseName}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-[#0F172A]">
+            <CardContent className="space-y-4 text-sm text-[#1F1219]">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-2 text-[#64748B]">
+                <div className="flex items-center gap-2 text-[#6B5B65]">
                   <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Học kỳ dự kiến: {group.termName || "Chưa cập nhật"}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#64748B]">
+                <div className="flex items-center gap-2 text-[#6B5B65]">
                   <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     Người khởi tạo: {group.creatorName} · {formatDateVi(group.createdAt)}
@@ -112,11 +112,11 @@ export default async function StudyGroupDetailPage({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B]">
+              <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-4">
+                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
                   Mô tả nhu cầu &amp; khung giờ mong muốn
                 </p>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-[#0F172A]">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1219]">
                   {group.description?.trim()
                     ? group.description
                     : "Người khởi tạo chưa bổ sung mô tả chi tiết cho nhóm học vượt này."}
@@ -140,11 +140,11 @@ export default async function StudyGroupDetailPage({
             </CardHeader>
             <CardContent>
               {members.length === 0 ? (
-                <p className="text-sm text-[#64748B]">
+                <p className="text-sm text-[#6B5B65]">
                   Chưa có thành viên nào tham gia nhóm này.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#E2E8F0]">
+                <ul className="divide-y divide-[#F3DCE6]">
                   {members.map((member) => (
                     <li
                       key={member.userId}
@@ -152,14 +152,14 @@ export default async function StudyGroupDetailPage({
                     >
                       <div className="space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-[#0F172A]">
+                          <span className="text-sm font-medium text-[#1F1219]">
                             {member.displayName}
                           </span>
                           {member.userId === group.creatorId && (
                             <Badge variant="primary">Người khởi tạo</Badge>
                           )}
                         </div>
-                        <p className="text-xs text-[#64748B]">
+                        <p className="text-xs text-[#6B5B65]">
                           Tham gia ngày {formatDateVi(member.joinedAt)}
                         </p>
                       </div>
@@ -180,10 +180,10 @@ export default async function StudyGroupDetailPage({
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-[#0F172A]">
+                  <span className="font-semibold text-[#1F1219]">
                     {group.memberCount}/{group.targetSize} thành viên mục tiêu
                   </span>
-                  <span className="text-xs text-[#64748B]">
+                  <span className="text-xs text-[#6B5B65]">
                     Tối đa {group.maxSize}
                   </span>
                 </div>
@@ -198,15 +198,15 @@ export default async function StudyGroupDetailPage({
                     Đã đạt sĩ số đề xuất
                   </p>
                 ) : (
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-[#6B5B65]">
                     Cần thêm {Math.max(0, group.targetSize - group.memberCount)} sinh viên để đạt sĩ số đề xuất.
                   </p>
                 )}
               </div>
 
-              <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs leading-relaxed text-[#475569]">
+              <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3.5 text-xs leading-relaxed text-[#6B5B65]">
                 <div className="flex items-start gap-2">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden="true" />
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#BE185D]" aria-hidden="true" />
                   <p>
                     Việc đạt sĩ số đề xuất chỉ mang ý nghĩa tập hợp nhu cầu học vượt, học lại hoặc học cải thiện giữa sinh viên, không đồng nghĩa với thông báo mở lớp chính thức từ nhà trường.
                   </p>

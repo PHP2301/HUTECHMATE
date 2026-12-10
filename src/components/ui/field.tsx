@@ -65,7 +65,7 @@ export function FieldHint({ id, className, children, ...props }: FieldHintProps)
   return (
     <p
       id={id ?? ctx?.hintId}
-      className={cn("text-xs leading-relaxed text-[#64748B]", className)}
+      className={cn("text-xs leading-relaxed text-[#6B5B65]", className)}
       {...props}
     >
       {children}
@@ -130,7 +130,7 @@ export function ErrorSummary({
       role="alert"
       tabIndex={-1}
       className={cn(
-        "rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm text-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]",
+        "rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-4 text-sm text-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]",
         className,
       )}
     >

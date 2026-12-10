@@ -23,19 +23,19 @@ export function SkillTag({
       className={cn(
         "inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium",
         matched
-          ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
+          ? "border-[#F3DCE6] bg-[#FCE7F3] text-[#9D174D]"
           : level === "required"
-            ? "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]"
-            : "border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]",
+            ? "border-[#E5C7D5] bg-[#FDF2F8] text-[#1F1219]"
+            : "border-[#F3DCE6] bg-[#FFFFFF] text-[#6B5B65]",
         className,
       )}
     >
       {matched && (
-        <Check className="h-3 w-3 shrink-0 text-[#15803D]" strokeWidth={2} aria-hidden="true" />
+        <Check className="h-3 w-3 shrink-0 text-[#BE185D]" strokeWidth={2} aria-hidden="true" />
       )}
       <span>{name}</span>
       {level === "required" && !matched && (
-        <span className="text-[10px] font-normal text-[#2563EB]">
+        <span className="text-[10px] font-normal text-[#BE185D]">
           (Bắt buộc)
         </span>
       )}
@@ -44,7 +44,7 @@ export function SkillTag({
           type="button"
           onClick={onRemove}
           aria-label={`Xóa kỹ năng ${name}`}
-          className="relative ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded hover:bg-[#E2E8F0]/70 cursor-pointer before:absolute before:-inset-3.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#2563EB]"
+          className="relative ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded hover:bg-[#FCE7F3] cursor-pointer before:absolute before:-inset-3.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#BE185D]"
         >
           <X className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
         </button>

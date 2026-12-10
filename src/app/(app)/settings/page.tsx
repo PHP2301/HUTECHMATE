@@ -29,7 +29,7 @@ export default async function SettingsPage() {
           <CardTitle>Bảo mật & Quyền riêng tư</CardTitle>
           <CardDescription>
             Vai trò tài khoản hiện tại:{" "}
-            <span className="font-medium text-[#0F172A]">
+            <span className="font-medium text-[#1F1219]">
               {user.role === "admin" ? "Quản trị viên" : "Sinh viên"}
             </span>
           </CardDescription>

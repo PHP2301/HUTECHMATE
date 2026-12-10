@@ -7,13 +7,13 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "border-[#E2E8F0] bg-[#F1F5F9] text-[#0F172A]",
-        primary: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]",
-        secondary: "border-[#E2E8F0] bg-[#FFFFFF] text-[#64748B]",
+        default: "border-[#F3DCE6] bg-[#FDF2F8] text-[#1F1219]",
+        primary: "border-[#F3DCE6] bg-[#FCE7F3] text-[#9D174D]",
+        secondary: "border-[#F3DCE6] bg-[#FFFFFF] text-[#6B5B65]",
         success: "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]",
-        warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]",
-        error: "border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]",
-        outline: "border-[#CBD5E1] bg-transparent text-[#0F172A]",
+        warning: "border-[#FED7AA] bg-[#FFEDD5] text-[#9A3412]",
+        error: "border-[#FCA5A5] bg-[#FFEDEA] text-[#DC2626]",
+        outline: "border-[#E5C7D5] bg-transparent text-[#1F1219]",
       },
     },
     defaultVariants: {

@@ -51,7 +51,7 @@ export default async function AdminOverviewPage() {
       href: "/admin/courses",
       cta: "Quản lý & Import",
       icon: BookOpen,
-      tone: "text-[#2563EB]",
+      tone: "text-[#BE185D]",
     },
     {
       title: "Tài khoản đang hoạt động",
@@ -85,19 +85,19 @@ export default async function AdminOverviewPage() {
           return (
             <Card key={card.title} className="flex flex-col justify-between">
               <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-[#64748B]">
+                <CardTitle className="text-sm font-medium text-[#6B5B65]">
                   {card.title}
                 </CardTitle>
                 <Icon className={`h-4 w-4 shrink-0 ${card.tone}`} strokeWidth={1.75} aria-hidden="true" />
               </CardHeader>
               <CardContent className="space-y-3">
                 <div>
-                  <p className="text-3xl font-bold text-[#0F172A]">{card.value}</p>
-                  <p className="mt-1 text-xs text-[#64748B]">{card.subtitle}</p>
+                  <p className="text-3xl font-bold text-[#1F1219]">{card.value}</p>
+                  <p className="mt-1 text-xs text-[#6B5B65]">{card.subtitle}</p>
                 </div>
                 <Link
                   href={card.href}
-                  className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8]"
+                  className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-xs font-medium text-[#BE185D] hover:text-[#9D174D]"
                 >
                   <span>{card.cta}</span>
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -112,7 +112,7 @@ export default async function AdminOverviewPage() {
         <CardHeader className="flex flex-row items-center justify-between gap-2">
           <div>
             <CardTitle>Nhật ký kiểm duyệt gần đây</CardTitle>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-[#6B5B65]">
               10 thao tác kiểm duyệt, cập nhật chính sách hoặc xử lý báo cáo mới nhất.
             </p>
           </div>
@@ -128,9 +128,9 @@ export default async function AdminOverviewPage() {
               description="Các thao tác duyệt nội dung, khóa tài khoản hoặc cập nhật danh mục sẽ xuất hiện tại đây."
             />
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+            <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#64748B]">
+                <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Người thực hiện</th>
                     <th className="px-4 py-3 font-semibold">Hành động</th>
@@ -139,18 +139,18 @@ export default async function AdminOverviewPage() {
                     <th className="px-4 py-3 font-semibold">Thời gian</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] bg-[#FFFFFF]">
+                <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
                   {stats.recentLogs.map((log) => (
                     <tr key={log.id}>
-                      <td className="px-4 py-3 font-medium text-[#0F172A]">{log.actorName}</td>
+                      <td className="px-4 py-3 font-medium text-[#1F1219]">{log.actorName}</td>
                       <td className="px-4 py-3">
                         <Badge variant="outline">{log.action}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#64748B]">{log.targetType}</td>
-                      <td className="px-4 py-3 text-xs text-[#0F172A] max-w-xs break-words">
+                      <td className="px-4 py-3 text-xs text-[#6B5B65]">{log.targetType}</td>
+                      <td className="px-4 py-3 text-xs text-[#1F1219] max-w-xs break-words">
                         {log.reason ?? "—"}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#64748B]">
+                      <td className="px-4 py-3 text-xs text-[#6B5B65]">
                         {formatRelativeTimeVi(log.createdAt)}
                       </td>
                     </tr>

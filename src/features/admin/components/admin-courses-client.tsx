@@ -86,28 +86,28 @@ export function AdminCoursesClient({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Tổng số học phần</p>
-            <p className="mt-1 text-2xl font-bold text-[#0F172A]">{summary.totalCourses}</p>
+            <p className="text-xs font-medium text-[#6B5B65]">Tổng số học phần</p>
+            <p className="mt-1 text-2xl font-bold text-[#1F1219]">{summary.totalCourses}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Tổng số tín chỉ</p>
-            <p className="mt-1 text-2xl font-bold text-[#0F172A]">{summary.totalCredits}</p>
+            <p className="text-xs font-medium text-[#6B5B65]">Tổng số tín chỉ</p>
+            <p className="mt-1 text-2xl font-bold text-[#1F1219]">{summary.totalCredits}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Tín chỉ (trừ GDTC & GDQP)</p>
-            <p className="mt-1 text-2xl font-bold text-[#2563EB]">
+            <p className="text-xs font-medium text-[#6B5B65]">Tín chỉ (trừ GDTC & GDQP)</p>
+            <p className="mt-1 text-2xl font-bold text-[#BE185D]">
               {summary.creditsWithoutPeAndDefense}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Học phần GDQP (0 tín chỉ)</p>
-            <p className="mt-1 text-2xl font-bold text-[#0F172A]">
+            <p className="text-xs font-medium text-[#6B5B65]">Học phần GDQP (0 tín chỉ)</p>
+            <p className="mt-1 text-2xl font-bold text-[#1F1219]">
               {summary.defenseCourseCount}
             </p>
           </CardContent>
@@ -125,7 +125,7 @@ export function AdminCoursesClient({
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="text-base">Danh mục học phần hiện có ({filtered.length})</CardTitle>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#6B5B65]">
               Bật hoặc tắt quyền tạo nhóm học vượt cho từng học phần. Môn đồ án (CMP436/CMP497) điều hướng sang module đồ án.
             </p>
           </div>
@@ -146,7 +146,7 @@ export function AdminCoursesClient({
               description="Tải lên tệp CSV/XLSX ở trình hướng dẫn phía trên hoặc điều chỉnh từ khóa tìm kiếm."
             />
           ) : (
-            <div className="divide-y divide-[#E2E8F0]">
+            <div className="divide-y divide-[#F3DCE6]">
               {filtered.map((course) => (
                 <div
                   key={course.id}
@@ -168,11 +168,11 @@ export function AdminCoursesClient({
                         </Badge>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-[#0F172A]">{course.name}</p>
+                    <p className="text-sm font-medium text-[#1F1219]">{course.name}</p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="text-xs text-[#64748B]">Cho phép nhóm học vượt</span>
+                    <span className="text-xs text-[#6B5B65]">Cho phép nhóm học vượt</span>
                     <Switch
                       aria-label={`Cho phép nhóm học vượt cho ${course.code}`}
                       checked={course.allowStudyGroup}

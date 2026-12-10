@@ -17,7 +17,7 @@ export const DialogOverlay = React.forwardRef<
   <RadixDialog.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#0F172A]/40 motion-safe:fade-in",
+      "fixed inset-0 z-50 bg-[#1F1219]/40 motion-safe:fade-in",
       className,
     )}
     {...props}
@@ -34,9 +34,9 @@ export const DialogContent = React.forwardRef<
     <RadixDialog.Content
       ref={ref}
       className={cn(
-        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] p-6 text-[#0F172A] shadow-lg motion-safe:scale-in",
+        "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-6 text-[#1F1219] shadow-lg motion-safe:scale-in",
         "max-h-[90vh] overflow-y-auto",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
         className,
       )}
       {...props}
@@ -44,7 +44,7 @@ export const DialogContent = React.forwardRef<
       {children}
       <RadixDialog.Close
         aria-label="Đóng hộp thoại"
-        className="absolute right-3 top-3 inline-flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-[#64748B] transition-colors hover:bg-[#F1F5F9] hover:text-[#0F172A] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+        className="absolute right-3 top-3 inline-flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-lg text-[#6B5B65] transition-colors hover:bg-[#FDF2F8] hover:text-[#1F1219] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
       >
         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
       </RadixDialog.Close>
@@ -86,7 +86,7 @@ export const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixDialog.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-snug text-[#0F172A]", className)}
+    className={cn("text-lg font-semibold leading-snug text-[#1F1219]", className)}
     {...props}
   />
 ));
@@ -98,7 +98,7 @@ export const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixDialog.Description
     ref={ref}
-    className={cn("text-sm leading-relaxed text-[#64748B]", className)}
+    className={cn("text-sm leading-relaxed text-[#6B5B65]", className)}
     {...props}
   />
 ));

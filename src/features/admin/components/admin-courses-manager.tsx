@@ -94,28 +94,28 @@ export function AdminCoursesManager({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Tổng số học phần</p>
-            <p className="mt-1 text-2xl font-bold text-[#0F172A]">{summary.totalCourses}</p>
+            <p className="text-xs font-medium text-[#6B5B65]">Tổng số học phần</p>
+            <p className="mt-1 text-2xl font-bold text-[#1F1219]">{summary.totalCourses}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Tổng tín chỉ danh mục</p>
-            <p className="mt-1 text-2xl font-bold text-[#0F172A]">{summary.totalCredits}</p>
+            <p className="text-xs font-medium text-[#6B5B65]">Tổng tín chỉ danh mục</p>
+            <p className="mt-1 text-2xl font-bold text-[#1F1219]">{summary.totalCredits}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">TC không tính GDTC &amp; GDQP</p>
-            <p className="mt-1 text-2xl font-bold text-[#2563EB]">
+            <p className="text-xs font-medium text-[#6B5B65]">TC không tính GDTC &amp; GDQP</p>
+            <p className="mt-1 text-2xl font-bold text-[#BE185D]">
               {summary.creditsWithoutPeAndDefense}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#64748B]">Học phần GDQP (0 TC)</p>
-            <p className="mt-1 text-2xl font-bold text-[#0F172A]">
+            <p className="text-xs font-medium text-[#6B5B65]">Học phần GDQP (0 TC)</p>
+            <p className="mt-1 text-2xl font-bold text-[#1F1219]">
               {summary.defenseCourseCount}
             </p>
           </CardContent>
@@ -134,7 +134,7 @@ export function AdminCoursesManager({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle>Quản lý danh mục học phần ({filteredCourses.length})</CardTitle>
-              <p className="mt-1 text-xs text-[#64748B]">
+              <p className="mt-1 text-xs text-[#6B5B65]">
                 Bật hoặc tắt quyền tạo nhóm học vượt cho từng học phần. Mọi thay đổi được ghi nhận vào nhật ký kiểm duyệt.
               </p>
             </div>
@@ -143,7 +143,7 @@ export function AdminCoursesManager({
           <div className="grid gap-3 sm:grid-cols-12">
             <div className="relative sm:col-span-8">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -182,9 +182,9 @@ export function AdminCoursesManager({
               description="Hãy thử thay đổi bộ lọc tìm kiếm hoặc import danh mục học phần mới ở biểu mẫu phía trên."
             />
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+            <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
               <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs text-[#64748B]">
+                <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
                   <tr>
                     <th className="px-4 py-3 font-semibold">Mã HP</th>
                     <th className="px-4 py-3 font-semibold">Tên học phần</th>
@@ -194,18 +194,18 @@ export function AdminCoursesManager({
                     <th className="px-4 py-3 font-semibold">Mở nhóm học vượt</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] bg-[#FFFFFF]">
+                <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
                   {filteredCourses.map((course) => (
                     <tr key={course.id}>
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#0F172A]">
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#1F1219]">
                         <div className="flex items-center gap-1.5">
                           <span>{course.code}</span>
                           {course.isDemo && <Badge variant="warning">DEMO</Badge>}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-sm text-[#0F172A]">{course.name}</td>
-                      <td className="px-4 py-3 text-sm text-[#0F172A]">{course.credits} TC</td>
-                      <td className="px-4 py-3 text-xs text-[#64748B]">
+                      <td className="px-4 py-3 text-sm text-[#1F1219]">{course.name}</td>
+                      <td className="px-4 py-3 text-sm text-[#1F1219]">{course.credits} TC</td>
+                      <td className="px-4 py-3 text-xs text-[#6B5B65]">
                         {CATEGORY_LABELS[course.category] ?? course.category}
                       </td>
                       <td className="px-4 py-3 text-xs">
@@ -216,7 +216,7 @@ export function AdminCoursesManager({
                               : "Đồ án tốt nghiệp"}
                           </Badge>
                         ) : (
-                          <span className="text-[#64748B]">—</span>
+                          <span className="text-[#6B5B65]">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
@@ -229,7 +229,7 @@ export function AdminCoursesManager({
                               void handleToggleStudyGroup(course, Boolean(checked))
                             }
                           />
-                          <span className="text-xs text-[#64748B]">
+                          <span className="text-xs text-[#6B5B65]">
                             {course.allowStudyGroup ? "Đang bật" : "Đang tắt"}
                           </span>
                         </div>

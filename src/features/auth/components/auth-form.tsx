@@ -138,13 +138,13 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-md">
+    <div className="min-h-screen bg-[#FDF8FA] px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-[440px]">
         <div className="mb-6 flex items-center justify-between">
           <BrandMark href="/" />
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#64748B] hover:text-[#0F172A]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6B5B65] hover:text-[#1F1219] transition-colors"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Trang chủ
@@ -260,13 +260,13 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                       checked={acceptTerms}
                       onCheckedChange={(checked) => setAcceptTerms(checked === true)}
                     />
-                    <label htmlFor="acceptTerms" className="text-sm leading-snug text-[#475569]">
+                    <label htmlFor="acceptTerms" className="text-sm leading-snug text-[#6B5B65]">
                       Tôi đồng ý với{" "}
-                      <Link href="/terms" className="font-medium text-[#2563EB] hover:underline">
+                      <Link href="/terms" className="font-medium text-[#BE185D] hover:underline">
                         Điều khoản sử dụng
                       </Link>{" "}
                       và{" "}
-                      <Link href="/privacy" className="font-medium text-[#2563EB] hover:underline">
+                      <Link href="/privacy" className="font-medium text-[#BE185D] hover:underline">
                         Chính sách quyền riêng tư
                       </Link>
                       .
@@ -289,15 +289,15 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
               </Button>
             </form>
 
-            <div className="border-t border-[#E2E8F0] pt-4 text-center text-sm text-[#64748B]">
+            <div className="border-t border-[#F3DCE6] pt-4 text-center text-sm text-[#6B5B65]">
               {mode === "login" ? (
                 <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
-                  <Link href="/forgot-password" className="font-medium text-[#2563EB] hover:underline">
+                  <Link href="/forgot-password" className="font-medium text-[#BE185D] hover:underline">
                     Quên mật khẩu?
                   </Link>
                   <span>
                     Chưa có tài khoản?{" "}
-                    <Link href="/register" className="font-medium text-[#2563EB] hover:underline">
+                    <Link href="/register" className="font-medium text-[#BE185D] hover:underline">
                       Đăng ký
                     </Link>
                   </span>
@@ -305,12 +305,12 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
               ) : mode === "register" ? (
                 <span>
                   Đã có tài khoản?{" "}
-                  <Link href="/login" className="font-medium text-[#2563EB] hover:underline">
+                  <Link href="/login" className="font-medium text-[#BE185D] hover:underline">
                     Đăng nhập
                   </Link>
                 </span>
               ) : (
-                <Link href="/login" className="font-medium text-[#2563EB] hover:underline">
+                <Link href="/login" className="font-medium text-[#BE185D] hover:underline">
                   Quay lại trang đăng nhập
                 </Link>
               )}
