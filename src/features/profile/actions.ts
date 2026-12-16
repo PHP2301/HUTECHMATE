@@ -69,7 +69,7 @@ export async function saveProfileAction(
     });
   }
 
-  const { error } = await supabase.rpc("save_student_profile", {
+  const payload = {
     p_profile: {
       display_name: sanitizePlainText(v.displayName, 80),
       university_id: v.universityId,
@@ -86,8 +86,36 @@ export async function saveProfileAction(
     },
     p_skill_ids: [...new Set(v.skillIds)],
     p_complete_onboarding: options?.completeOnboarding === true,
-  });
-  if (error) {
+  };
+  const { error } = await supabase.rpc("save_student_profile", payload);
+  if (error?.code === "PGRST202" && error.message.includes("save_student_profile")) {
+    // Pre-0014 databases only. Keep existing proficiency and add before removing skills.
+    const userId = auth.data.userId;
+    const { phone, student_code, ...profile } = payload.p_profile;
+    const { data: previous, error: readError } = await supabase.from("user_skills")
+      .select("skill_id").eq("user_id", userId);
+    if (readError || !previous) return errResult("INTERNAL_ERROR", "Không thể đọc kỹ năng hiện tại.");
+    const selected = payload.p_skill_ids;
+    const removed = previous.map(row => row.skill_id).filter(id => !selected.includes(id));
+    const added = selected.filter(id => !previous.some(row => row.skill_id === id));
+    if (added.length) {
+      const result = await supabase.from("user_skills").insert(
+        added.map(skill_id => ({ user_id: userId, skill_id, proficiency: 3 })),
+      );
+      if (result.error) return errResult("INTERNAL_ERROR", "Không thể thêm kỹ năng đã chọn.");
+    }
+    const contact = await supabase.from("profile_private").update({ phone, student_code })
+      .eq("user_id", userId).select("user_id").single();
+    if (contact.error) return errResult("INTERNAL_ERROR", "Không thể lưu thông tin liên hệ. Kiểm tra lại kỹ năng sau khi tải lại.");
+    const saved = await supabase.from("profiles").update({
+      ...profile, ...(payload.p_complete_onboarding ? { onboarding_completed: true } : {}),
+    }).eq("id", userId).select("id").single();
+    if (saved.error) return errResult("INTERNAL_ERROR", "Không thể lưu thông tin học tập. Liên hệ và kỹ năng có thể đã được cập nhật.");
+    if (removed.length) {
+      const result = await supabase.from("user_skills").delete().eq("user_id", userId).in("skill_id", removed);
+      if (result.error) return errResult("INTERNAL_ERROR", "Đã lưu hồ sơ nhưng chưa gỡ được kỹ năng cũ.");
+    }
+  } else if (error) {
     if (error.message.includes("INVALID_SKILLS")) {
       return errResult("VALIDATION_ERROR", "Hãy chọn lại kỹ năng đang hoạt động.");
     }

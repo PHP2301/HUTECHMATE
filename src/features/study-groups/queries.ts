@@ -95,6 +95,7 @@ function mapStudyGroupRow(
 export async function listStudyGroups(
   rawFilter: Partial<StudyGroupFilterInput> = {},
   currentUserId?: string,
+  allItems = false,
 ): Promise<StudyGroupListResult> {
   const parsed = studyGroupFilterSchema.safeParse(rawFilter);
   const filter = parsed.success
@@ -151,7 +152,7 @@ export async function listStudyGroups(
       )
     : mapped;
 
-  return paginateItems(filtered, filter.page, filter.pageSize);
+  return paginateItems(filtered, filter.page, allItems ? Math.max(1, filtered.length) : filter.pageSize);
 }
 
 export async function getStudyGroupById(

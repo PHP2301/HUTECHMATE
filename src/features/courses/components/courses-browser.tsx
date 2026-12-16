@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Search, Users } from "lucide-react";
 import { CourseRowCard } from "@/components/shared/course-row-card";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -14,25 +14,18 @@ import { NativeSelect } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { joinStudyGroupAction } from "@/features/study-groups/actions";
-import type { CourseCategory } from "@/types/database";
+import { matchesVietnameseQuery } from "@/lib/security/vietnamese";
+import { paginateItems } from "@/lib/utils/pagination";
 import type { CourseListItem, StudyGroupListItem } from "@/types/domain";
 
 export interface CoursesBrowserProps {
   courses: CourseListItem[];
-  totalCourses: number;
   studyGroups: StudyGroupListItem[];
-  totalStudyGroups: number;
-  page: number;
-  pageSize: number;
-  initialTab: "courses" | "groups";
-  initialQuery: string;
-  initialCredits: string;
-  initialCategory: string;
-  initialOnlyRecruiting: boolean;
   isAuthenticated: boolean;
 }
 
-const CATEGORY_OPTIONS: Array<{ value: CourseCategory; label: string }> = [
+const CATEGORY_OPTIONS: Array<{ value: string; label: string }> = [
+  { value: "korean", label: "Tiếng Hàn" },
   { value: "general", label: "Đại cương" },
   { value: "core", label: "Cơ sở & Chuyên ngành" },
   { value: "elective", label: "Tự chọn" },
@@ -42,20 +35,21 @@ const CATEGORY_OPTIONS: Array<{ value: CourseCategory; label: string }> = [
   { value: "national_defense", label: "Giáo dục quốc phòng" },
 ];
 
-export function CoursesBrowser({
-  courses,
-  totalCourses,
-  studyGroups,
-  totalStudyGroups,
-  page,
-  pageSize,
-  initialTab,
-  initialQuery,
-  initialCredits,
-  initialCategory,
-  initialOnlyRecruiting,
-  isAuthenticated,
-}: CoursesBrowserProps) {
+export function CoursesBrowser(props: CoursesBrowserProps) {
+  const params = useSearchParams();
+  return <CourseResults key={params.toString()} {...props} />;
+}
+
+function CourseResults({ courses: catalog, studyGroups: groups, isAuthenticated }: CoursesBrowserProps) {
+  const params = useSearchParams();
+  const initialQuery = params.get("q") ?? "";
+  const initialCredits = params.get("credits") || "all";
+  const initialCategory = params.get("category") || "all";
+  const initialOnlyRecruiting = params.get("recruiting") === "1";
+  const initialTab = params.get("tab") === "groups" ? "groups" : "courses";
+  const number = Number(params.get("page"));
+  const requested = Number.isSafeInteger(number) && number > 0 ? number : 1;
+  const pageSize = initialTab === "groups" ? 6 : 5;
   const router = useRouter();
   const { toast } = useToast();
 
@@ -67,6 +61,28 @@ export function CoursesBrowser({
     initialOnlyRecruiting,
   );
   const [joiningGroupId, setJoiningGroupId] = React.useState<string | null>(null);
+
+  const [open, setOpen] = React.useState(false);
+  const [active, setActive] = React.useState(-1);
+  const eligible = (item: CourseListItem, credit: string, type: string, recruiting: boolean) =>
+    (credit === "all" || String(item.credits) === credit) &&
+    (type === "all" || (type === "korean" ? item.code.startsWith("KOR") : item.category === type)) &&
+    (!recruiting || item.activeStudyGroupCount > 0);
+  const candidates = catalog.filter(item => eligible(item, initialCredits, initialCategory, initialOnlyRecruiting));
+  const ids = new Set(candidates.map(item => item.id));
+  const matches = (item: CourseListItem, term: string) => matchesVietnameseQuery(item.code + " " + item.name, term);
+  const coursePage = paginateItems(candidates.filter(item => matches(item, initialQuery)), requested, 5);
+  const groupPage = paginateItems(groups.filter(group => ids.has(group.courseId) &&
+    matchesVietnameseQuery([group.courseCode, group.courseName, group.title].join(" "), initialQuery)), requested, 6);
+  const { items: courses, total: totalCourses } = coursePage;
+  const { items: studyGroups, total: totalStudyGroups } = groupPage;
+  const page = initialTab === "groups" ? groupPage.page : coursePage.page;
+  const suggestions = open && query.trim() ? catalog.filter(item =>
+    eligible(item, credits, category, onlyRecruiting) && matches(item, query)).slice(0, 5) : [];
+  function navigate(url: string) {
+    setOpen(false);
+    window.history.pushState(null, "", url);
+  }
 
   const buildUrl = React.useCallback(
     (overrides?: {
@@ -100,7 +116,7 @@ export function CoursesBrowser({
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(buildUrl({ page: 1 }));
+    navigate(buildUrl({ page: 1 }));
   };
 
   const pageHref = (page: number) => buildUrl({
@@ -116,7 +132,7 @@ export function CoursesBrowser({
     setCredits("all");
     setCategory("all");
     setOnlyRecruiting(false);
-    router.push(tab === "groups" ? "/courses?tab=groups" : "/courses");
+    navigate(tab === "groups" ? "/courses?tab=groups" : "/courses");
   };
 
   const handleJoinGroup = async (groupId: string) => {
@@ -173,13 +189,46 @@ export function CoursesBrowser({
             />
             <Input
               type="search"
+              role="combobox"
+              autoComplete="off"
+              aria-autocomplete="list"
+              aria-expanded={suggestions.length > 0}
+              aria-controls="course-suggestions"
+              aria-activedescendant={suggestions[active] ? "suggest-" + active : undefined}
+              onFocus={() => setOpen(true)}
+              onBlur={() => { setOpen(false); setActive(-1); }}
+              onKeyDown={event => {
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "Escape") { setOpen(false); setActive(-1); }
+                if (!suggestions.length) return;
+                if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                  event.preventDefault();
+                  const n = suggestions.length;
+                  setActive(event.key === "ArrowDown" ? (active + 1) % n : active <= 0 ? n - 1 : active - 1);
+                }
+                if (event.key === "Enter" && suggestions[active]) {
+                  event.preventDefault();
+                  navigate(buildUrl({ query: suggestions[active].code }));
+                }
+              }}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(-1); }}
               placeholder="Tìm mã hoặc tên học phần"
               aria-label="Tìm kiếm học phần"
               className="pl-9"
               maxLength={100}
             />
+            <ul id="course-suggestions" role="listbox" aria-label="Gợi ý học phần" hidden={!suggestions.length}
+              className="absolute inset-x-0 top-full z-40 mt-1 overflow-hidden rounded-xl border border-border bg-surface shadow-lg">
+              {suggestions.map((item, index) => (
+                <li key={item.id} id={"suggest-" + index} role="option" aria-selected={active === index}
+                  className="flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-surface-subtle aria-selected:bg-primary-container"
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => navigate(buildUrl({ query: item.code }))}>
+                  <span className="font-mono text-xs text-primary">{item.code}</span>{item.name}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="md:col-span-2">
@@ -225,7 +274,7 @@ export function CoursesBrowser({
                   onChange={(e) => {
                     const checked = e.target.checked;
                     setOnlyRecruiting(checked);
-                    router.push(buildUrl({ onlyRecruiting: checked, page: 1 }));
+                    navigate(buildUrl({ onlyRecruiting: checked, page: 1 }));
                   }}
                   className="h-4 w-4 rounded border-border-strong accent-primary"
                 />
@@ -251,7 +300,7 @@ export function CoursesBrowser({
         onValueChange={(nextVal) => {
           const nextTab = nextVal === "groups" ? "groups" : "courses";
           setTab(nextTab);
-          router.push(buildUrl({ tab: nextTab, page: 1 }));
+          navigate(buildUrl({ tab: nextTab, page: 1 }));
         }}
       >
         <TabsList className="max-sm:flex max-sm:justify-between max-sm:[&>button]:px-2">

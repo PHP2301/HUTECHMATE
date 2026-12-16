@@ -158,6 +158,7 @@ export async function exercise(local, getMail, sql) {
     await btn(p, "Frontend").first().click();
     await btn(p, "React").first().click();
     await inp(p, "bio").fill("Thử hồ sơ ban đầu");
+    local.legacyProfile = true;
     await btn(p, "Hoàn tất hồ sơ").click();
     await p.waitForURL(/\/dashboard/);
     await p.reload();
@@ -249,7 +250,8 @@ export async function exercise(local, getMail, sql) {
     await p.reload();
     await expect(inp(p, "bio")).toHaveValue("Thử hồ sơ ban đầu");
     await expect(btn(p, "TypeScript").first()).toHaveAttribute("aria-pressed", "false");
-    console.log("M12 PASS restored profile, fixture disposed at shutdown");
+    local.legacyProfile = false;
+    console.log("M12 PASS restored profile without 0014 RPC, fixture disposed at shutdown");
   }
   async function notificationsAndRecovery() {
     const p = await page(1440, 900);
@@ -397,6 +399,17 @@ export async function exercise(local, getMail, sql) {
       await go(p, "/courses" + query);
       await expect(txt(p, expected).first()).toBeVisible();
     }
+    await go(p, "/courses");
+    const searchBox = p.getByRole("combobox", { name: "Tìm kiếm học phần" });
+    await searchBox.fill("lap trinh web");
+    await p.getByRole("option", { name: /CMP175/ }).click();
+    await expect(courseRows(p)).toHaveCount(1);
+    await searchBox.fill("");
+    await p.getByLabel("Lọc theo nhóm học phần").selectOption("korean");
+    const documentBefore = await p.evaluateHandle(() => document);
+    await btn(p, "Lọc").click();
+    await expect(p.getByText("KOR101", { exact: true })).toBeVisible();
+    assert.ok(await documentBefore.evaluate(doc => doc === document));
     const courseLinks = p.locator('a[href^="/courses/"]');
     const ids = new Set();
     await go(p, "/courses");

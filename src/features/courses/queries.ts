@@ -72,6 +72,7 @@ function pickRelationField<T>(
 
 export async function listCourses(
   rawFilter: Partial<CourseFilterInput> = {},
+  allItems = false,
 ): Promise<CourseListResult> {
   const parsed = courseFilterSchema.safeParse(rawFilter);
   const filter = parsed.success
@@ -169,7 +170,7 @@ export async function listCourses(
     : mapped;
 
   return {
-    ...paginateItems(filtered, filter.page, filter.pageSize),
+    ...paginateItems(filtered, filter.page, allItems ? Math.max(1, filtered.length) : filter.pageSize),
     summary: computeCatalogCreditSummary(filtered),
   };
 }

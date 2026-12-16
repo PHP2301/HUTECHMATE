@@ -165,6 +165,9 @@ export async function runBrowserSuite({ sql, host, port }) {
         return;
       }
       if (u.pathname.startsWith("/rest/v1/")) {
+        if (u.pathname === "/rest/v1/rpc/save_student_profile" && local.legacyProfile) {
+          return output(404, { code: "PGRST202", message: "Could not find public.save_student_profile" });
+        }
         if (req.url.includes("..")) return output(400, {});
         const headers = { ...req.headers, host: "127.0.0.1:55442" };
         if (!identity) delete headers.authorization;
@@ -245,6 +248,7 @@ export async function runBrowserSuite({ sql, host, port }) {
     await new Promise((ok, fail) => server.once("error", fail).listen(55441, host, ok));
 
     const local = {
+      legacyProfile: false,
       password,
       project,
       group,
