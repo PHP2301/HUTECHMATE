@@ -11,7 +11,7 @@ const VIEWPORTS = [
   { name: "360x800", width: 360, height: 800 },
 ] as const;
 
-const SCREENSHOT_DIR = path.resolve(process.cwd(), "docs/reports/screenshots");
+const SCREENSHOT_DIR = path.resolve(process.cwd(), "outputs/unimate-qa/public");
 
 test.describe("Responsive Layout & Visual Screenshots (6 Viewports)", () => {
   test.beforeAll(() => {
@@ -19,9 +19,7 @@ test.describe("Responsive Layout & Visual Screenshots (6 Viewports)", () => {
   });
 
   for (const vp of VIEWPORTS) {
-    test(`home, courses, and login have zero overflow and console errors at ${vp.name}`, async ({
-      page,
-    }) => {
+    test(`home, courses, and login have zero overflow and console errors at ${vp.name}`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
       const consoleErrors: string[] = [];
@@ -37,8 +35,10 @@ test.describe("Responsive Layout & Visual Screenshots (6 Viewports)", () => {
         { slug: "projects", path: "/projects" },
         { slug: "recruitment", path: "/recruitment" },
         { slug: "login", path: "/login" },
+        { slug: "register", path: "/register" },
       ];
 
+      const timings = [];
       for (const route of routes) {
         await page.goto(route.path);
         await page.waitForLoadState("networkidle");
@@ -46,8 +46,13 @@ test.describe("Responsive Layout & Visual Screenshots (6 Viewports)", () => {
         const metrics = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
+          loadMs: Math.round(
+            (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).loadEventEnd,
+          ),
+          paintMs: Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? 0),
         }));
 
+        timings.push({ page: route.slug, ...metrics });
         expect(
           metrics.scrollWidth,
           `Horizontal overflow on ${route.path} at ${vp.name}: scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth}`,
@@ -61,6 +66,10 @@ test.describe("Responsive Layout & Visual Screenshots (6 Viewports)", () => {
         }
       }
 
+      fs.writeFileSync(
+        path.join(SCREENSHOT_DIR, `timings-${vp.name}.json`),
+        JSON.stringify(timings, null, 2),
+      );
       expect(consoleErrors).toEqual([]);
       expect(pageErrors).toEqual([]);
     });

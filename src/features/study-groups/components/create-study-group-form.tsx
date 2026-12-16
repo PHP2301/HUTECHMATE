@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -144,149 +142,153 @@ export function CreateStudyGroupForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       <ErrorSummary errors={formErrors} focusTrigger={submitCount} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Thông tin nhóm tập hợp nhu cầu học vượt</CardTitle>
-          <CardDescription>
-            Chọn học phần từ danh mục chính thức trong cơ sở dữ liệu. Nhóm sau khi tạo sẽ ở trạng thái chờ duyệt trước khi hiển thị công khai.
-          </CardDescription>
-        </CardHeader>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
+        <Card>
+          <CardHeader><CardTitle>Học phần và nhu cầu</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="courseId">
+                <FieldLabel required>Học phần</FieldLabel>
+                <NativeSelect
+                  id="courseId"
+                  value={courseId}
+                  error={Boolean(fieldErrors.courseId?.length)}
+                  onChange={(e) => handleCourseChange(e.target.value)}
+                >
+                  <option value="">-- Chọn học phần --</option>
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.code} — {course.name} ({course.credits} TC)
+                      {!course.allowStudyGroup ? " [Không mở học vượt]" : ""}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <FieldError>{fieldErrors.courseId?.[0]}</FieldError>
+              </Field>
 
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field id="courseId">
-              <FieldLabel required>Học phần</FieldLabel>
-              <NativeSelect
-                id="courseId"
-                value={courseId}
-                error={Boolean(fieldErrors.courseId?.length)}
-                onChange={(e) => handleCourseChange(e.target.value)}
-              >
-                <option value="">-- Chọn học phần --</option>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.code} — {course.name} ({course.credits} TC)
-                    {!course.allowStudyGroup ? " [Không mở học vượt]" : ""}
-                  </option>
-                ))}
-              </NativeSelect>
-              <FieldError>{fieldErrors.courseId?.[0]}</FieldError>
-            </Field>
-
-            <Field id="termId">
-              <FieldLabel required>Học kỳ dự kiến</FieldLabel>
-              <NativeSelect
-                id="termId"
-                value={termId}
-                error={Boolean(fieldErrors.termId?.length)}
-                onChange={(e) => setTermId(e.target.value)}
-              >
-                <option value="">-- Chọn học kỳ --</option>
-                {terms.map((term) => (
-                  <option key={term.id} value={term.id}>
-                    {term.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              <FieldError>{fieldErrors.termId?.[0]}</FieldError>
-            </Field>
-          </div>
-
-          {eligibility && !eligibility.eligible && (
-            <div className="flex flex-col gap-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{eligibility.message}</span>
-              </div>
-              {eligibility.redirectTo && (
-                <Button asChild size="sm" variant="outline">
-                  <Link href={eligibility.redirectTo}>
-                    <span>Mở nhóm đồ án</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Link>
-                </Button>
-              )}
+              <Field id="termId">
+                <FieldLabel required>Học kỳ dự kiến</FieldLabel>
+                <NativeSelect
+                  id="termId"
+                  value={termId}
+                  error={Boolean(fieldErrors.termId?.length)}
+                  onChange={(e) => setTermId(e.target.value)}
+                >
+                  <option value="">-- Chọn học kỳ --</option>
+                  {terms.map((term) => (
+                    <option key={term.id} value={term.id}>
+                      {term.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <FieldError>{fieldErrors.termId?.[0]}</FieldError>
+              </Field>
             </div>
-          )}
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field id="title">
-              <FieldLabel required>Tên nhóm học vượt</FieldLabel>
-              <Input
-                id="title"
-                value={title}
-                error={Boolean(fieldErrors.title?.length)}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Ví dụ: Tập hợp nhu cầu mở lớp Cơ sở dữ liệu HK2"
+            {eligibility && !eligibility.eligible && (
+              <div className="flex flex-col gap-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{eligibility.message}</span>
+                </div>
+                {eligibility.redirectTo && (
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={eligibility.redirectTo}>
+                      <span>Mở nhóm đồ án</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            )}
+
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="title">
+                <FieldLabel required>Tên nhóm</FieldLabel>
+                <Input
+                  id="title"
+                  value={title}
+                  error={Boolean(fieldErrors.title?.length)}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Ví dụ: Cơ sở dữ liệu HK2"
+                />
+                <FieldHint>4–140 ký tự.</FieldHint>
+                <FieldError>{fieldErrors.title?.[0]}</FieldError>
+              </Field>
+
+              <Field id="demandReason">
+                <FieldLabel required>Nhu cầu</FieldLabel>
+                <NativeSelect
+                  id="demandReason"
+                  value={demandReason}
+                  error={Boolean(fieldErrors.demandReason?.length)}
+                  onChange={(e) =>
+                    setDemandReason(e.target.value as StudyDemandReason)
+                  }
+                >
+                  <option value="accelerate">Học vượt</option>
+                  <option value="retake">Học lại</option>
+                  <option value="improve">Học cải thiện</option>
+                </NativeSelect>
+                <FieldError>{fieldErrors.demandReason?.[0]}</FieldError>
+              </Field>
+            </div>
+
+            <Field id="description">
+              <FieldLabel>Lịch học và ghi chú</FieldLabel>
+              <Textarea
+                id="description"
+                value={description}
+                error={Boolean(fieldErrors.description?.length)}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Ví dụ: Tối thứ Ba, cơ sở chính"
               />
-              <FieldHint>Từ 4 đến 140 ký tự.</FieldHint>
-              <FieldError>{fieldErrors.title?.[0]}</FieldError>
+              <FieldError>{fieldErrors.description?.[0]}</FieldError>
             </Field>
+          </CardContent>
+        </Card>
 
-            <Field id="demandReason">
-              <FieldLabel required>Lý do đăng ký</FieldLabel>
-              <NativeSelect
-                id="demandReason"
-                value={demandReason}
-                error={Boolean(fieldErrors.demandReason?.length)}
-                onChange={(e) =>
-                  setDemandReason(e.target.value as StudyDemandReason)
-                }
-              >
-                <option value="accelerate">Học vượt</option>
-                <option value="retake">Học lại</option>
-                <option value="improve">Học cải thiện</option>
-              </NativeSelect>
-              <FieldError>{fieldErrors.demandReason?.[0]}</FieldError>
-            </Field>
-          </div>
+        <Card className="bg-surface-subtle">
+          <CardHeader><CardTitle>Sĩ số nhóm</CardTitle></CardHeader>
+          <CardContent>
+            <div className="grid gap-4 grid-cols-2">
+              <Field id="targetSize">
+                <FieldLabel required>Sĩ số mục tiêu</FieldLabel>
+                <Input
+                  id="targetSize"
+                  type="number"
+                  min={5}
+                  max={120}
+                  value={targetSize}
+                  error={Boolean(fieldErrors.targetSize?.length)}
+                  onChange={(e) => setTargetSize(e.target.value)}
+                />
+                <FieldHint>5–120 sinh viên.</FieldHint>
+                <FieldError>{fieldErrors.targetSize?.[0]}</FieldError>
+              </Field>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field id="targetSize">
-              <FieldLabel required>Sĩ số đề xuất mục tiêu</FieldLabel>
-              <Input
-                id="targetSize"
-                type="number"
-                min={5}
-                max={120}
-                value={targetSize}
-                error={Boolean(fieldErrors.targetSize?.length)}
-                onChange={(e) => setTargetSize(e.target.value)}
-              />
-              <FieldHint>Từ 5 đến 120 sinh viên.</FieldHint>
-              <FieldError>{fieldErrors.targetSize?.[0]}</FieldError>
-            </Field>
+              <Field id="maxSize">
+                <FieldLabel required>Sĩ số tối đa</FieldLabel>
+                <Input
+                  id="maxSize"
+                  type="number"
+                  min={5}
+                  max={150}
+                  value={maxSize}
+                  error={Boolean(fieldErrors.maxSize?.length)}
+                  onChange={(e) => setMaxSize(e.target.value)}
+                />
+                <FieldHint>Từ sĩ số mục tiêu đến 150.</FieldHint>
+                <FieldError>{fieldErrors.maxSize?.[0]}</FieldError>
+              </Field>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
-            <Field id="maxSize">
-              <FieldLabel required>Sĩ số tối đa</FieldLabel>
-              <Input
-                id="maxSize"
-                type="number"
-                min={5}
-                max={150}
-                value={maxSize}
-                error={Boolean(fieldErrors.maxSize?.length)}
-                onChange={(e) => setMaxSize(e.target.value)}
-              />
-              <FieldHint>Lớn hơn hoặc bằng sĩ số mục tiêu (tối đa 150).</FieldHint>
-              <FieldError>{fieldErrors.maxSize?.[0]}</FieldError>
-            </Field>
-          </div>
-
-          <Field id="description">
-            <FieldLabel>Mô tả nhu cầu & khung giờ mong muốn</FieldLabel>
-            <Textarea
-              id="description"
-              value={description}
-              error={Boolean(fieldErrors.description?.length)}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Chia sẻ khung giờ học phù hợp, cơ sở học mong muốn hoặc ghi chú cho các bạn cùng đăng ký..."
-            />
-            <FieldError>{fieldErrors.description?.[0]}</FieldError>
-          </Field>
-        </CardContent>
-
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+        <p className="text-xs text-text-secondary">Nhóm hiển thị sau khi được duyệt.</p>
+        <div className="ml-auto flex flex-wrap gap-2">
           <Button asChild variant="outline">
             <Link href="/courses">Hủy</Link>
           </Button>
@@ -296,10 +298,10 @@ export function CreateStudyGroupForm({
             loading={submitting}
             disabled={Boolean(eligibility && !eligibility.eligible)}
           >
-            Gửi yêu cầu tạo nhóm
+            Gửi duyệt
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
     </form>
   );
 }

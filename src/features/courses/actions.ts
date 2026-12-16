@@ -285,16 +285,6 @@ export async function toggleCourseStudyGroupAction(
     return errResult("NOT_FOUND", "Không tìm thấy học phần.");
   }
 
-  await supabase.from("moderation_logs").insert({
-    actor_id: auth.data.userId,
-    target_type: "course",
-    target_id: courseId,
-    action: "update_policy",
-    reason: allow
-      ? "Cho phép sinh viên tạo nhóm học vượt"
-      : "Tắt quyền tạo nhóm học vượt cho học phần",
-  });
-
   revalidatePath("/courses");
   revalidatePath(`/courses/${courseId}`);
   revalidatePath("/study-groups");

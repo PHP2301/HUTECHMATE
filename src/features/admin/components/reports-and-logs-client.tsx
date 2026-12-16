@@ -144,7 +144,7 @@ export function ReportsAndLogsClient({
                           <StatusPill status={rep.status} />
                         </div>
                         <CardTitle className="text-base">{rep.reason}</CardTitle>
-                        <p className="text-xs text-[#6B5B65]">
+                        <p className="text-xs text-text-secondary">
                           Người báo cáo: {rep.reporterName} · {formatRelativeTimeVi(rep.createdAt)}
                         </p>
                       </div>
@@ -160,12 +160,12 @@ export function ReportsAndLogsClient({
                   </CardHeader>
                   <CardContent className="space-y-2.5 pt-0">
                     {rep.details && (
-                      <p className="text-sm text-[#1F1219] whitespace-pre-wrap">{rep.details}</p>
+                      <p className="text-sm text-text-primary whitespace-pre-wrap">{rep.details}</p>
                     )}
 
                     {(excerpt || snapshotTitle) && (
-                      <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs text-[#1F1219]">
-                        <p className="font-semibold text-[#6B5B65]">
+                      <div className="rounded-lg border border-border bg-bg p-3 text-xs text-text-primary">
+                        <p className="font-semibold text-text-secondary">
                           Bằng chứng giới hạn (Snapshot):
                         </p>
                         {excerpt && <p className="mt-1 whitespace-pre-wrap">{excerpt}</p>}
@@ -194,25 +194,25 @@ export function ReportsAndLogsClient({
             />
           ) : (
             <Card>
-              <CardContent className="divide-y divide-[#F3DCE6] p-4">
+              <CardContent className="divide-y divide-border p-4">
                 {logs.map((log) => (
                   <div
                     key={log.id}
                     className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-0.5">
-                      <p className="text-sm font-medium text-[#1F1219]">
+                      <p className="text-sm font-medium text-text-primary">
                         {log.actorName} ·{" "}
-                        <span className="font-mono text-xs text-[#BE185D]">{log.action}</span> ·{" "}
-                        <span className="text-xs text-[#6B5B65]">
+                        <span className="font-mono text-xs text-primary">{log.action}</span> ·{" "}
+                        <span className="text-xs text-text-secondary">
                           {TARGET_TYPE_LABELS[log.targetType] ?? log.targetType}
                         </span>
                       </p>
                       {log.reason && (
-                        <p className="text-xs text-[#6B5B65]">{log.reason}</p>
+                        <p className="text-xs text-text-secondary">{log.reason}</p>
                       )}
                     </div>
-                    <span className="shrink-0 text-xs text-[#6B5B65]">
+                    <span className="shrink-0 text-xs text-text-secondary">
                       {formatRelativeTimeVi(log.createdAt)}
                     </span>
                   </div>

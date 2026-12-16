@@ -72,9 +72,9 @@ export async function loginAction(
     .eq("id", data.user.id)
     .maybeSingle();
 
-  if (profile?.account_status === "suspended") {
+  if (!profile || profile.account_status !== "active") {
     await supabase.auth.signOut();
-    return errResult("FORBIDDEN", "Tài khoản này đang bị tạm khóa. Vui lòng liên hệ quản trị viên.");
+    return errResult("FORBIDDEN", "Chưa thể truy cập tài khoản. Kiểm tra trạng thái hồ sơ hoặc liên hệ quản trị viên.");
   }
 
   const safeNext = sanitizeRedirectPath(nextPath, "/dashboard");

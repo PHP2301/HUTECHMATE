@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ClipboardList, Flag, Lock, ShieldCheck } from "lucide-react";
+import { ModerationLog, TARGET_TYPE_LABELS } from "./moderation-log";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,17 +31,6 @@ export interface AdminReportsManagerProps {
   logs: ModerationLogItem[];
 }
 
-const TARGET_TYPE_LABELS: Record<string, string> = {
-  study_group: "Nhóm học vượt",
-  project_group: "Nhóm đồ án",
-  recruitment_post: "Bài tuyển thành viên",
-  profile: "Hồ sơ người dùng",
-  message: "Tin nhắn (chỉ bản chụp báo cáo)",
-  course: "Học phần",
-  skill: "Kỹ năng",
-  report: "Báo cáo vi phạm",
-};
-
 function renderEvidenceSnapshot(snapshot: Record<string, unknown>, targetType: string) {
   const entries = Object.entries(snapshot).filter(
     ([, val]) => val !== null && val !== undefined && String(val).trim().length > 0,
@@ -55,14 +45,14 @@ function renderEvidenceSnapshot(snapshot: Record<string, unknown>, targetType: s
     const createdAt = typeof snapshot.createdAt === "string" ? snapshot.createdAt : "";
 
     return (
-      <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs space-y-1">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[#6B5B65]">
+      <div className="rounded-lg border border-border bg-bg p-3 text-xs space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-text-secondary">
           <span>
-            Trích đoạn tin nhắn từ <span className="font-semibold text-[#1F1219]">{sender}</span>
+            Trích đoạn của <span className="font-semibold text-text-primary">{sender}</span>
           </span>
           {createdAt && <span>{formatRelativeTimeVi(createdAt)}</span>}
         </div>
-        <p className="text-sm text-[#1F1219] break-words whitespace-pre-wrap">{excerpt}</p>
+        <p className="text-sm text-text-primary break-words whitespace-pre-wrap">{excerpt}</p>
       </div>
     );
   }
@@ -76,8 +66,8 @@ function renderEvidenceSnapshot(snapshot: Record<string, unknown>, targetType: s
 
   if (titleOrName) {
     return (
-      <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs text-[#6B5B65]">
-        Đối tượng bị báo cáo: <span className="font-medium text-[#1F1219]">{titleOrName}</span>
+      <div className="rounded-lg border border-border bg-bg p-3 text-xs text-text-secondary">
+        Đối tượng: <span className="font-medium text-text-primary">{titleOrName}</span>
       </div>
     );
   }
@@ -150,31 +140,25 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
 
   return (
     <>
-      <div className="flex items-start gap-2.5 rounded-xl border border-[#F3DCE6] bg-[#FCE7F3] p-3.5 text-xs text-[#9D174D]">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
-        <p className="leading-relaxed">
-          Bảo vệ quyền riêng tư: Quản trị viên không có quyền đọc toàn bộ tin nhắn riêng tư của sinh viên, chỉ xem đúng trích đoạn được người dùng đính kèm trong báo cáo vi phạm (`evidence_snapshot`).
-        </p>
-      </div>
-
       <Tabs defaultValue="reports" className="space-y-4">
-        <TabsList>
+        <TabsList aria-label="Báo cáo và nhật ký">
           <TabsTrigger value="reports">
             <Flag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Báo cáo vi phạm ({reports.length})</span>
+            <span>Báo cáo ({reports.length})</span>
           </TabsTrigger>
           <TabsTrigger value="logs">
             <ClipboardList className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Nhật ký kiểm duyệt ({logs.length})</span>
+            <span>Nhật ký ({logs.length})</span>
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="reports" className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-[#6B5B65]">
-              Hiển thị {filteredReports.length} báo cáo.
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-2.5">
+            <p className="flex items-center gap-2 text-xs text-text-secondary">
+              <Lock className="size-4 shrink-0 text-primary" aria-hidden="true" />
+              Chỉ hiển thị trích đoạn tin nhắn đính kèm.
             </p>
-            <div className="w-full sm:w-64">
+            <div className="w-full sm:w-52">
               <NativeSelect
                 aria-label="Lọc theo trạng thái báo cáo"
                 value={statusFilter}
@@ -193,60 +177,44 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
             <EmptyState
               icon={ShieldCheck}
               title="Không có báo cáo vi phạm nào"
-              description="Các báo cáo do sinh viên gửi sẽ hiển thị tại đây để Quản trị viên xem xét."
             />
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
               {filteredReports.map((report) => (
-                <Card key={report.id}>
-                  <CardHeader className="pb-3">
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="outline">
-                          {TARGET_TYPE_LABELS[report.targetType] ?? report.targetType}
-                        </Badge>
-                        <StatusPill status={report.status} />
-                      </div>
-                      <span className="text-xs text-[#6B5B65]">
+                <article key={report.id} className="grid items-start gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="min-w-0 space-y-2">
+                    <h2 className="wrap-break-word text-base font-semibold">{report.reason}</h2>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="outline">{TARGET_TYPE_LABELS[report.targetType] ?? report.targetType}</Badge>
+                      <StatusPill status={report.status} />
+                      <time dateTime={report.createdAt} className="text-xs text-text-secondary">
                         {formatRelativeTimeVi(report.createdAt)}
-                      </span>
+                      </time>
                     </div>
-                    <CardTitle className="text-base break-words">{report.reason}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#6B5B65]">
-                      Người báo cáo:{" "}
-                      <span className="font-medium text-[#1F1219]">{report.reporterName}</span> ·
-                      Mã đối tượng: <span className="font-mono">{report.targetId}</span>
-                    </p>
-
+                    <p className="text-xs text-text-secondary">Người báo cáo: {report.reporterName}</p>
                     {report.details && (
-                      <p className="text-xs leading-relaxed text-[#1F1219] break-words">
-                        Chi tiết: {report.details}
+                      <p className="whitespace-pre-wrap wrap-break-word text-sm">{report.details}</p>
+                    )}
+                    {renderEvidenceSnapshot(report.evidenceSnapshot, report.targetType)}
+                    {report.resolutionNote && (
+                      <p className="wrap-break-word rounded-lg bg-[#F0FDF4] p-2.5 text-xs text-[#166534]">
+                        <strong>Kết quả:</strong> {report.resolutionNote}
                       </p>
                     )}
-
-                    {renderEvidenceSnapshot(report.evidenceSnapshot, report.targetType)}
-
-                    {report.resolutionNote && (
-                      <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-3 text-xs text-[#166534]">
-                        <span className="font-semibold">Ghi chú xử lý:</span> {report.resolutionNote}
-                      </div>
-                    )}
-
-                    <div className="pt-1">
-                      <Button
-                        size="sm"
-                        variant={report.status === "pending" ? "primary" : "outline"}
-                        onClick={() => openResolveDialog(report)}
-                      >
-                        {report.status === "pending" || report.status === "reviewing"
-                          ? "Xử lý báo cáo"
-                          : "Cập nhật kết quả"}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                    <details className="text-xs text-text-secondary">
+                      <summary className="w-fit cursor-pointer rounded py-1">Mã đối tượng</summary>
+                      <p className="wrap-anywhere font-mono">{report.targetId}</p>
+                    </details>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={report.status === "pending" ? "primary" : "outline"}
+                    className="justify-self-start"
+                    onClick={() => openResolveDialog(report)}
+                  >
+                    {report.status === "pending" || report.status === "reviewing" ? "Xử lý" : "Cập nhật kết quả"}
+                  </Button>
+                </article>
               ))}
             </div>
           )}
@@ -255,50 +223,16 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
         <TabsContent value="logs">
           <Card>
             <CardHeader>
-              <CardTitle>Nhật ký kiểm duyệt hệ thống</CardTitle>
+              <CardTitle>Nhật ký kiểm duyệt</CardTitle>
             </CardHeader>
             <CardContent>
               {logs.length === 0 ? (
                 <EmptyState
                   icon={ClipboardList}
                   title="Chưa có nhật ký kiểm duyệt"
-                  description="Mọi thao tác duyệt, từ chối, ẩn nội dung, khóa tài khoản hoặc xử lý báo cáo sẽ được ghi lại tại đây."
                 />
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
-                  <table className="w-full min-w-[680px] text-left text-sm">
-                    <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold">Quản trị viên</th>
-                        <th className="px-4 py-3 font-semibold">Hành động</th>
-                        <th className="px-4 py-3 font-semibold">Loại đối tượng</th>
-                        <th className="px-4 py-3 font-semibold">Lý do / Ghi chú</th>
-                        <th className="px-4 py-3 font-semibold">Thời gian</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
-                      {logs.map((log) => (
-                        <tr key={log.id}>
-                          <td className="px-4 py-3 font-medium text-[#1F1219]">
-                            {log.actorName}
-                          </td>
-                          <td className="px-4 py-3">
-                            <Badge variant="outline">{log.action}</Badge>
-                          </td>
-                          <td className="px-4 py-3 text-xs text-[#6B5B65]">
-                            {TARGET_TYPE_LABELS[log.targetType] ?? log.targetType}
-                          </td>
-                          <td className="px-4 py-3 text-xs text-[#1F1219] max-w-xs break-words">
-                            {log.reason ?? "—"}
-                          </td>
-                          <td className="px-4 py-3 text-xs text-[#6B5B65]">
-                            {formatRelativeTimeVi(log.createdAt)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <ModerationLog items={logs} />
               )}
             </CardContent>
           </Card>
@@ -315,7 +249,7 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
           <DialogHeader>
             <DialogTitle>Xử lý báo cáo vi phạm</DialogTitle>
             <DialogDescription>
-              Chọn trạng thái xử lý và nhập ghi chú bắt buộc. Hệ thống sẽ ghi nhận nhật ký kiểm duyệt và phản hồi tới người báo cáo khi hoàn tất.
+              Kết quả được lưu vào nhật ký và gửi cho người báo cáo.
             </DialogDescription>
           </DialogHeader>
 

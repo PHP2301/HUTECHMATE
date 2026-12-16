@@ -25,8 +25,9 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const creditsParam = readSingleParam(params.credits) || "all";
   const categoryParam = readSingleParam(params.category) || "all";
   const onlyRecruiting = readSingleParam(params.recruiting) === "1";
-  const page = Math.max(1, Number(readSingleParam(params.page)) || 1);
-  const pageSize = 20;
+  const requestedPage = Number(readSingleParam(params.page));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const pageSize = tabParam === "groups" ? 6 : 5;
 
   const user = await getVerifiedUser();
 
@@ -51,18 +52,22 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
 
   return (
     <PageTransition>
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           title="Học phần & Nhóm học vượt"
-          description="Tra cứu danh mục học phần trong hệ thống, xem các nhóm tập hợp nhu cầu học vượt / học lại / cải thiện hoặc chuyển sang nhóm đồ án."
           breadcrumbs={[
             { label: "Trang chủ", href: "/dashboard" },
             { label: "Học phần" },
           ]}
           actions={
-            <Button asChild size="sm">
-              <Link href="/study-groups/new">Tạo nhóm học vượt</Link>
-            </Button>
+            <>
+              <Button asChild size="sm">
+                <Link href="/study-groups/new">Tạo nhóm học vượt</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/projects">Tìm nhóm đồ án</Link>
+              </Button>
+            </>
           }
         />
 
@@ -71,7 +76,7 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
           totalCourses={courseResult.total}
           studyGroups={studyGroupResult.items}
           totalStudyGroups={studyGroupResult.total}
-          page={page}
+          page={tabParam === "groups" ? studyGroupResult.page : courseResult.page}
           pageSize={pageSize}
           initialTab={tabParam}
           initialQuery={query}

@@ -29,7 +29,7 @@ export function ErrorState({
         className,
       )}
     >
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[#FFFFFF] text-[#DC2626] border border-[#FCA5A5]">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-[#DC2626] border border-[#FCA5A5]">
         <AlertCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       </div>
       <h3 className="text-sm font-semibold text-[#991B1B]">{title}</h3>

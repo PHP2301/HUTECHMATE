@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireActiveActionAuth } from "@/lib/auth/guards";
 import { enforceServerRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { errResult, okResult, type ActionResult } from "@/types/actions";
 import type { ChatMessageItem } from "@/types/domain";
@@ -105,32 +104,48 @@ export async function sendContactRequestAction(
       requester_id: auth.data.userId,
       recipient_id: recipientId,
       intro_message: cleanMessage,
+      recruitment_post_id: parsed.data.postId ?? null,
       status: "pending",
     })
     .select("id")
     .single();
 
   if (error || !inserted) {
+    if (error?.message.includes("POST_CLOSED")) {
+      return errResult("CONFLICT", "Bài đăng đã đóng hoặc không còn hiển thị.");
+    }
     if (error?.code === "23505") {
       return errResult("CONFLICT", "Đã có yêu cầu liên hệ đang chờ phản hồi giữa hai bạn.");
     }
     return errResult("INTERNAL_ERROR", "Không thể gửi yêu cầu liên hệ.");
   }
 
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient) {
-    await adminClient.from("notifications").insert({
-      recipient_id: recipientId,
-      type: "contact_request_received",
-      title: "Yêu cầu kết nối mới",
-      body: `${auth.data.displayName} đã gửi lời mời trò chuyện trực tiếp với bạn.`,
-      link_path: "/messages",
-      metadata: { contact_request_id: inserted.id },
-    });
-  }
-
   revalidatePath("/messages");
   return okResult({ requestId: inserted.id });
+}
+
+export async function cancelContactRequestAction(
+  rawInput: unknown,
+): Promise<ActionResult<{ requestId: string }>> {
+  const auth = await requireActiveActionAuth();
+  if (!auth.ok) return auth;
+  const parsed = respondContactRequestSchema.pick({ requestId: true }).safeParse(rawInput);
+  if (!parsed.success) return errResult("VALIDATION_ERROR", "Lời mời không hợp lệ.");
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return errResult("CONFIGURATION_ERROR", "Chưa cấu hình Supabase.");
+
+  const { data, error } = await supabase
+    .from("contact_requests")
+    .update({ status: "cancelled", responded_at: new Date().toISOString() })
+    .eq("id", parsed.data.requestId)
+    .eq("requester_id", auth.data.userId)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+  if (error) return errResult("INTERNAL_ERROR", "Không thể hủy lời mời.");
+  if (!data) return errResult("CONFLICT", "Lời mời đã được xử lý hoặc không còn tồn tại.");
+  revalidatePath("/messages");
+  return okResult({ requestId: parsed.data.requestId });
 }
 
 export async function respondContactRequestAction(
@@ -251,7 +266,8 @@ export async function sendMessageAction(
     return errResult("INTERNAL_ERROR", "Không thể gửi tin nhắn. Vui lòng thử lại.");
   }
 
-  const row = data as RawMessageRpcRow;
+  const row = (Array.isArray(data) ? data[0] : data) as RawMessageRpcRow | undefined;
+  if (!row?.id) return errResult("INTERNAL_ERROR", "Chưa xác nhận được tin nhắn.");
   return okResult({
     id: row.id,
     conversationId: row.conversation_id,

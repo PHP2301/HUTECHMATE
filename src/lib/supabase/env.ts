@@ -36,7 +36,7 @@ export function getAppBaseUrl(): string {
     return raw.replace(/\/+$/, "");
   }
   const prodUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
-  if (prodUrl) {
+  if (prodUrl && process.env.VERCEL_ENV !== "preview") {
     return `https://${prodUrl.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
   }
   const vercelUrl = process.env.VERCEL_URL?.trim();

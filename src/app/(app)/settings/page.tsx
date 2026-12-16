@@ -1,8 +1,7 @@
 import Link from "next/link";
+import { ChevronRight, FileText, KeyRound, ShieldCheck, UserRound } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PageHeader } from "@/components/shared/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { requireAuthPage } from "@/lib/auth/guards";
 import { getMyFullProfile } from "@/features/profile/queries";
 import { AccountDeletionCard } from "@/features/profile/components/account-deletion-card";
@@ -13,44 +12,48 @@ export const metadata = {
   title: "Cài đặt tài khoản — UniMate",
 };
 
+const settingsLinks = [
+  { href: "/reset-password", label: "Đổi mật khẩu", icon: KeyRound },
+  { href: "/privacy", label: "Quyền riêng tư", icon: ShieldCheck },
+  { href: "/terms", label: "Điều khoản sử dụng", icon: FileText },
+];
+
 export default async function SettingsPage() {
   const user = await requireAuthPage("/login");
   const fullProfile = await getMyFullProfile(user.userId);
+  const email = fullProfile.privateInfo?.email ?? user.email;
 
   return (
-    <PageTransition className="space-y-6">
-      <PageHeader
-        title="Cài đặt tài khoản"
-        description="Quản lý bảo mật, quyền riêng tư và tài khoản UniMate."
-      />
+    <PageTransition className="space-y-5">
+      <PageHeader title="Cài đặt tài khoản" />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
+        <section aria-label="Tài khoản" className="flex min-w-0 items-center gap-3 rounded-2xl bg-campus p-4 text-white">
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary-hover">
+            <UserRound className="size-5" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <p className="wrap-anywhere text-sm font-semibold">{email}</p>
+            <p className="text-xs text-campus-muted">{user.role === "admin" ? "Quản trị viên" : "Sinh viên"}</p>
+          </div>
+        </section>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Bảo mật & Quyền riêng tư</CardTitle>
-          <CardDescription>
-            Vai trò tài khoản hiện tại:{" "}
-            <span className="font-medium text-[#1F1219]">
-              {user.role === "admin" ? "Quản trị viên" : "Sinh viên"}
-            </span>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button asChild variant="outline">
-            <Link href="/reset-password">Đổi mật khẩu</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/privacy">Chính sách quyền riêng tư</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/terms">Điều khoản sử dụng</Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      <AccountDeletionCard
-        email={fullProfile.privateInfo?.email ?? user.email}
-        deletionRequestedAt={fullProfile.privateInfo?.deletionRequestedAt ?? null}
-      />
+        <div className="min-w-0 space-y-4">
+          <nav aria-label="Bảo mật và quyền riêng tư" className="divide-y divide-border rounded-2xl border border-border bg-surface p-1">
+            {settingsLinks.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex min-h-14 items-center gap-3 rounded-lg px-4 text-sm font-semibold text-text-primary hover:bg-surface-subtle"
+              >
+                <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                {label}
+                <ChevronRight className="ml-auto size-4 shrink-0 text-text-secondary" aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
+          <AccountDeletionCard deletionRequestedAt={fullProfile.privateInfo?.deletionRequestedAt ?? null} />
+        </div>
+      </div>
     </PageTransition>
   );
 }

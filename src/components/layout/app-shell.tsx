@@ -19,13 +19,13 @@ export function AppShell({ user, children }: AppShellProps) {
     <ToastProvider>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-[#BE185D] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
       >
         Chuyển đến nội dung chính
       </a>
 
       {user ? (
-        <div className="flex min-h-screen bg-[#FDF8FA] text-[#1F1219]">
+        <div className="flex min-h-screen bg-bg text-text-primary">
           <AppSidebar
             user={user}
             collapsed={collapsed}
@@ -33,7 +33,7 @@ export function AppShell({ user, children }: AppShellProps) {
           />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-[#F3DCE6] bg-[#FFFFFF] px-4 lg:hidden">
+            <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
               <BrandMark href="/dashboard" />
               <MobileSidebarDrawer user={user} />
             </header>
@@ -47,7 +47,7 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-screen flex-col bg-[#FDF8FA] text-[#1F1219]">
+        <div className="flex min-h-screen flex-col bg-bg text-text-primary">
           <PublicHeader isAuthenticated={false} />
           <main
             id="main-content"

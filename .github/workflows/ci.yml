@@ -1,17 +1,21 @@
 name: UniMate CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+env:
+  GIT_DEFAULT_HASH: sha256
 
 jobs:
   quality-and-build:
     name: Lint, Typecheck, Unit Tests & Build
     runs-on: ubuntu-latest
     env:
-      GIT_DEFAULT_HASH: sha256
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
 
     steps:
       - name: Checkout repository
@@ -37,5 +41,45 @@ jobs:
 
       - name: Build Next.js production bundle
         run: npm run build
-        env:
-          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+
+      - name: Check migrations, permissions, concurrency and backup restore
+        run: PG_BIN="$(pg_config --bindir)" npm run test:db
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Public and mobile flows
+        run: npm run test:e2e -- --grep-invert "Live Supabase"
+
+  staging:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      E2E_SUPABASE_ENABLED: "true"
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.TEST_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.TEST_SUPABASE_ANON_KEY }}
+      E2E_STUDENT_A_EMAIL: ${{ secrets.TEST_STUDENT_A_EMAIL }}
+      E2E_STUDENT_A_PASSWORD: ${{ secrets.TEST_STUDENT_A_PASSWORD }}
+      E2E_STUDENT_B_EMAIL: ${{ secrets.TEST_STUDENT_B_EMAIL }}
+      E2E_STUDENT_B_PASSWORD: ${{ secrets.TEST_STUDENT_B_PASSWORD }}
+      E2E_ADMIN_EMAIL: ${{ secrets.TEST_ADMIN_EMAIL }}
+      E2E_ADMIN_PASSWORD: ${{ secrets.TEST_ADMIN_PASSWORD }}
+      E2E_CONVERSATION_ID: ${{ secrets.TEST_CONVERSATION_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Check staging configuration
+        run: |
+          for key in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY E2E_STUDENT_{A,B}_{EMAIL,PASSWORD} E2E_ADMIN_{EMAIL,PASSWORD} E2E_CONVERSATION_ID; do
+            if [[ -z "${!key}" ]]; then echo "Missing staging variable $key"; exit 1; fi
+          done
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run test:e2e -- tests/e2e/live-supabase.spec.ts

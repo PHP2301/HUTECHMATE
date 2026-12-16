@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { paginateItems } from "@/lib/utils/pagination";
 import { matchesVietnameseQuery } from "@/lib/security/vietnamese";
 import type {
   ModerationStatus,
@@ -104,7 +105,7 @@ export async function listStudyGroups(
         demandReason: undefined,
         status: undefined,
         page: 1,
-        pageSize: 20,
+        pageSize: studyGroupFilterSchema.shape.pageSize.catch(20).parse(rawFilter.pageSize),
       };
 
   const supabase = await createSupabaseServerClient();
@@ -115,7 +116,9 @@ export async function listStudyGroups(
   let queryBuilder = supabase
     .from("study_groups")
     .select(
-      "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, courses(code, name, credits), academic_terms(name), profiles!study_groups_creator_id_fkey(display_name), study_group_members(user_id, demand_reason, joined_at)",
+      currentUserId
+        ? "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, courses(code, name, credits), academic_terms(name), profiles!study_groups_creator_id_fkey(display_name), study_group_members(user_id, demand_reason, joined_at)"
+        : "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, courses(code, name, credits), academic_terms(name), study_group_members(user_id, demand_reason, joined_at)",
     )
     .eq("moderation_status", "approved")
     .order("created_at", { ascending: false });
@@ -148,15 +151,7 @@ export async function listStudyGroups(
       )
     : mapped;
 
-  const start = (filter.page - 1) * filter.pageSize;
-  const paged = filtered.slice(start, start + filter.pageSize);
-
-  return {
-    items: paged,
-    total: filtered.length,
-    page: filter.page,
-    pageSize: filter.pageSize,
-  };
+  return paginateItems(filtered, filter.page, filter.pageSize);
 }
 
 export async function getStudyGroupById(
@@ -171,7 +166,9 @@ export async function getStudyGroupById(
   const { data, error } = await supabase
     .from("study_groups")
     .select(
-      "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, courses(code, name, credits), academic_terms(name), profiles!study_groups_creator_id_fkey(display_name), study_group_members(user_id, demand_reason, joined_at, profiles(display_name))",
+      currentUserId
+        ? "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, courses(code, name, credits), academic_terms(name), profiles!study_groups_creator_id_fkey(display_name), study_group_members(user_id, demand_reason, joined_at, profiles(display_name))"
+        : "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, courses(code, name, credits), academic_terms(name), study_group_members(user_id, demand_reason, joined_at)",
     )
     .eq("id", groupId)
     .maybeSingle();

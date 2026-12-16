@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const sendContactRequestSchema = z.object({
+  postId: z.string().uuid().optional(),
   recipientId: z.string().uuid("Người nhận không hợp lệ."),
   message: z
     .string()

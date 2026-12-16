@@ -32,11 +32,11 @@ export function BrandMark({
       </svg>
       {!compact && (
         <span className="flex flex-col">
-          <span className="text-[16px] font-bold tracking-tight text-[#1F1219] leading-none">
+          <span className="text-[16px] font-bold tracking-tight text-text-primary leading-none">
             UniMate
           </span>
           {subtitle && (
-            <span className="mt-0.5 text-[11px] font-medium text-[#6B5B65] leading-none">
+            <span className="mt-0.5 text-[11px] font-medium text-text-secondary leading-none">
               {subtitle}
             </span>
           )}
@@ -49,7 +49,7 @@ export function BrandMark({
     <Link
       href={href}
       aria-label="UniMate Trang chủ"
-      className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
+      className="inline-flex min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       {content}
     </Link>

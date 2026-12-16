@@ -51,7 +51,7 @@ export default async function RecruitmentPage({
       onlyOpen,
       page,
       pageSize,
-    }),
+    }, user?.userId),
     getProfileReferenceData(),
     user ? listMyRecruitmentPosts(user.userId) : Promise.resolve([]),
     user ? listMyProjectGroups(user.userId) : Promise.resolve(null),
@@ -65,7 +65,6 @@ export default async function RecruitmentPage({
     <PageTransition className="space-y-6">
       <PageHeader
         title="Bảng tin Tuyển thành viên & Tìm nhóm"
-        description="Đăng tin tìm nhóm đồ án phù hợp hoặc tuyển thành viên bổ sung cho nhóm của bạn."
         breadcrumbs={[
           { label: "Trang chủ", href: "/dashboard" },
           { label: "Tuyển thành viên" },

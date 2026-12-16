@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createProjectGroupSchema,
+  vietnamDate,
   evaluateJoinRequestEligibility,
   normalizeProjectSkillRequirements,
 } from "@/features/project-groups/schemas";
@@ -12,6 +13,15 @@ describe("Project Group & Recruitment Validation", () => {
   const skillA = "55555555-5555-4555-8555-555555555501";
   const skillB = "55555555-5555-4555-8555-555555555502";
 
+  it("applies the local calendar date in Vietnam and rejects invalid or past deadlines", () => {
+    expect(vietnamDate(new Date("2026-12-15T16:59:59Z"))).toBe("2026-12-15");
+    expect(vietnamDate(new Date("2026-12-15T17:00:00Z"))).toBe("2026-12-16");
+    const deadline = createProjectGroupSchema.shape.recruitmentDeadline;
+    expect(deadline.safeParse("2020-01-01").success).toBe(false);
+    expect(deadline.safeParse("2099-02-30").success).toBe(false);
+    expect(deadline.safeParse(vietnamDate()).success).toBe(true);
+  });
+
   it("validates project group creation bounds and deduplicates required/preferred skills", () => {
     const parsed = createProjectGroupSchema.safeParse({
       title: "Nhóm đồ án UniMate Matching Platform",
@@ -21,7 +31,7 @@ describe("Project Group & Recruitment Validation", () => {
       summary: "Xây dựng nền tảng kết nối sinh viên tìm nhóm đồ án với Next.js và PostgreSQL.",
       maxMembers: 4,
       recruitingRoles: ["Frontend", "Backend"],
-      recruitmentDeadline: "2027-02-15",
+      recruitmentDeadline: vietnamDate(),
       requiredSkillIds: [skillA, skillA],
       preferredSkillIds: [skillA, skillB],
     });

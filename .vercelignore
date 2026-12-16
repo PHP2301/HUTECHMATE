@@ -1,0 +1,8 @@
+*.zip
+outputs/
+playwright-report/
+test-results/
+coverage/
+scripts/seed_10_courses_demo.sql
+.env*.local
+docs/reports/screenshots/

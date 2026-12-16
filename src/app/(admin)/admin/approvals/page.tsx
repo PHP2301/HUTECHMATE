@@ -22,7 +22,6 @@ export default async function AdminApprovalsPage() {
     <PageTransition className="space-y-6">
       <PageHeader
         title="Kiểm duyệt nội dung"
-        description="Phê duyệt, từ chối hoặc ẩn nhóm học vượt, nhóm đồ án và bài đăng tuyển thành viên. Từ chối hoặc ẩn nội dung bắt buộc nhập lý do."
         breadcrumbs={[
           { label: "Quản trị", href: "/admin" },
           { label: "Duyệt nội dung" },

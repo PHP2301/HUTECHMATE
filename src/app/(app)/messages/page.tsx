@@ -29,10 +29,9 @@ export default async function MessagesPage({
   ]);
 
   const requestedId = params.c?.trim();
-  const activeConversationId =
-    requestedId && conversations.some((c) => c.id === requestedId)
-      ? requestedId
-      : (conversations[0]?.id ?? null);
+  const activeConversationId = requestedId
+    ? conversations.find((c) => c.id === requestedId)?.id ?? null
+    : conversations[0]?.id ?? null;
 
   const [messagePage, participantNames] = activeConversationId
     ? await Promise.all([
@@ -45,8 +44,10 @@ export default async function MessagesPage({
     <PageTransition className="space-y-6">
       <PageHeader
         title="Tin nhắn & Kết nối"
-        description="Trao đổi trực tiếp với các thành viên nhóm đồ án, nhóm học vượt hoặc kết nối 1-1 đã chấp nhận."
       />
+      {requestedId && !activeConversationId && (
+        <p role="status" className="text-sm text-text-secondary">Hội thoại không còn khả dụng.</p>
+      )}
       <MessagesWorkspace
         currentUserId={user.userId}
         currentUserName={user.displayName}

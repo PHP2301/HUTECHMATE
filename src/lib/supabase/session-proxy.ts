@@ -84,6 +84,13 @@ export async function updateSessionProxy(request: NextRequest) {
   }
 
   if (user && (pathname === "/login" || pathname === "/register")) {
+    const { data: profile } = await supabase
+      .from("profiles").select("account_status").eq("id", user.id).maybeSingle();
+    if (!profile || profile.account_status !== "active") {
+      if (pathname === "/login") return response;
+      const loginUrl = new URL("/login?reason=suspended", request.url);
+      return NextResponse.redirect(loginUrl);
+    }
     const dashUrl = request.nextUrl.clone();
     dashUrl.pathname = "/dashboard";
     dashUrl.search = "";

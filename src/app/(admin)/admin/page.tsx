@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight,
+  ChevronRight,
   BookOpen,
   CheckSquare,
   ClipboardList,
@@ -10,11 +10,10 @@ import {
 import { PageTransition } from "@/components/motion/page-transition";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
+import { ModerationLog } from "@/features/admin/components/moderation-log";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAdminOverviewStats } from "@/features/admin/queries";
-import { formatRelativeTimeVi } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
@@ -27,38 +26,30 @@ export default async function AdminOverviewPage() {
 
   const summaryCards = [
     {
-      title: "Nội dung chờ duyệt",
+      title: "Chờ duyệt",
       value: stats.pendingApprovalsCount,
-      subtitle: `${stats.pendingStudyGroupsCount} học vượt · ${stats.pendingProjectGroupsCount} đồ án · ${stats.pendingRecruitmentPostsCount} bài đăng`,
       href: "/admin/approvals",
-      cta: "Xem hàng chờ",
       icon: CheckSquare,
       tone: "text-[#B45309]",
     },
     {
-      title: "Báo cáo vi phạm",
+      title: "Báo cáo chờ xử lý",
       value: stats.pendingReportsCount,
-      subtitle: "Đang chờ xử lý hoặc xem xét",
       href: "/admin/reports",
-      cta: "Xử lý báo cáo",
       icon: Flag,
       tone: "text-[#DC2626]",
     },
     {
-      title: "Học phần trong danh mục",
+      title: "Học phần đang mở",
       value: stats.activeCoursesCount,
-      subtitle: "Học phần đang kích hoạt",
       href: "/admin/courses",
-      cta: "Quản lý & Import",
       icon: BookOpen,
-      tone: "text-[#BE185D]",
+      tone: "text-primary",
     },
     {
-      title: "Tài khoản đang hoạt động",
+      title: "Tài khoản hoạt động",
       value: stats.activeUsersCount,
-      subtitle: "Sinh viên và quản trị viên",
       href: "/admin/users",
-      cta: "Người dùng & Kỹ năng",
       icon: Users,
       tone: "text-[#15803D]",
     },
@@ -66,101 +57,43 @@ export default async function AdminOverviewPage() {
 
   return (
     <PageTransition className="space-y-8">
-      <PageHeader
-        title="Tổng quan quản trị"
-        description="Theo dõi hàng chờ kiểm duyệt, báo cáo vi phạm, danh mục học phần và nhật ký hệ thống."
-        actions={
-          <Button asChild size="sm">
-            <Link href="/admin/approvals">
-              <span>Kiểm duyệt ngay</span>
-              <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+      <PageHeader title="Tổng quan quản trị" />
+
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)]">
+        <nav aria-label="Chỉ số quản trị" className="order-first grid grid-cols-2 divide-border overflow-hidden rounded-2xl border border-border bg-surface xl:order-none xl:col-start-2 xl:row-start-1 xl:grid-cols-1 xl:divide-y">
+          {summaryCards.map(({ title, value, href, icon: Icon, tone }) => (
+            <Link
+              key={href}
+              href={href}
+              className="flex min-w-0 items-center gap-2 border-b border-border px-3 py-3 text-text-primary hover:bg-surface-subtle focus-visible:outline-offset-[-2px] sm:px-4 xl:border-b-0"
+            >
+              <Icon className={`hidden size-4 shrink-0 sm:block ${tone}`} aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-sm font-medium">{title}</span>
+              <span className="text-lg font-bold tabular-nums">{value}</span>
+              <ChevronRight className="size-3.5 shrink-0 text-text-secondary" aria-hidden="true" />
             </Link>
-          </Button>
-        }
-      />
+          ))}
+        </nav>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {summaryCards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <Card key={card.title} className="flex flex-col justify-between">
-              <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-[#6B5B65]">
-                  {card.title}
-                </CardTitle>
-                <Icon className={`h-4 w-4 shrink-0 ${card.tone}`} strokeWidth={1.75} aria-hidden="true" />
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div>
-                  <p className="text-3xl font-bold text-[#1F1219]">{card.value}</p>
-                  <p className="mt-1 text-xs text-[#6B5B65]">{card.subtitle}</p>
-                </div>
-                <Link
-                  href={card.href}
-                  className="inline-flex min-h-[44px] sm:min-h-0 items-center gap-1 text-xs font-medium text-[#BE185D] hover:text-[#9D174D]"
-                >
-                  <span>{card.cta}</span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              </CardContent>
-            </Card>
-          );
-        })}
+        <Card className="min-w-0 xl:col-start-1 xl:row-start-1">
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardTitle>Nhật ký gần đây</CardTitle>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/admin/reports">Xem tất cả</Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {stats.recentLogs.length === 0 ? (
+              <EmptyState
+                icon={ClipboardList}
+                title="Chưa có nhật ký kiểm duyệt"
+              />
+            ) : (
+              <ModerationLog items={stats.recentLogs} />
+            )}
+          </CardContent>
+        </Card>
       </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <div>
-            <CardTitle>Nhật ký kiểm duyệt gần đây</CardTitle>
-            <p className="mt-1 text-xs text-[#6B5B65]">
-              10 thao tác kiểm duyệt, cập nhật chính sách hoặc xử lý báo cáo mới nhất.
-            </p>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/admin/reports">Xem tất cả</Link>
-          </Button>
-        </CardHeader>
-        <CardContent>
-          {stats.recentLogs.length === 0 ? (
-            <EmptyState
-              icon={ClipboardList}
-              title="Chưa có nhật ký kiểm duyệt"
-              description="Các thao tác duyệt nội dung, khóa tài khoản hoặc cập nhật danh mục sẽ xuất hiện tại đây."
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
-              <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Người thực hiện</th>
-                    <th className="px-4 py-3 font-semibold">Hành động</th>
-                    <th className="px-4 py-3 font-semibold">Đối tượng</th>
-                    <th className="px-4 py-3 font-semibold">Lý do</th>
-                    <th className="px-4 py-3 font-semibold">Thời gian</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
-                  {stats.recentLogs.map((log) => (
-                    <tr key={log.id}>
-                      <td className="px-4 py-3 font-medium text-[#1F1219]">{log.actorName}</td>
-                      <td className="px-4 py-3">
-                        <Badge variant="outline">{log.action}</Badge>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-[#6B5B65]">{log.targetType}</td>
-                      <td className="px-4 py-3 text-xs text-[#1F1219] max-w-xs break-words">
-                        {log.reason ?? "—"}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-[#6B5B65]">
-                        {formatRelativeTimeVi(log.createdAt)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
     </PageTransition>
   );
 }

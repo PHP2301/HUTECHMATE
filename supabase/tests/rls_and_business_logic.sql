@@ -142,8 +142,13 @@ BEGIN
   VALUES (v_course_open_id, v_term_id, v_student_a, 'Nhom hoc vuot TEST101 cho duyet', 'accelerate', 5, 6, 'pending')
   RETURNING id INTO v_study_group_id;
 
-  INSERT INTO public.study_group_members (study_group_id, user_id, demand_reason)
-  VALUES (v_study_group_id, v_student_a, 'accelerate');
+  -- Migration 0013 creates this membership inside the group transaction.
+  SELECT count(*) INTO v_count FROM public.study_group_members
+    WHERE study_group_id = v_study_group_id AND user_id = v_student_a
+      AND demand_reason = 'accelerate';
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'ASSERTION_FAILED: Expected creator membership exactly once, got %', v_count;
+  END IF;
 
   v_project_group_id := public.create_project_group_with_leader(
     v_uni_id,

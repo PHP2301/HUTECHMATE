@@ -14,12 +14,12 @@ export const Checkbox = React.forwardRef<
   <RadixCheckbox.Root
     ref={ref}
     className={cn(
-      "peer relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-[#E5C7D5] bg-[#FFFFFF] text-white transition-colors duration-150 cursor-pointer",
+      "peer relative flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface text-white transition-colors duration-150 cursor-pointer",
       "before:absolute before:-inset-3 before:content-['']",
       "hover:border-[#94A3B8]",
-      "data-[state=checked]:border-[#BE185D] data-[state=checked]:bg-[#BE185D]",
+      "data-[state=checked]:border-primary data-[state=checked]:bg-primary",
       "disabled:cursor-not-allowed disabled:opacity-50",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       className,
     )}
     {...props}

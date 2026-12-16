@@ -13,18 +13,18 @@ export const Switch = React.forwardRef<
   <RadixSwitch.Root
     ref={ref}
     className={cn(
-      "peer relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-[#E5C7D5] transition-colors duration-150",
+      "peer relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-border-strong transition-colors duration-150",
       "before:absolute before:-inset-2.5 before:content-['']",
-      "data-[state=checked]:bg-[#BE185D]",
+      "data-[state=checked]:bg-primary",
       "disabled:cursor-not-allowed disabled:opacity-50",
-      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
+      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       className,
     )}
     {...props}
   >
     <RadixSwitch.Thumb
       className={cn(
-        "pointer-events-none block h-5 w-5 rounded-full bg-[#FFFFFF] shadow-xs motion-safe:transition-transform motion-safe:duration-150",
+        "pointer-events-none block h-5 w-5 rounded-full bg-surface shadow-xs motion-safe:transition-transform motion-safe:duration-150",
         "data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0",
       )}
     />

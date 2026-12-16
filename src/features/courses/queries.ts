@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { paginateItems } from "@/lib/utils/pagination";
 import { normalizeVietnameseText } from "@/lib/security/vietnamese";
 import type {
   CourseCategory,
@@ -81,7 +82,7 @@ export async function listCourses(
         category: undefined,
         onlyRecruiting: false,
         page: 1,
-        pageSize: 24,
+        pageSize: courseFilterSchema.shape.pageSize.catch(24).parse(rawFilter.pageSize),
       };
 
   const supabase = await createSupabaseServerClient();
@@ -167,16 +168,9 @@ export async function listCourses(
     ? mapped.filter((c) => c.activeStudyGroupCount > 0)
     : mapped;
 
-  const summary = computeCatalogCreditSummary(filtered);
-  const start = (filter.page - 1) * filter.pageSize;
-  const paged = filtered.slice(start, start + filter.pageSize);
-
   return {
-    items: paged,
-    total: filtered.length,
-    page: filter.page,
-    pageSize: filter.pageSize,
-    summary,
+    ...paginateItems(filtered, filter.page, filter.pageSize),
+    summary: computeCatalogCreditSummary(filtered),
   };
 }
 
@@ -207,7 +201,9 @@ export async function getCourseById(
   const { data: groupsData } = await supabase
     .from("study_groups")
     .select(
-      "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, academic_terms(name), profiles!study_groups_creator_id_fkey(display_name), study_group_members(user_id)",
+      currentUserId
+        ? "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, academic_terms(name), profiles!study_groups_creator_id_fkey(display_name), study_group_members(user_id)"
+        : "id, course_id, term_id, creator_id, title, demand_reason, description, target_size, max_size, moderation_status, operational_status, rejection_reason, created_at, academic_terms(name), study_group_members(user_id)",
     )
     .eq("course_id", courseRow.id)
     .eq("moderation_status", "approved")

@@ -27,7 +27,7 @@ interface ToastContextValue {
 const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 const variantStyles: Record<ToastVariant, string> = {
-  default: "border-[#F3DCE6] bg-[#FFFFFF] text-[#1F1219]",
+  default: "border-border bg-surface text-text-primary",
   success: "border-[#BBF7D0] bg-[#F0FDF4] text-[#14532D]",
   warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]",
   error: "border-[#FCA5A5] bg-[#FFEDEA] text-[#991B1B]",
@@ -62,7 +62,7 @@ function ToastIcon({ variant }: { variant: ToastVariant }) {
     default:
       return (
         <Info
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#BE185D]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-primary"
           strokeWidth={1.75}
           aria-hidden="true"
         />
@@ -159,7 +159,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Đóng thông báo"
-              className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 cursor-pointer before:absolute before:-inset-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
+              className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 cursor-pointer before:absolute before:-inset-2 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </button>

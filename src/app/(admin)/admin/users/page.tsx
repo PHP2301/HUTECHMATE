@@ -20,8 +20,7 @@ export default async function AdminUsersPage() {
   return (
     <PageTransition className="space-y-6">
       <PageHeader
-        title="Người dùng &amp; Danh mục kỹ năng"
-        description="Quản lý trạng thái hoạt động của tài khoản sinh viên và chuẩn hóa danh sách kỹ năng dùng cho hệ thống gợi ý nhóm."
+        title="Quản lý người dùng &amp; kỹ năng"
         breadcrumbs={[
           { label: "Quản trị", href: "/admin" },
           { label: "Người dùng" },

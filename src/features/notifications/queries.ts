@@ -1,64 +1,49 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import type { NotificationType } from "@/types/database";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NotificationItem } from "@/types/domain";
 
-interface RawNotificationRow {
-  id: string;
-  type: NotificationType;
-  title: string;
-  body: string;
-  link_path: string | null;
-  is_read: boolean;
-  created_at: string;
+export interface NotificationPage {
+  items: NotificationItem[];
+  unread: number;
+  total: number;
 }
 
-export async function listMyNotifications(
-  userId: string,
-  limit = 30,
-): Promise<NotificationItem[]> {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return [];
+export const NOTIFICATION_PAGE_SIZE = 6;
+
+export async function readNotifications(
+  client: SupabaseClient | null, userId: string, unreadOnly = false, page = 0,
+): Promise<NotificationPage | null> {
+  if (!client) return null;
+  const start = page * NOTIFICATION_PAGE_SIZE;
+  let query = client.from("notifications")
+    .select("id, type, title, body, link_path, is_read, created_at", { count: "exact" })
+    .eq("recipient_id", userId);
+  if (unreadOnly) query = query.eq("is_read", false);
+  const [rows, unread] = await Promise.all([
+    query.order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(start, start + NOTIFICATION_PAGE_SIZE - 1),
+    unreadOnly ? null : client.from("notifications").select("id", { count: "exact", head: true })
+      .eq("recipient_id", userId).eq("is_read", false),
+  ]);
+  if (unread?.error || unread?.count === null) return null;
+  // A read or deletion in another session can invalidate the last range.
+  // PostgREST returns 416 instead of an empty page with an exact count.
+  if (page > 0 && rows.status === 416) {
+    let remaining = client.from("notifications")
+      .select("id", { count: "exact", head: true }).eq("recipient_id", userId);
+    if (unreadOnly) remaining = remaining.eq("is_read", false);
+    const { count, error } = await remaining;
+    if (error || count === null) return null;
+    return { items: [], total: count, unread: unread?.count ?? count };
   }
-
-  const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
-  const { data, error } = await supabase
-    .from("notifications")
-    .select("id, type, title, body, link_path, is_read, created_at")
-    .eq("recipient_id", userId)
-    .order("created_at", { ascending: false })
-    .limit(safeLimit);
-
-  if (error || !data) {
-    return [];
+  if (rows.error || !rows.data || rows.count === null) {
+    return null;
   }
-
-  return (data as RawNotificationRow[]).map((row) => ({
-    id: row.id,
-    type: row.type,
-    title: row.title,
-    body: row.body,
-    linkPath: row.link_path,
-    isRead: row.is_read,
-    createdAt: row.created_at,
-  }));
-}
-
-export async function getUnreadNotificationCount(userId: string): Promise<number> {
-  const supabase = await createSupabaseServerClient();
-  if (!supabase) {
-    return 0;
-  }
-
-  const { count, error } = await supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("recipient_id", userId)
-    .eq("is_read", false);
-
-  if (error || typeof count !== "number") {
-    return 0;
-  }
-
-  return count;
+  return {
+    total: rows.count,
+    unread: unread?.count ?? rows.count,
+    items: rows.data.map(row => ({
+      id: row.id, type: row.type, title: row.title, body: row.body,
+      linkPath: row.link_path, isRead: row.is_read, createdAt: row.created_at,
+    })),
+  };
 }

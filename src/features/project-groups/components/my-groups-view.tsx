@@ -96,7 +96,7 @@ export function MyGroupsView({
             {projectGroups.map((group) => (
               <div key={group.id} className="space-y-2">
                 <div className="flex items-center justify-between px-1 text-xs">
-                  <span className="text-[#6B5B65]">Trạng thái duyệt:</span>
+                  <span className="text-text-secondary">Trạng thái duyệt:</span>
                   <StatusPill status={group.moderationStatus} />
                 </div>
                 <ProjectGroupCard group={group} />
@@ -120,7 +120,7 @@ export function MyGroupsView({
             {studyGroups.map((group) => (
               <div key={group.id} className="space-y-2">
                 <div className="flex items-center justify-between px-1 text-xs">
-                  <span className="text-[#6B5B65]">Trạng thái duyệt:</span>
+                  <span className="text-text-secondary">Trạng thái duyệt:</span>
                   <StatusPill status={group.moderationStatus} />
                 </div>
                 <StudyGroupCard group={group} />
@@ -132,11 +132,11 @@ export function MyGroupsView({
 
       <TabsContent value="requests" className="space-y-6">
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-[#1F1219]">
+          <h2 className="text-base font-semibold text-text-primary">
             Yêu cầu chờ bạn duyệt ({incomingRequests.length})
           </h2>
           {incomingRequests.length === 0 ? (
-            <p className="text-sm text-[#6B5B65]">
+            <p className="text-sm text-text-secondary">
               Không có yêu cầu tham gia nào đang chờ bạn xử lý.
             </p>
           ) : (
@@ -145,10 +145,10 @@ export function MyGroupsView({
                 <Card key={req.id}>
                   <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="space-y-1">
-                      <p className="text-sm font-semibold text-[#1F1219]">
+                      <p className="text-sm font-semibold text-text-primary">
                         {req.applicantName} muốn vào nhóm &quot;{req.projectGroupTitle}&quot;
                       </p>
-                      <p className="text-xs text-[#6B5B65]">
+                      <p className="text-xs text-text-secondary">
                         Vai trò: {req.desiredRole} · {formatRelativeTimeVi(req.createdAt)}
                       </p>
                     </div>
@@ -163,11 +163,11 @@ export function MyGroupsView({
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-[#1F1219]">
+          <h2 className="text-base font-semibold text-text-primary">
             Yêu cầu bạn đã gửi ({outgoingRequests.length})
           </h2>
           {outgoingRequests.length === 0 ? (
-            <p className="text-sm text-[#6B5B65]">
+            <p className="text-sm text-text-secondary">
               Bạn chưa gửi yêu cầu tham gia nhóm đồ án nào.
             </p>
           ) : (
@@ -179,13 +179,13 @@ export function MyGroupsView({
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/projects/${req.projectGroupId}`}
-                          className="text-sm font-semibold text-[#1F1219] hover:text-[#BE185D]"
+                          className="text-sm font-semibold text-text-primary hover:text-primary"
                         >
                           {req.projectGroupTitle}
                         </Link>
                         <StatusPill status={req.status} />
                       </div>
-                      <p className="text-xs text-[#6B5B65]">
+                      <p className="text-xs text-text-secondary">
                         Vai trò: {req.desiredRole} · {formatRelativeTimeVi(req.createdAt)}
                       </p>
                     </div>
@@ -223,7 +223,7 @@ export function MyGroupsView({
               <Card key={post.id}>
                 <CardContent className="space-y-2 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[#1F1219]">
+                    <span className="font-semibold text-text-primary">
                       {post.title}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -231,7 +231,7 @@ export function MyGroupsView({
                       {!post.isOpen && <StatusPill status="closed" />}
                     </div>
                   </div>
-                  <p className="line-clamp-2 text-xs text-[#6B5B65]">
+                  <p className="line-clamp-2 text-xs text-text-secondary">
                     {post.content}
                   </p>
                   {post.rejectionReason && (

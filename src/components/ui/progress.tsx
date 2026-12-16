@@ -12,7 +12,7 @@ export interface ProgressProps
 }
 
 const indicatorVariantClasses: Record<NonNullable<ProgressProps["variant"]>, string> = {
-  primary: "bg-[#BE185D]",
+  primary: "bg-primary",
   success: "bg-[#15803D]",
   warning: "bg-[#B45309]",
 };
@@ -31,7 +31,7 @@ export const Progress = React.forwardRef<
       value={clamped}
       max={safeMax}
       className={cn(
-        "relative h-2 w-full overflow-hidden rounded-full bg-[#FCE7F3]",
+        "relative h-2 w-full overflow-hidden rounded-full bg-primary-container",
         className,
       )}
       {...props}

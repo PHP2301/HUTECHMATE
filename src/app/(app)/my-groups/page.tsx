@@ -23,7 +23,6 @@ export default async function MyGroupsPage() {
     <PageTransition className="space-y-6">
       <PageHeader
         title="Nhóm & Yêu cầu của tôi"
-        description="Quản lý các nhóm đồ án, nhóm học vượt đã tham gia, theo dõi yêu cầu xin gia nhập và bài đăng tuyển thành viên."
         breadcrumbs={[
           { label: "Trang chủ", href: "/dashboard" },
           { label: "Nhóm của tôi" },

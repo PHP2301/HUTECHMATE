@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireActiveActionAuth, requireAdminActionAuth } from "@/lib/auth/guards";
 import { enforceServerRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { errResult, okResult, type ActionResult } from "@/types/actions";
 import { resolveReportSchema, submitReportSchema } from "./schemas";
@@ -184,7 +183,8 @@ export async function resolveReportAction(
       handled_at: new Date().toISOString(),
     })
     .eq("id", parsed.data.reportId)
-    .select("id, reporter_id, target_type, target_id")
+    .in("status", ["pending", "reviewing"])
+    .select("id")
     .maybeSingle();
 
   if (error) {
@@ -192,28 +192,6 @@ export async function resolveReportAction(
   }
   if (!updated) {
     return errResult("NOT_FOUND", "Không tìm thấy báo cáo cần xử lý.");
-  }
-
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient) {
-    await adminClient.from("moderation_logs").insert({
-      actor_id: auth.data.userId,
-      target_type: "report",
-      target_id: updated.id,
-      action: parsed.data.status === "dismissed" ? "dismiss_report" : "resolve_report",
-      reason: cleanNote,
-    });
-
-    if (parsed.data.status === "resolved" || parsed.data.status === "dismissed") {
-      await adminClient.from("notifications").insert({
-        recipient_id: updated.reporter_id,
-        type: "report_resolved",
-        title: "Báo cáo vi phạm đã được xử lý",
-        body: `Báo cáo của bạn đã được Admin xử lý (${parsed.data.status === "resolved" ? "Đã xử lý" : "Đã bác bỏ"}): ${cleanNote}`,
-        link_path: "/notifications",
-        metadata: { report_id: updated.id },
-      });
-    }
   }
 
   revalidatePath("/admin/reports");

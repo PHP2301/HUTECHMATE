@@ -22,7 +22,6 @@ export default async function AdminCoursesPage() {
     <PageTransition className="space-y-6">
       <PageHeader
         title="Quản lý danh mục học phần"
-        description="Import danh mục học phần từ CSV/Excel (hỗ trợ 0 tín chỉ, từ chối cột điểm cá nhân) và cấu hình quyền mở nhóm học vượt."
         breadcrumbs={[
           { label: "Quản trị", href: "/admin" },
           { label: "Học phần" },

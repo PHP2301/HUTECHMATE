@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -201,334 +199,336 @@ export function CreateProjectGroupForm({
     <form onSubmit={handleSubmit} className="space-y-6">
       <ErrorSummary errors={formErrors} focusTrigger={submitCount} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Thông tin nhóm đồ án</CardTitle>
-          <CardDescription>
-            Khai báo rõ định hướng đề tài và kỹ năng cần tìm để hệ thống đối chiếu mức độ phù hợp với các sinh viên khác.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-5">
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field id="projectType">
-              <FieldLabel required>Phân loại đồ án</FieldLabel>
-              <NativeSelect
-                id="projectType"
-                value={projectType}
-                error={Boolean(fieldErrors.projectType?.length)}
-                onChange={(e) => setProjectType(e.target.value as ProjectType)}
-              >
-                <option value="specialized">Đồ án chuyên ngành (CMP436)</option>
-                <option value="graduation">Đồ án tốt nghiệp (CMP497)</option>
-              </NativeSelect>
-              <FieldError>{fieldErrors.projectType?.[0]}</FieldError>
-            </Field>
-
-            <Field id="majorId">
-              <FieldLabel required>Ngành học</FieldLabel>
-              <NativeSelect
-                id="majorId"
-                value={majorId}
-                error={Boolean(fieldErrors.majorId?.length)}
-                onChange={(e) => setMajorId(e.target.value)}
-              >
-                <option value="">-- Chọn ngành học --</option>
-                {majors.map((major) => (
-                  <option key={major.id} value={major.id}>
-                    {major.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              <FieldError>{fieldErrors.majorId?.[0]}</FieldError>
-            </Field>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field id="termId">
-              <FieldLabel required>Học kỳ thực hiện</FieldLabel>
-              <NativeSelect
-                id="termId"
-                value={termId}
-                error={Boolean(fieldErrors.termId?.length)}
-                onChange={(e) => setTermId(e.target.value)}
-              >
-                <option value="">-- Chọn học kỳ --</option>
-                {terms.map((term) => (
-                  <option key={term.id} value={term.id}>
-                    {term.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              <FieldError>{fieldErrors.termId?.[0]}</FieldError>
-            </Field>
-
-            {matchingCourses.length > 0 && (
-              <Field id="courseId">
-                <FieldLabel>Học phần liên kết (tùy chọn)</FieldLabel>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>Đề tài</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="projectType">
+                <FieldLabel required>Loại đồ án</FieldLabel>
                 <NativeSelect
-                  id="courseId"
-                  value={courseId}
-                  onChange={(e) => setCourseId(e.target.value)}
+                  id="projectType"
+                  value={projectType}
+                  error={Boolean(fieldErrors.projectType?.length)}
+                  onChange={(e) => setProjectType(e.target.value as ProjectType)}
                 >
-                  <option value="">-- Tự động / Không gắn mã môn --</option>
-                  {matchingCourses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.code} — {c.name} ({c.credits} TC)
+                  <option value="specialized">Chuyên ngành (CMP436)</option>
+                  <option value="graduation">Tốt nghiệp (CMP497)</option>
+                </NativeSelect>
+                <FieldError>{fieldErrors.projectType?.[0]}</FieldError>
+              </Field>
+
+              <Field id="majorId">
+                <FieldLabel required>Ngành học</FieldLabel>
+                <NativeSelect
+                  id="majorId"
+                  value={majorId}
+                  error={Boolean(fieldErrors.majorId?.length)}
+                  onChange={(e) => setMajorId(e.target.value)}
+                >
+                  <option value="">-- Chọn ngành học --</option>
+                  {majors.map((major) => (
+                    <option key={major.id} value={major.id}>
+                      {major.name}
                     </option>
                   ))}
                 </NativeSelect>
+                <FieldError>{fieldErrors.majorId?.[0]}</FieldError>
               </Field>
-            )}
-          </div>
+            </div>
 
-          <Field id="title">
-            <FieldLabel required>Tên nhóm / Tên đề tài dự kiến</FieldLabel>
-            <Input
-              id="title"
-              value={title}
-              error={Boolean(fieldErrors.title?.length)}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ví dụ: Nền tảng kết nối học tập UniMate (Next.js & PostgreSQL)"
-            />
-            <FieldHint>Từ 4 đến 140 ký tự.</FieldHint>
-            <FieldError>{fieldErrors.title?.[0]}</FieldError>
-          </Field>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="termId">
+                <FieldLabel required>Học kỳ</FieldLabel>
+                <NativeSelect
+                  id="termId"
+                  value={termId}
+                  error={Boolean(fieldErrors.termId?.length)}
+                  onChange={(e) => setTermId(e.target.value)}
+                >
+                  <option value="">-- Chọn học kỳ --</option>
+                  {terms.map((term) => (
+                    <option key={term.id} value={term.id}>
+                      {term.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+                <FieldError>{fieldErrors.termId?.[0]}</FieldError>
+              </Field>
 
-          <Field id="summary">
-            <FieldLabel required>Mô tả định hướng đề tài &amp; yêu cầu chung</FieldLabel>
-            <Textarea
-              id="summary"
-              value={summary}
-              error={Boolean(fieldErrors.summary?.length)}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Mô tả ngắn gọn bài toán, công nghệ dự kiến, tần suất họp nhóm và kỳ vọng với thành viên..."
-            />
-            <FieldHint>Từ 10 đến 1200 ký tự.</FieldHint>
-            <FieldError>{fieldErrors.summary?.[0]}</FieldError>
-          </Field>
+              {matchingCourses.length > 0 && (
+                <Field id="courseId">
+                  <FieldLabel>Học phần liên kết (tùy chọn)</FieldLabel>
+                  <NativeSelect
+                    id="courseId"
+                    value={courseId}
+                    onChange={(e) => setCourseId(e.target.value)}
+                  >
+                    <option value="">Tự động</option>
+                    {matchingCourses.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} — {c.name} ({c.credits} TC)
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </Field>
+              )}
+            </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field id="maxMembers">
-              <FieldLabel required>Số thành viên tối đa (bao gồm trưởng nhóm)</FieldLabel>
+            <Field id="title">
+              <FieldLabel required>Tên nhóm hoặc đề tài</FieldLabel>
               <Input
-                id="maxMembers"
-                type="number"
-                min={2}
-                max={10}
-                value={maxMembers}
-                error={Boolean(fieldErrors.maxMembers?.length)}
-                onChange={(e) => setMaxMembers(e.target.value)}
+                id="title"
+                value={title}
+                error={Boolean(fieldErrors.title?.length)}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Ví dụ: Nền tảng quản lý lịch học nhóm"
               />
-              <FieldHint>Từ 2 đến 10 thành viên.</FieldHint>
-              <FieldError>{fieldErrors.maxMembers?.[0]}</FieldError>
+              <FieldHint>4–140 ký tự.</FieldHint>
+              <FieldError>{fieldErrors.title?.[0]}</FieldError>
             </Field>
 
-            <Field id="recruitmentDeadline">
-              <FieldLabel>Hạn nhận thành viên (tùy chọn)</FieldLabel>
-              <Input
-                id="recruitmentDeadline"
-                type="date"
-                value={recruitmentDeadline}
-                error={Boolean(fieldErrors.recruitmentDeadline?.length)}
-                onChange={(e) => setRecruitmentDeadline(e.target.value)}
+            <Field id="summary">
+              <FieldLabel required>Mô tả đề tài</FieldLabel>
+              <Textarea
+                id="summary"
+                value={summary}
+                error={Boolean(fieldErrors.summary?.length)}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Bài toán và công nghệ dự kiến"
               />
-              <FieldError>{fieldErrors.recruitmentDeadline?.[0]}</FieldError>
+              <FieldHint>10–1.200 ký tự.</FieldHint>
+              <FieldError>{fieldErrors.summary?.[0]}</FieldError>
             </Field>
-          </div>
 
-          <div className="space-y-3 rounded-xl border border-[#F3DCE6] p-4">
-            <div>
-              <p className="text-sm font-semibold text-[#1F1219]">
-                Vai trò đang cần tuyển (tối đa 10)
-              </p>
-              <p className="text-xs text-[#6B5B65]">
-                Chọn nhanh hoặc nhập vai trò cụ thể bạn muốn tìm cho nhóm.
-              </p>
+            <div className="grid gap-4 md:grid-cols-2">
+              <Field id="maxMembers">
+                <FieldLabel required>Sĩ số tối đa</FieldLabel>
+                <Input
+                  id="maxMembers"
+                  type="number"
+                  min={2}
+                  max={10}
+                  value={maxMembers}
+                  error={Boolean(fieldErrors.maxMembers?.length)}
+                  onChange={(e) => setMaxMembers(e.target.value)}
+                />
+                <FieldHint>2–10 người, gồm trưởng nhóm.</FieldHint>
+                <FieldError>{fieldErrors.maxMembers?.[0]}</FieldError>
+              </Field>
+
+              <Field id="recruitmentDeadline">
+                <FieldLabel>Hạn tuyển (tùy chọn)</FieldLabel>
+                <Input
+                  id="recruitmentDeadline"
+                  type="date"
+                  value={recruitmentDeadline}
+                  error={Boolean(fieldErrors.recruitmentDeadline?.length)}
+                  onChange={(e) => setRecruitmentDeadline(e.target.value)}
+                />
+                <FieldError>{fieldErrors.recruitmentDeadline?.[0]}</FieldError>
+              </Field>
             </div>
+          </CardContent>
+        </Card>
 
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_ROLES.map((preset) => {
-                const active = recruitingRoles.includes(preset);
-                return (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() =>
-                      active ? handleRemoveRole(preset) : handleAddRole(preset)
-                    }
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? "border-[#BE185D] bg-[#FCE7F3] text-[#9D174D]"
-                        : "border-[#F3DCE6] bg-[#FFFFFF] text-[#6B5B65] hover:bg-[#FDF8FA]"
-                    }`}
-                  >
-                    {preset}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Input
-                value={roleInput}
-                onChange={(e) => setRoleInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    handleAddRole(roleInput);
-                  }
-                }}
-                placeholder="Nhập vai trò khác rồi bấm Thêm..."
-                className="max-w-xs"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleAddRole(roleInput)}
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Thêm vai trò</span>
-              </Button>
-            </div>
-
-            {recruitingRoles.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {recruitingRoles.map((role) => (
-                  <span
-                    key={role}
-                    className="inline-flex items-center gap-1 rounded-md border border-[#F3DCE6] bg-[#FDF8FA] px-2.5 py-1 text-xs font-medium text-[#1F1219]"
-                  >
-                    <span>{role}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveRole(role)}
-                      aria-label={`Xóa vai trò ${role}`}
-                      className="rounded hover:bg-[#F3DCE6] p-0.5 cursor-pointer"
-                    >
-                      <X className="h-3 w-3" aria-hidden="true" />
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-4 rounded-xl border border-[#F3DCE6] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+        <Card>
+          <CardHeader><CardTitle>Tuyển thành viên</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-3">
               <div>
-                <p className="text-sm font-semibold text-[#1F1219]">
-                  Kỹ năng yêu cầu &amp; ưu tiên
+                <p className="text-sm font-semibold text-text-primary">
+                  Vai trò (tối đa 10)
                 </p>
-                <p className="text-xs text-[#6B5B65]">
-                  Kỹ năng Bắt buộc có trọng số 2, kỹ năng Ưu tiên có trọng số 1 khi tính điểm phù hợp.
-                </p>
+                </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {PRESET_ROLES.map((preset) => {
+                  const active = recruitingRoles.includes(preset);
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        active ? handleRemoveRole(preset) : handleAddRole(preset)
+                      }
+                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? "border-primary bg-primary-container text-primary-hover"
+                          : "border-border bg-surface text-text-secondary hover:bg-bg"
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  );
+                })}
               </div>
-              <Input
-                type="search"
-                value={skillQuery}
-                onChange={(e) => setSkillQuery(e.target.value)}
-                placeholder="Lọc nhanh tên kỹ năng..."
-                className="w-full sm:w-56"
-                aria-label="Lọc kỹ năng"
-              />
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Input
+                  value={roleInput}
+                  onChange={(e) => setRoleInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAddRole(roleInput);
+                    }
+                  }}
+                  placeholder="Vai trò khác"
+                  className="max-w-xs"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleAddRole(roleInput)}
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Thêm vai trò</span>
+                </Button>
+              </div>
+
+              {recruitingRoles.some((role) => !PRESET_ROLES.some((preset) => preset === role)) && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {recruitingRoles.filter((role) => !PRESET_ROLES.some((preset) => preset === role)).map((role) => (
+                    <span
+                      key={role}
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-bg px-2.5 py-1 text-xs font-medium text-text-primary"
+                    >
+                      <span>{role}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRole(role)}
+                        aria-label={`Xóa vai trò ${role}`}
+                        className="rounded hover:bg-border p-0.5 cursor-pointer"
+                      >
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {(requiredSkillIds.length > 0 || preferredSkillIds.length > 0) && (
-              <div className="space-y-2 rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3">
-                {requiredSkillIds.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#9D174D]">
-                      Bắt buộc ({requiredSkillIds.length}):
-                    </span>
-                    {requiredSkillIds.map((id) => {
-                      const s = skillById.get(id);
-                      if (!s) return null;
-                      return (
-                        <SkillTag
-                          key={`req-${id}`}
-                          name={s.name}
-                          level="required"
-                          onRemove={() => toggleRequiredSkill(id)}
-                        />
-                      );
-                    })}
+            <div className="space-y-3 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-semibold text-text-primary">
+                    Kỹ năng
+                  </p>
                   </div>
-                )}
-                {preferredSkillIds.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-xs font-semibold text-[#6B5B65]">
-                      Ưu tiên ({preferredSkillIds.length}):
-                    </span>
-                    {preferredSkillIds.map((id) => {
-                      const s = skillById.get(id);
-                      if (!s) return null;
-                      return (
-                        <SkillTag
-                          key={`pref-${id}`}
-                          name={s.name}
-                          level="preferred"
-                          onRemove={() => togglePreferredSkill(id)}
-                        />
-                      );
-                    })}
-                  </div>
-                )}
+                <Input
+                  type="search"
+                  value={skillQuery}
+                  onChange={(e) => setSkillQuery(e.target.value)}
+                  placeholder="Tìm kỹ năng"
+                  className="w-full sm:w-56"
+                  aria-label="Lọc kỹ năng"
+                />
               </div>
-            )}
 
-            <div className="max-h-64 overflow-y-auto rounded-lg border border-[#F3DCE6] divide-y divide-[#F3DCE6]">
-              {filteredSkills.map((skill) => {
-                const isReq = requiredSkillIds.includes(skill.id);
-                const isPref = preferredSkillIds.includes(skill.id);
-                return (
-                  <div
-                    key={skill.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm bg-[#FFFFFF]"
-                  >
-                    <div>
-                      <span className="font-medium text-[#1F1219]">
-                        {skill.name}
+              {(requiredSkillIds.length > 0 || preferredSkillIds.length > 0) && (
+                <div className="space-y-2 rounded-lg border border-border bg-bg p-3">
+                  {requiredSkillIds.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold text-primary-hover">
+                        Bắt buộc ({requiredSkillIds.length}):
                       </span>
-                      <span className="ml-2 text-xs text-[#6B5B65]">
-                        {skill.category}
+                      {requiredSkillIds.map((id) => {
+                        const s = skillById.get(id);
+                        if (!s) return null;
+                        return (
+                          <SkillTag
+                            key={`req-${id}`}
+                            name={s.name}
+                            level="required"
+                            onRemove={() => toggleRequiredSkill(id)}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                  {preferredSkillIds.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs font-semibold text-text-secondary">
+                        Ưu tiên ({preferredSkillIds.length}):
                       </span>
+                      {preferredSkillIds.map((id) => {
+                        const s = skillById.get(id);
+                        if (!s) return null;
+                        return (
+                          <SkillTag
+                            key={`pref-${id}`}
+                            name={s.name}
+                            level="preferred"
+                            onRemove={() => togglePreferredSkill(id)}
+                          />
+                        );
+                      })}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={isReq ? "primary" : "outline"}
-                        onClick={() => toggleRequiredSkill(skill.id)}
+                  )}
+                </div>
+              )}
+
+              {filteredSkills.length === 0 && (
+                <p role="status" className="text-sm text-text-secondary">Không tìm thấy kỹ năng.</p>
+              )}
+              {filteredSkills.length > 0 && (
+                <div className="max-h-64 divide-y divide-border overflow-y-auto rounded-lg border border-border">
+                  {filteredSkills.map((skill) => {
+                    const isReq = requiredSkillIds.includes(skill.id);
+                    const isPref = preferredSkillIds.includes(skill.id);
+                    return (
+                      <div
+                        key={skill.id}
+                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm bg-surface"
                       >
-                        Bắt buộc
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={isPref ? "secondary" : "outline"}
-                        onClick={() => togglePreferredSkill(skill.id)}
-                      >
-                        Ưu tiên
-                      </Button>
-                    </div>
-                  </div>
-                );
-              })}
+                        <div>
+                          <span className="font-medium text-text-primary">
+                            {skill.name}
+                          </span>
+                          <span className="ml-2 text-xs text-text-secondary">
+                            {skill.category}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={isReq ? "primary" : "outline"}
+                            aria-pressed={isReq}
+                            onClick={() => toggleRequiredSkill(skill.id)}
+                          >
+                            Bắt buộc
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={isPref ? "secondary" : "outline"}
+                            aria-pressed={isPref}
+                            onClick={() => togglePreferredSkill(skill.id)}
+                          >
+                            Ưu tiên
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-          </div>
-        </CardContent>
-
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-4">
+          </CardContent>
+        </Card>
+      </div>
+      <div className="flex flex-wrap justify-end gap-2 rounded-xl border border-border bg-surface px-4 py-3">
           <Button asChild variant="outline">
             <Link href={`/projects?type=${projectType}`}>Hủy</Link>
           </Button>
           <Button type="submit" variant="primary" loading={submitting}>
-            Khởi tạo nhóm đồ án
+            Tạo nhóm đồ án
           </Button>
-        </CardFooter>
-      </Card>
+      </div>
     </form>
   );
 }

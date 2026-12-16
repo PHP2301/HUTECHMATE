@@ -164,7 +164,7 @@ export function ApprovalsClient({ bundle }: ApprovalsClientProps) {
                           <StatusPill status={sg.moderationStatus} />
                         </div>
                         <CardTitle className="text-base">{sg.title}</CardTitle>
-                        <p className="text-xs text-[#6B5B65]">
+                        <p className="text-xs text-text-secondary">
                           {sg.courseName} · Người tạo: {sg.creatorName} · Mục tiêu {sg.targetSize}/{sg.maxSize} SV ·{" "}
                           {formatRelativeTimeVi(sg.createdAt)}
                         </p>
@@ -202,7 +202,7 @@ export function ApprovalsClient({ bundle }: ApprovalsClientProps) {
                   </CardHeader>
                   {sg.description && (
                     <CardContent className="pt-0">
-                      <p className="text-sm text-[#6B5B65] whitespace-pre-wrap">{sg.description}</p>
+                      <p className="text-sm text-text-secondary whitespace-pre-wrap">{sg.description}</p>
                     </CardContent>
                   )}
                 </Card>
@@ -231,7 +231,7 @@ export function ApprovalsClient({ bundle }: ApprovalsClientProps) {
                           <StatusPill status={pg.moderationStatus} />
                         </div>
                         <CardTitle className="text-base">{pg.title}</CardTitle>
-                        <p className="text-xs text-[#6B5B65]">
+                        <p className="text-xs text-text-secondary">
                           Ngành: {pg.majorName} · Trưởng nhóm: {pg.leaderName} · Tối đa {pg.maxMembers} thành viên ·{" "}
                           {formatRelativeTimeVi(pg.createdAt)}
                         </p>
@@ -268,7 +268,7 @@ export function ApprovalsClient({ bundle }: ApprovalsClientProps) {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <p className="text-sm text-[#6B5B65] whitespace-pre-wrap">{pg.summary}</p>
+                    <p className="text-sm text-text-secondary whitespace-pre-wrap">{pg.summary}</p>
                   </CardContent>
                 </Card>
               );
@@ -297,7 +297,7 @@ export function ApprovalsClient({ bundle }: ApprovalsClientProps) {
                           <StatusPill status={rp.moderationStatus} />
                         </div>
                         <CardTitle className="text-base">{rp.title}</CardTitle>
-                        <p className="text-xs text-[#6B5B65]">
+                        <p className="text-xs text-text-secondary">
                           Tác giả: {rp.authorName} · {formatRelativeTimeVi(rp.createdAt)}
                         </p>
                       </div>
@@ -333,7 +333,7 @@ export function ApprovalsClient({ bundle }: ApprovalsClientProps) {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <p className="text-sm text-[#6B5B65] whitespace-pre-wrap">{rp.content}</p>
+                    <p className="text-sm text-text-secondary whitespace-pre-wrap">{rp.content}</p>
                   </CardContent>
                 </Card>
               );

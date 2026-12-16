@@ -2,14 +2,17 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen, Search, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/shared/pagination";
+import { paginateItems } from "@/lib/utils/pagination";
 import type {
   AdminCourseItem,
   AdminUniversityItem,
@@ -24,6 +27,8 @@ export interface AdminCoursesManagerProps {
   universities: AdminUniversityItem[];
 }
 
+const ADMIN_COURSES_PER_PAGE = 6;
+
 const CATEGORY_LABELS: Record<string, string> = {
   general: "Đại cương",
   core: "Cơ sở / Chuyên ngành",
@@ -33,6 +38,15 @@ const CATEGORY_LABELS: Record<string, string> = {
   physical_education: "GDTC",
   national_defense: "GDQP",
 };
+
+function courseCategory(course: AdminCourseItem) {
+  if (!course.linkedProjectType) return CATEGORY_LABELS[course.category] ?? course.category;
+  return (
+    <Badge variant="primary">
+      {course.linkedProjectType === "specialized" ? "Đồ án chuyên ngành" : "Đồ án tốt nghiệp"}
+    </Badge>
+  );
+}
 
 export function AdminCoursesManager({
   courses,
@@ -44,6 +58,7 @@ export function AdminCoursesManager({
 
   const [query, setQuery] = React.useState("");
   const [categoryFilter, setCategoryFilter] = React.useState("all");
+  const [page, setPage] = React.useState(1);
   const [updatingId, setUpdatingId] = React.useState<string | null>(null);
 
   const filteredCourses = React.useMemo(() => {
@@ -59,6 +74,7 @@ export function AdminCoursesManager({
       );
     });
   }, [categoryFilter, courses, query]);
+  const catalog = paginateItems(filteredCourses, page, ADMIN_COURSES_PER_PAGE);
 
   const handleToggleStudyGroup = async (course: AdminCourseItem, nextAllow: boolean) => {
     setUpdatingId(course.id);
@@ -88,160 +104,142 @@ export function AdminCoursesManager({
     }
   };
 
+  const totals = [
+    { label: "Học phần", value: summary.totalCourses },
+    { label: "Tổng tín chỉ", value: summary.totalCredits },
+    { label: "TC ngoài GDTC/GDQP", value: summary.creditsWithoutPeAndDefense },
+    { label: "GDQP (0 TC)", value: summary.defenseCourseCount },
+  ];
+
   return (
-    <div className="space-y-8">
-      {/* Catalog Credit Summary */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#6B5B65]">Tổng số học phần</p>
-            <p className="mt-1 text-2xl font-bold text-[#1F1219]">{summary.totalCourses}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#6B5B65]">Tổng tín chỉ danh mục</p>
-            <p className="mt-1 text-2xl font-bold text-[#1F1219]">{summary.totalCredits}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#6B5B65]">TC không tính GDTC &amp; GDQP</p>
-            <p className="mt-1 text-2xl font-bold text-[#BE185D]">
-              {summary.creditsWithoutPeAndDefense}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-xs font-medium text-[#6B5B65]">Học phần GDQP (0 TC)</p>
-            <p className="mt-1 text-2xl font-bold text-[#1F1219]">
-              {summary.defenseCourseCount}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+    <Tabs defaultValue="catalog" className="space-y-4">
+      <TabsList aria-label="Quản lý học phần">
+        <TabsTrigger value="catalog"><BookOpen className="size-4" aria-hidden="true" /> Danh mục</TabsTrigger>
+        <TabsTrigger value="import"><Upload className="size-4" aria-hidden="true" /> Nhập học phần</TabsTrigger>
+      </TabsList>
 
-      {/* 8-step Import Wizard */}
-      <CourseImportWizard
-        universities={universities}
-        onImportSuccess={() => router.refresh()}
-      />
-
-      {/* Existing Course Catalog Management */}
-      <Card>
-        <CardHeader className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <CardTitle>Quản lý danh mục học phần ({filteredCourses.length})</CardTitle>
-              <p className="mt-1 text-xs text-[#6B5B65]">
-                Bật hoặc tắt quyền tạo nhóm học vượt cho từng học phần. Mọi thay đổi được ghi nhận vào nhật ký kiểm duyệt.
-              </p>
+      <TabsContent value="catalog" className="mt-0 space-y-4">
+        <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-border bg-surface-subtle sm:grid-cols-4">
+          {totals.map(({ label, value }) => (
+            <div key={label} className="px-3 py-2.5">
+              <dt className="text-xs font-medium text-text-secondary">{label}</dt>
+              <dd className="text-xl font-bold tabular-nums text-text-primary">{value}</dd>
             </div>
-          </div>
+          ))}
+        </dl>
+        <Card>
+          <CardHeader className="gap-3 max-sm:p-3">
+            <div className="grid gap-3 sm:grid-cols-12">
+              <div className="relative sm:col-span-8">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <Input
+                  type="search"
+                  aria-label="Tìm kiếm học phần"
+                  placeholder="Tìm mã hoặc tên học phần"
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  className="pl-9"
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <NativeSelect
+                  aria-label="Lọc theo nhóm học phần"
+                  value={categoryFilter}
+                  onChange={(e) => {
+                    setCategoryFilter(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="all">Tất cả loại học phần</option>
+                  <option value="general">Đại cương</option>
+                  <option value="core">Cơ sở / Chuyên ngành</option>
+                  <option value="elective">Tự chọn</option>
+                  <option value="project">Đồ án</option>
+                  <option value="internship">Thực tập</option>
+                  <option value="physical_education">GDTC</option>
+                  <option value="national_defense">GDQP</option>
+                </NativeSelect>
+              </div>
+            </div>
+            {filteredCourses.length !== courses.length && (
+              <CardTitle aria-live="polite">{filteredCourses.length} học phần phù hợp</CardTitle>
+            )}
+          </CardHeader>
 
-          <div className="grid gap-3 sm:grid-cols-12">
-            <div className="relative sm:col-span-8">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
-                strokeWidth={1.75}
-                aria-hidden="true"
+          <CardContent className="space-y-3 max-sm:p-3 max-sm:pt-0">
+            {filteredCourses.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                title="Chưa có học phần nào phù hợp"
               />
-              <Input
-                aria-label="Tìm kiếm học phần"
-                placeholder="Tìm theo mã học phần hoặc tên môn..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-            <div className="sm:col-span-4">
-              <NativeSelect
-                aria-label="Lọc theo nhóm học phần"
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-              >
-                <option value="all">Tất cả loại học phần</option>
-                <option value="general">Đại cương</option>
-                <option value="core">Cơ sở / Chuyên ngành</option>
-                <option value="elective">Tự chọn</option>
-                <option value="project">Đồ án</option>
-                <option value="internship">Thực tập</option>
-                <option value="physical_education">GDTC</option>
-                <option value="national_defense">GDQP</option>
-              </NativeSelect>
-            </div>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {filteredCourses.length === 0 ? (
-            <EmptyState
-              icon={BookOpen}
-              title="Chưa có học phần nào phù hợp"
-              description="Hãy thử thay đổi bộ lọc tìm kiếm hoặc import danh mục học phần mới ở biểu mẫu phía trên."
-            />
-          ) : (
-            <div className="overflow-x-auto rounded-xl border border-[#F3DCE6]">
-              <table className="w-full min-w-[680px] text-left text-sm">
-                <thead className="border-b border-[#F3DCE6] bg-[#FDF8FA] text-xs text-[#6B5B65]">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Mã HP</th>
-                    <th className="px-4 py-3 font-semibold">Tên học phần</th>
-                    <th className="px-4 py-3 font-semibold">Tín chỉ</th>
-                    <th className="px-4 py-3 font-semibold">Loại</th>
-                    <th className="px-4 py-3 font-semibold">Điều hướng đồ án</th>
-                    <th className="px-4 py-3 font-semibold">Mở nhóm học vượt</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
-                  {filteredCourses.map((course) => (
-                    <tr key={course.id}>
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#1F1219]">
-                        <div className="flex items-center gap-1.5">
-                          <span>{course.code}</span>
-                          {course.isDemo && <Badge variant="warning">DEMO</Badge>}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-[#1F1219]">{course.name}</td>
-                      <td className="px-4 py-3 text-sm text-[#1F1219]">{course.credits} TC</td>
-                      <td className="px-4 py-3 text-xs text-[#6B5B65]">
-                        {CATEGORY_LABELS[course.category] ?? course.category}
-                      </td>
-                      <td className="px-4 py-3 text-xs">
-                        {course.linkedProjectType ? (
-                          <Badge variant="primary">
-                            {course.linkedProjectType === "specialized"
-                              ? "Đồ án chuyên ngành"
-                              : "Đồ án tốt nghiệp"}
-                          </Badge>
-                        ) : (
-                          <span className="text-[#6B5B65]">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
-                          <Switch
-                            checked={course.allowStudyGroup}
-                            disabled={updatingId === course.id}
-                            aria-label={`Cho phép mở nhóm học vượt cho ${course.code}`}
-                            onCheckedChange={(checked) =>
-                              void handleToggleStudyGroup(course, Boolean(checked))
-                            }
-                          />
-                          <span className="text-xs text-[#6B5B65]">
-                            {course.allowStudyGroup ? "Đang bật" : "Đang tắt"}
-                          </span>
-                        </div>
-                      </td>
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-border">
+                <table className="w-full text-left text-sm max-sm:table-fixed">
+                  <thead className="border-b border-border bg-bg text-xs text-text-secondary">
+                    <tr>
+                      <th className="rounded-tl-xl px-3 py-2.5 font-semibold">Học phần</th>
+                      <th className="hidden px-3 py-2.5 font-semibold sm:table-cell">Tín chỉ</th>
+                      <th className="hidden px-3 py-2.5 font-semibold sm:table-cell">Loại</th>
+                      <th className="w-20 rounded-tr-xl py-2.5 text-center font-semibold sm:w-auto sm:px-3">
+                        Mở nhóm<span className="max-sm:sr-only"> học vượt</span>
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+                  </thead>
+                  <tbody className="divide-y divide-border bg-surface">
+                    {catalog.items.map((course) => (
+                      <tr key={course.id}>
+                        <td className="wrap-anywhere px-3 py-2.5">
+                          <p className="font-medium text-text-primary">{course.name}</p>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-text-secondary">
+                            <span className="font-mono text-xs text-text-secondary">{course.code}</span>
+                            <span className="sm:hidden">· {course.credits} tín chỉ</span>
+                            {course.isDemo && <Badge variant="warning">Dữ liệu mẫu</Badge>}
+                          </div>
+                          <div className="mt-0.5 text-xs text-text-secondary sm:hidden">
+                            {courseCategory(course)}
+                          </div>
+                        </td>
+                        <td className="hidden px-3 py-2.5 tabular-nums text-text-primary sm:table-cell">{course.credits}</td>
+                        <td className="hidden px-3 py-2.5 text-xs text-text-secondary sm:table-cell">
+                          {courseCategory(course)}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex items-center justify-center">
+                            <Switch
+                              checked={course.allowStudyGroup}
+                              disabled={updatingId === course.id}
+                              aria-label={`Cho phép mở nhóm học vượt cho ${course.code}`}
+                              onCheckedChange={(checked) =>
+                                void handleToggleStudyGroup(course, Boolean(checked))
+                              }
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <Pagination
+              page={catalog.page}
+              pageSize={catalog.pageSize}
+              totalCount={catalog.total}
+              onPageChange={setPage}
+            />
+          </CardContent>
+        </Card>
+      </TabsContent>
+      <TabsContent value="import" forceMount className="data-[state=inactive]:hidden">
+        <CourseImportWizard universities={universities} onImportSuccess={() => router.refresh()} />
+      </TabsContent>
+    </Tabs>
   );
 }

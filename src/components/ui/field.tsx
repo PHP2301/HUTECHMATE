@@ -65,7 +65,7 @@ export function FieldHint({ id, className, children, ...props }: FieldHintProps)
   return (
     <p
       id={id ?? ctx?.hintId}
-      className={cn("text-xs leading-relaxed text-[#6B5B65]", className)}
+      className={cn("text-xs leading-relaxed text-text-secondary", className)}
       {...props}
     >
       {children}

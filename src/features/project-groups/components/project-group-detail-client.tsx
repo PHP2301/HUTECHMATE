@@ -320,7 +320,7 @@ export function ProjectJoinRequestBox({
           <CardTitle>Ứng tuyển tham gia nhóm</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-[#6B5B65]">
+          <p className="text-sm text-text-secondary">
             Đăng nhập bằng tài khoản sinh viên để gửi yêu cầu tham gia và xem mức độ phù hợp kỹ năng của bạn với nhóm này.
           </p>
           <Button asChild variant="primary" className="w-full">
@@ -357,14 +357,14 @@ export function ProjectJoinRequestBox({
     };
 
     return (
-      <Card className="border-[#F3DCE6] bg-[#FCE7F3]">
+      <Card className="border-border bg-primary-container">
         <CardHeader>
-          <CardTitle className="text-[#9D174D]">
+          <CardTitle className="text-primary-hover">
             Yêu cầu tham gia đang chờ duyệt
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="text-sm text-[#9D174D]">
+          <p className="text-sm text-primary-hover">
             Bạn đã gửi yêu cầu tham gia nhóm này. Trưởng nhóm sẽ xem xét và phản hồi qua thông báo.
           </p>
           <Button
@@ -393,7 +393,7 @@ export function ProjectJoinRequestBox({
           <CardTitle>Trạng thái nhận thành viên</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-[#6B5B65]">
+          <p className="text-sm text-text-secondary">
             {moderationStatus !== "approved"
               ? "Nhóm đồ án đang chờ kiểm duyệt nên chưa tiếp nhận yêu cầu tham gia."
               : currentMemberCount >= maxMembers || operationalStatus === "full"
@@ -658,7 +658,7 @@ export function ProjectLeaderPanel({
         </CardHeader>
         <CardContent className="space-y-4">
           {pendingRequests.length === 0 ? (
-            <p className="text-sm text-[#6B5B65]">
+            <p className="text-sm text-text-secondary">
               Hiện không có yêu cầu tham gia nào đang chờ xét duyệt.
             </p>
           ) : (
@@ -666,22 +666,22 @@ export function ProjectLeaderPanel({
               {pendingRequests.map((req) => (
                 <div
                   key={req.id}
-                  className="rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4 space-y-3"
+                  className="rounded-xl border border-border bg-surface p-4 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[#1F1219]">
+                        <span className="font-semibold text-text-primary">
                           {req.applicantName}
                         </span>
                         <Badge variant="primary">{req.desiredRole}</Badge>
                         {req.applicantMajor && (
-                          <span className="text-xs text-[#6B5B65]">
+                          <span className="text-xs text-text-secondary">
                             {req.applicantMajor}
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-[#6B5B65]">
+                      <p className="mt-0.5 text-xs text-text-secondary">
                         Gửi {formatRelativeTimeVi(req.createdAt)}
                       </p>
                     </div>
@@ -714,7 +714,7 @@ export function ProjectLeaderPanel({
                     </div>
                   </div>
 
-                  <p className="text-sm text-[#1F1219]">{req.message}</p>
+                  <p className="text-sm text-text-primary">{req.message}</p>
 
                   {req.applicantSkills.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
@@ -731,8 +731,8 @@ export function ProjectLeaderPanel({
           )}
 
           {joinRequests.some((r) => r.status !== "pending") && (
-            <div className="border-t border-[#F3DCE6] pt-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
+            <div className="border-t border-border pt-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">
                 Lịch sử xét duyệt gần đây
               </p>
               <div className="space-y-1.5">
@@ -742,7 +742,7 @@ export function ProjectLeaderPanel({
                   .map((req) => (
                     <div
                       key={req.id}
-                      className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6B5B65]"
+                      className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary"
                     >
                       <span>
                         {req.applicantName} ({req.desiredRole}) ·{" "}
@@ -766,13 +766,13 @@ export function ProjectLeaderPanel({
             {otherMembers.map((member) => (
               <div
                 key={member.userId}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#F3DCE6] p-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"
               >
                 <div>
-                  <p className="text-sm font-medium text-[#1F1219]">
+                  <p className="text-sm font-medium text-text-primary">
                     {member.displayName}
                   </p>
-                  <p className="text-xs text-[#6B5B65]">
+                  <p className="text-xs text-text-secondary">
                     {member.positionLabel ?? "Thành viên"} · Tham gia{" "}
                     {formatDateVi(member.joinedAt)}
                   </p>

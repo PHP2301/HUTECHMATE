@@ -69,6 +69,7 @@ function mapRecruitmentPostRow(row: RawRecruitmentPostRow): RecruitmentPostItem 
 
 export async function listRecruitmentPosts(
   rawFilter: Partial<RecruitmentFilterInput> = {},
+  currentUserId?: string,
 ): Promise<RecruitmentPostListResult> {
   const parsed = recruitmentFilterSchema.safeParse(rawFilter);
   const filter = parsed.success
@@ -91,7 +92,9 @@ export async function listRecruitmentPosts(
   let queryBuilder = supabase
     .from("recruitment_posts")
     .select(
-      "id, author_id, post_type, project_group_id, major_id, project_type, title, content, desired_roles, moderation_status, is_open, rejection_reason, created_at, profiles!recruitment_posts_author_id_fkey(display_name), project_groups(title), majors(name)",
+      currentUserId
+        ? "id, author_id, post_type, project_group_id, major_id, project_type, title, content, desired_roles, moderation_status, is_open, rejection_reason, created_at, profiles!recruitment_posts_author_id_fkey(display_name), project_groups(title), majors(name)"
+        : "id, author_id, post_type, project_group_id, major_id, project_type, title, content, desired_roles, moderation_status, is_open, rejection_reason, created_at, project_groups(title), majors(name)",
     )
     .eq("moderation_status", "approved")
     .order("created_at", { ascending: false });

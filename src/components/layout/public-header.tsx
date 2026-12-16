@@ -36,11 +36,11 @@ export function PublicHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-[#F3DCE6] bg-[#FFFFFF]",
+        "sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur",
         className,
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
         <div className="flex items-center gap-8">
           <BrandMark href="/" />
           <nav
@@ -58,8 +58,8 @@ export function PublicHeader({
                   className={cn(
                     "inline-flex min-h-[38px] items-center rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
                     active
-                      ? "bg-[#FCE7F3] text-[#BE185D]"
-                      : "text-[#6B5B65] hover:bg-[#FDF2F8] hover:text-[#1F1219]",
+                      ? "bg-primary-container text-primary"
+                      : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary",
                   )}
                 >
                   {item.label}
@@ -119,8 +119,8 @@ export function PublicHeader({
                       className={cn(
                         "flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                         active
-                          ? "bg-[#FCE7F3] text-[#BE185D]"
-                          : "text-[#1F1219] hover:bg-[#FDF2F8]",
+                          ? "bg-primary-container text-primary"
+                          : "text-text-primary hover:bg-surface-subtle",
                       )}
                     >
                       {item.label}
@@ -128,7 +128,7 @@ export function PublicHeader({
                   );
                 })}
               </nav>
-              <div className="mt-6 flex flex-col gap-2.5 border-t border-[#F3DCE6] pt-5">
+              <div className="mt-6 flex flex-col gap-2.5 border-t border-border pt-5">
                 {isAuthenticated ? (
                   <Button asChild size="md" className="w-full">
                     <Link href="/dashboard" onClick={() => setOpen(false)}>

@@ -17,6 +17,7 @@ import type {
 import { computeSkillMatchScore } from "@/features/recommendations/engine";
 import {
   projectGroupFilterSchema,
+  vietnamDate,
   type ProjectGroupFilterInput,
 } from "./schemas";
 
@@ -173,7 +174,8 @@ function mapProjectGroupRow(
     currentMemberCount: Math.max(activeMembers.length, 1),
     recruitmentDeadline: row.recruitment_deadline,
     moderationStatus: row.moderation_status,
-    operationalStatus: row.operational_status,
+    operationalStatus: row.operational_status === "recruiting" && row.recruitment_deadline && row.recruitment_deadline < vietnamDate()
+      ? "closed" : row.operational_status,
     rejectionReason: row.rejection_reason,
     skills,
     matchScore: matchResult ? matchResult.matchScore : null,
@@ -251,7 +253,9 @@ export async function listProjectGroups(
   let queryBuilder = supabase
     .from("project_groups")
     .select(
-      "id, title, project_type, major_id, term_id, leader_id, summary, recruiting_roles, max_members, recruitment_deadline, moderation_status, operational_status, rejection_reason, updated_at, majors(name), academic_terms(name), profiles!project_groups_leader_id_fkey(display_name), project_group_members(user_id, member_role, position_label, joined_at, left_at, removed_at), project_required_skills(requirement_level, skills(id, name, category, is_active))",
+      currentUserId
+        ? "id, title, project_type, major_id, term_id, leader_id, summary, recruiting_roles, max_members, recruitment_deadline, moderation_status, operational_status, rejection_reason, updated_at, majors(name), academic_terms(name), profiles!project_groups_leader_id_fkey(display_name), project_group_members(user_id, member_role, position_label, joined_at, left_at, removed_at), project_required_skills(requirement_level, skills(id, name, category, is_active))"
+        : "id, title, project_type, major_id, term_id, leader_id, summary, recruiting_roles, max_members, recruitment_deadline, moderation_status, operational_status, rejection_reason, updated_at, majors(name), academic_terms(name), project_group_members(user_id, member_role, position_label, joined_at, left_at, removed_at), project_required_skills(requirement_level, skills(id, name, category, is_active))",
     )
     .eq("moderation_status", "approved")
     .order("updated_at", { ascending: false });
@@ -267,7 +271,8 @@ export async function listProjectGroups(
     queryBuilder = queryBuilder.eq("major_id", filter.majorId);
   }
   if (filter.onlyRecruiting || filter.onlyMissingSlots) {
-    queryBuilder = queryBuilder.eq("operational_status", "recruiting");
+    queryBuilder = queryBuilder.eq("operational_status", "recruiting")
+      .or(`recruitment_deadline.is.null,recruitment_deadline.gte.${vietnamDate()}`);
   }
 
   const [{ data, error }, userSkillIds] = await Promise.all([
@@ -326,7 +331,9 @@ export async function getProjectGroupById(
     supabase
       .from("project_groups")
       .select(
-        "id, title, project_type, major_id, term_id, leader_id, summary, recruiting_roles, max_members, recruitment_deadline, moderation_status, operational_status, rejection_reason, updated_at, majors(name), academic_terms(name), profiles!project_groups_leader_id_fkey(display_name), project_group_members(user_id, member_role, position_label, joined_at, left_at, removed_at, profiles(display_name)), project_required_skills(requirement_level, skills(id, name, category, is_active))",
+        currentUserId
+        ? "id, title, project_type, major_id, term_id, leader_id, summary, recruiting_roles, max_members, recruitment_deadline, moderation_status, operational_status, rejection_reason, updated_at, majors(name), academic_terms(name), profiles!project_groups_leader_id_fkey(display_name), project_group_members(user_id, member_role, position_label, joined_at, left_at, removed_at, profiles(display_name)), project_required_skills(requirement_level, skills(id, name, category, is_active))"
+        : "id, title, project_type, major_id, term_id, leader_id, summary, recruiting_roles, max_members, recruitment_deadline, moderation_status, operational_status, rejection_reason, updated_at, majors(name), academic_terms(name), project_group_members(user_id, member_role, position_label, joined_at, left_at, removed_at), project_required_skills(requirement_level, skills(id, name, category, is_active))",
       )
       .eq("id", groupId)
       .maybeSingle(),

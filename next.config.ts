@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Auth actions receive passwords and callbacks carry single-use verification codes.
+  logging: { serverFunctions: false, incomingRequests: { ignore: [/^\/auth\/callback/] } },
   images: {
     unoptimized: false,
   },

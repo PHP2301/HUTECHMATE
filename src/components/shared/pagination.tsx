@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/select";
 
 export interface PaginationProps {
   page: number;
@@ -12,6 +13,8 @@ export interface PaginationProps {
   totalCount: number;
   onPageChange?: (page: number) => void;
   createHref?: (page: number) => string;
+  disabled?: boolean;
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -21,6 +24,8 @@ export function Pagination({
   totalCount,
   onPageChange,
   createHref,
+  disabled = false,
+  ariaLabel = "Phân trang",
   className,
 }: PaginationProps) {
   const safePageSize = pageSize > 0 ? pageSize : 10;
@@ -35,23 +40,38 @@ export function Pagination({
   const nextPage = currentPage + 1;
   const hasPrev = currentPage > 1;
   const hasNext = currentPage < totalPages;
+  const showPicker = onPageChange && totalPages <= 100;
 
   return (
     <nav
-      aria-label="Phân trang"
+      aria-label={ariaLabel}
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 pt-2",
+        "flex flex-wrap items-center justify-between gap-2 pt-2",
         className,
       )}
     >
-      <p className="text-xs text-[#6B5B65]">
-        Trang <span className="font-medium text-[#1F1219]">{currentPage}</span> /{" "}
-        <span className="font-medium text-[#1F1219]">{totalPages}</span>{" "}
-        ({totalCount} kết quả)
-      </p>
+      {showPicker ? (
+        <NativeSelect
+          aria-label="Chọn trang"
+          value={currentPage}
+          disabled={disabled}
+          className="tabular-nums sm:min-h-9"
+          onChange={(event) => onPageChange(Number(event.target.value))}
+        >
+          {Array.from({ length: totalPages }, (_, i) => (
+            <option key={i + 1} value={i + 1}>Trang {i + 1} / {totalPages}</option>
+          ))}
+        </NativeSelect>
+      ) : (
+        <p className="text-xs text-text-secondary">
+          Trang <span className="font-medium text-text-primary">{currentPage}</span> /{" "}
+          <span className="font-medium text-text-primary">{totalPages}</span>{" "}
+          ({totalCount} kết quả)
+        </p>
+      )}
 
-      <div className="flex items-center gap-2">
-        {hasPrev && createHref ? (
+      <div className={cn("flex items-center gap-2", showPicker && "max-sm:[&_svg]:hidden")}>
+        {hasPrev && createHref && !disabled ? (
           <Button asChild variant="outline" size="sm">
             <Link href={createHref(prevPage)} aria-label="Trang trước">
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -63,7 +83,7 @@ export function Pagination({
             type="button"
             variant="outline"
             size="sm"
-            disabled={!hasPrev}
+            disabled={disabled || !hasPrev}
             onClick={() => hasPrev && onPageChange?.(prevPage)}
             aria-label="Trang trước"
           >
@@ -72,7 +92,7 @@ export function Pagination({
           </Button>
         )}
 
-        {hasNext && createHref ? (
+        {hasNext && createHref && !disabled ? (
           <Button asChild variant="outline" size="sm">
             <Link href={createHref(nextPage)} aria-label="Trang sau">
               <span>Sau</span>
@@ -84,7 +104,7 @@ export function Pagination({
             type="button"
             variant="outline"
             size="sm"
-            disabled={!hasNext}
+            disabled={disabled || !hasNext}
             onClick={() => hasNext && onPageChange?.(nextPage)}
             aria-label="Trang sau"
           >

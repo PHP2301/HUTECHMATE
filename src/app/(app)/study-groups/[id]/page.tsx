@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, BookOpen, Calendar, Info, Users } from "lucide-react";
+import { AlertTriangle, BookOpen, Calendar, Users } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
@@ -41,12 +41,9 @@ export default async function StudyGroupDetailPage({
     <PageTransition className="space-y-6">
       <PageHeader
         breadcrumbs={[
-          { label: "Học phần", href: "/courses" },
           { label: "Nhóm học vượt", href: "/courses?tab=groups" },
-          { label: group.title },
         ]}
         title={group.title}
-        description={`${group.courseCode} — ${group.courseName} · ${group.termName}`}
         actions={
           <StudyGroupDetailActions
             groupId={group.id}
@@ -71,7 +68,7 @@ export default async function StudyGroupDetailPage({
             </div>
             <p className="text-xs leading-relaxed">
               {group.moderationStatus === "pending"
-                ? "Nhóm học vượt này đang chờ Quản trị viên kiểm duyệt trước khi hiển thị công khai cho sinh viên khác."
+                ? "Nhóm sẽ hiển thị công khai sau khi được duyệt."
                 : group.moderationStatus === "rejected"
                   ? `Nhóm chưa được duyệt${group.rejectionReason ? `: ${group.rejectionReason}` : "."}`
                   : `Nhóm hiện đang bị ẩn${group.rejectionReason ? `: ${group.rejectionReason}` : "."}`}
@@ -80,8 +77,8 @@ export default async function StudyGroupDetailPage({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
+        <div className="space-y-4 lg:col-start-1 lg:row-start-1">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -98,28 +95,28 @@ export default async function StudyGroupDetailPage({
               </div>
               <CardTitle className="mt-2">{group.courseName}</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-[#1F1219]">
+            <CardContent className="space-y-4 text-sm text-text-primary">
               <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-2 text-[#6B5B65]">
+                <div className="flex items-center gap-2 text-text-secondary">
                   <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Học kỳ dự kiến: {group.termName || "Chưa cập nhật"}</span>
+                  <span>{group.termName || "Chưa có học kỳ"}</span>
                 </div>
-                <div className="flex items-center gap-2 text-[#6B5B65]">
+                <div className="flex items-center gap-2 text-text-secondary">
                   <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
-                    Người khởi tạo: {group.creatorName} · {formatDateVi(group.createdAt)}
+                    {group.creatorName} · {formatDateVi(group.createdAt)}
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-4">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
-                  Mô tả nhu cầu &amp; khung giờ mong muốn
+              <div className="rounded-lg border border-border bg-bg p-4">
+                <p className="mb-1 text-xs font-semibold text-text-secondary">
+                  Nhu cầu và lịch học
                 </p>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1219]">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">
                   {group.description?.trim()
                     ? group.description
-                    : "Người khởi tạo chưa bổ sung mô tả chi tiết cho nhóm học vượt này."}
+                    : "Chưa có mô tả."}
                 </p>
               </div>
 
@@ -127,7 +124,7 @@ export default async function StudyGroupDetailPage({
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/courses/${group.courseId}`}>
                     <BookOpen className="h-4 w-4" aria-hidden="true" />
-                    <span>Xem chi tiết học phần {group.courseCode}</span>
+                    <span>Xem học phần</span>
                   </Link>
                 </Button>
               </div>
@@ -136,30 +133,30 @@ export default async function StudyGroupDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Danh sách thành viên đã ghi nhận ({members.length})</CardTitle>
+              <CardTitle>Thành viên ({members.length})</CardTitle>
             </CardHeader>
             <CardContent>
               {members.length === 0 ? (
-                <p className="text-sm text-[#6B5B65]">
-                  Chưa có thành viên nào tham gia nhóm này.
+                <p className="text-sm text-text-secondary">
+                  Chưa có thành viên.
                 </p>
               ) : (
-                <ul className="divide-y divide-[#F3DCE6]">
+                <ul className="divide-y divide-border">
                   {members.map((member) => (
                     <li
                       key={member.userId}
-                      className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
                     >
                       <div className="space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-[#1F1219]">
+                          <span className="text-sm font-medium text-text-primary">
                             {member.displayName}
                           </span>
                           {member.userId === group.creatorId && (
                             <Badge variant="primary">Người khởi tạo</Badge>
                           )}
                         </div>
-                        <p className="text-xs text-[#6B5B65]">
+                        <p className="text-xs text-text-secondary">
                           Tham gia ngày {formatDateVi(member.joinedAt)}
                         </p>
                       </div>
@@ -172,18 +169,18 @@ export default async function StudyGroupDetailPage({
           </Card>
         </div>
 
-        <div className="space-y-6">
-          <Card>
+        <aside className="order-first lg:order-none lg:col-start-2 lg:row-start-1">
+          <Card className="bg-surface-subtle">
             <CardHeader>
-              <CardTitle>Tiến độ tập hợp sĩ số</CardTitle>
+              <CardTitle>Sĩ số nhóm</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-[#1F1219]">
-                    {group.memberCount}/{group.targetSize} thành viên mục tiêu
+                  <span className="font-semibold text-text-primary">
+                    {group.memberCount}/{group.targetSize} mục tiêu
                   </span>
-                  <span className="text-xs text-[#6B5B65]">
+                  <span className="text-xs text-text-secondary">
                     Tối đa {group.maxSize}
                   </span>
                 </div>
@@ -193,28 +190,13 @@ export default async function StudyGroupDetailPage({
                   variant={targetReached ? "success" : "primary"}
                   aria-label={`Sĩ số hiện tại ${group.memberCount} trên ${group.targetSize}`}
                 />
-                {targetReached ? (
-                  <p className="text-sm font-semibold text-[#15803D]">
-                    Đã đạt sĩ số đề xuất
-                  </p>
-                ) : (
-                  <p className="text-xs text-[#6B5B65]">
-                    Cần thêm {Math.max(0, group.targetSize - group.memberCount)} sinh viên để đạt sĩ số đề xuất.
-                  </p>
-                )}
               </div>
-
-              <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3.5 text-xs leading-relaxed text-[#6B5B65]">
-                <div className="flex items-start gap-2">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#BE185D]" aria-hidden="true" />
-                  <p>
-                    Việc đạt sĩ số đề xuất chỉ mang ý nghĩa tập hợp nhu cầu học vượt, học lại hoặc học cải thiện giữa sinh viên, không đồng nghĩa với thông báo mở lớp chính thức từ nhà trường.
-                  </p>
-                </div>
-              </div>
+              <p className="text-xs leading-relaxed text-text-secondary">
+                Sĩ số chỉ ghi nhận nhu cầu, lớp chính thức do nhà trường thông báo.
+              </p>
             </CardContent>
           </Card>
-        </div>
+        </aside>
       </div>
     </PageTransition>
   );

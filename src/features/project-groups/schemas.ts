@@ -5,6 +5,11 @@ import type {
   ProjectType,
 } from "@/types/database";
 
+// Recruiting remains open through the end of the stated day in Vietnam.
+export function vietnamDate(now = new Date()) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" }).format(now);
+}
+
 export const PROJECT_TYPES: readonly ProjectType[] = [
   "specialized",
   "graduation",
@@ -52,7 +57,7 @@ export const createProjectGroupSchema = z.object({
       z.null(),
       z.undefined(),
       z.literal(""),
-      z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Hạn tuyển phải theo định dạng YYYY-MM-DD."),
+      z.iso.date("Ngày tuyển không hợp lệ.").refine(value => value >= vietnamDate(), "Hạn tuyển đã qua."),
     ])
     .optional()
     .transform((val) => (val && val.length > 0 ? val : null)),

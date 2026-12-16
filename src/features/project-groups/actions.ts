@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { requireActiveActionAuth } from "@/lib/auth/guards";
 import { enforceServerRateLimit } from "@/lib/security/rate-limit";
 import { sanitizePlainText } from "@/lib/security/sanitize";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { errResult, okResult, type ActionResult } from "@/types/actions";
 import type { ModerationStatus, ProjectGroupStatus } from "@/types/database";
@@ -246,18 +245,8 @@ export async function submitJoinRequestAction(
     return errResult("CONFLICT", "Không thể gửi yêu cầu tham gia nhóm lúc này.");
   }
 
-  // Notify group leader if service role is available (notifications table has no client INSERT policy)
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient) {
-    await adminClient.from("notifications").insert({
-      recipient_id: group.leader_id,
-      type: "join_request_received",
-      title: "Có yêu cầu tham gia nhóm mới",
-      body: `${auth.data.displayName} muốn ứng tuyển vào nhóm "${group.title}".`,
-      link_path: `/projects/${group.id}`,
-    });
-  }
-
+  // The database creates the leader notification in the same transaction as the request.
+  revalidatePath("/dashboard");
   revalidatePath(`/projects/${v.projectGroupId}`);
   revalidatePath("/my-groups");
 

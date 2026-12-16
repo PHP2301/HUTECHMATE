@@ -164,6 +164,10 @@ export function useRealtimeChat({
       return resolved;
     };
 
+    // A retry can be acknowledged before the first reconnect query finishes.
+    // Only a completed, ordered fetch can advance this cursor past messages from other people.
+    const latest = messagesRef.current.at(-1);
+    let syncedThrough = latest ? { time: latest.createdAt, id: latest.id } : null;
     const syncMissedAndCheckMembership = async (): Promise<void> => {
       const { data: memberRow, error: memberErr } = await supabase
         .from("conversation_members")
@@ -176,7 +180,13 @@ export function useRealtimeChat({
         return;
       }
 
-      if (memberErr || !memberRow || memberRow.left_at !== null) {
+      if (memberErr) {
+        setConnectionStatus("reconnecting");
+        return;
+      }
+      if (!memberRow || memberRow.left_at !== null) {
+        setMessages([]);
+        revoked = true;
         setMembershipRevoked(true);
         setConnectionStatus("revoked");
         setErrorMessage("Quyền truy cập cuộc trò chuyện này đã bị thu hồi.");
@@ -186,27 +196,26 @@ export function useRealtimeChat({
         return;
       }
 
-      const persisted = messagesRef.current.filter((m) => m.deliveryState !== "sending" && m.deliveryState !== "failed");
-      const lastPersisted = persisted[persisted.length - 1];
-
-      let syncQuery = supabase
-        .from("messages")
-        .select("id, conversation_id, sender_id, client_message_id, body, created_at")
-        .eq("conversation_id", conversationId)
-        .order("created_at", { ascending: true })
-        .order("id", { ascending: true })
-        .limit(50);
-
-      if (lastPersisted) {
-        syncQuery = syncQuery.gte("created_at", lastPersisted.createdAt);
+      // A single reconnect can span many pages. A composite cursor also handles equal timestamps.
+      const typedRows: RawRealtimeMessagePayload[] = [];
+      let boundary: { time: string; id: string } | null = syncedThrough;
+      for (;;) {
+        let query = supabase.from("messages")
+          .select("id, conversation_id, sender_id, client_message_id, body, created_at")
+          .eq("conversation_id", conversationId)
+          .order("created_at").order("id").limit(50);
+        if (boundary) {
+          query = query.or(`created_at.gt.${boundary.time},and(created_at.eq.${boundary.time},id.gt.${boundary.id})`);
+        }
+        const { data, error } = await query;
+        if (cancelled || revoked || error || !data) return;
+        typedRows.push(...data);
+        const last = data.at(-1);
+        if (!last || data.length < 50) break;
+        boundary = { time: last.created_at, id: last.id };
       }
+      if (!typedRows.length) return;
 
-      const { data: latestRows } = await syncQuery;
-      if (cancelled || !latestRows || latestRows.length === 0) {
-        return;
-      }
-
-      const typedRows = latestRows as RawRealtimeMessagePayload[];
       const missingSenderIds = Array.from(
         new Set(typedRows.map((r) => r.sender_id).filter((id) => !namesRef.current[id])),
       );
@@ -220,9 +229,9 @@ export function useRealtimeChat({
         }
       }
 
-      if (cancelled) {
-        return;
-      }
+      if (cancelled || revoked) return;
+      const newest = typedRows.at(-1);
+      if (newest) syncedThrough = { time: newest.created_at, id: newest.id };
 
       const mapped: ChatMessageItem[] = typedRows.map((row) => ({
         id: row.id,
@@ -237,6 +246,19 @@ export function useRealtimeChat({
 
       setMessages((prev) => reconcileMissedMessages(prev, mapped));
       void markConversationReadAction({ conversationId });
+    };
+
+    let subscribed = false;
+    let revoked = false;
+    let syncing = false;
+    const catchUp = async () => {
+      if (cancelled || revoked || syncing || !navigator.onLine) return;
+      syncing = true;
+      try {
+        await syncMissedAndCheckMembership();
+      } finally {
+        syncing = false;
+      }
     };
 
     const channel = supabase
@@ -293,6 +315,8 @@ export function useRealtimeChat({
           }
           const updated = payload.new as RawRealtimeMemberPayload;
           if (updated?.user_id === currentUserId && updated.left_at !== null) {
+            revoked = true;
+            setMessages([]);
             setMembershipRevoked(true);
             setConnectionStatus("revoked");
             setErrorMessage("Bạn không còn là thành viên của cuộc trò chuyện này.");
@@ -304,9 +328,11 @@ export function useRealtimeChat({
         if (cancelled) {
           return;
         }
-        if (status === "SUBSCRIBED") {
+        subscribed = status === "SUBSCRIBED";
+        if (revoked) return;
+        if (subscribed) {
           setConnectionStatus("subscribed");
-          void syncMissedAndCheckMembership();
+          void catchUp();
         } else if (status === "TIMED_OUT" || status === "CHANNEL_ERROR") {
           setConnectionStatus("reconnecting");
         } else if (status === "CLOSED") {
@@ -315,8 +341,17 @@ export function useRealtimeChat({
       });
 
     activeChannel = channel;
+    void catchUp();
+    window.addEventListener("online", catchUp);
+    window.addEventListener("focus", catchUp);
+    const fallback = setInterval(() => {
+      if (!subscribed && !document.hidden) void catchUp();
+    }, 6000);
 
     return () => {
+      clearInterval(fallback);
+      window.removeEventListener("online", catchUp);
+      window.removeEventListener("focus", catchUp);
       cancelled = true;
       void supabase.removeChannel(channel);
     };
@@ -343,8 +378,13 @@ export function useRealtimeChat({
         conversationId,
         clientMessageId,
         body: bodyText,
-      });
+      }).catch(() => null);
 
+      if (!res) {
+        setMessages((prev) => markMessageFailed(prev, clientMessageId));
+        setErrorMessage("Chưa gửi được tin. Kiểm tra kết nối rồi thử lại.");
+        return;
+      }
       if (!res.ok) {
         setMessages((prev) => markMessageFailed(prev, clientMessageId));
         setErrorMessage(res.error.message);
@@ -395,8 +435,12 @@ export function useRealtimeChat({
         beforeCreatedAt: cursor.beforeCreatedAt,
         beforeId: cursor.beforeId,
         limit: 30,
-      });
+      }).catch(() => null);
 
+      if (!res) {
+        setErrorMessage("Không tải được lịch sử. Hãy kiểm tra kết nối và thử lại.");
+        return;
+      }
       if (!res.ok) {
         setErrorMessage(res.error.message);
         if (res.error.code === "FORBIDDEN") {

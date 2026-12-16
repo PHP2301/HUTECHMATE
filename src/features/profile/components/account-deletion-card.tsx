@@ -2,18 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ChevronDown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorSummary, Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { requestAccountDeletionAction } from "@/features/profile/actions";
 
 export function AccountDeletionCard({
-  email,
   deletionRequestedAt,
 }: {
-  email: string;
   deletionRequestedAt: string | null;
 }) {
   const router = useRouter();
@@ -49,15 +47,16 @@ export function AccountDeletionCard({
   }
 
   return (
-    <Card className="border-[#FCA5A5]">
-      <CardHeader>
-        <CardTitle className="text-[#DC2626]">Yêu cầu xóa tài khoản</CardTitle>
-        <CardDescription>
-          Email tài khoản hiện tại: <span className="font-medium text-[#1F1219]">{email}</span>. Khi xác nhận,
-          phiên đăng nhập sẽ bị đóng và tài khoản chuyển sang trạng thái chờ xóa.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <details className="group rounded-2xl border border-border bg-surface" open={deletionRequestedAt ? true : undefined}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl px-5 text-sm font-semibold text-error hover:bg-surface-subtle [&::-webkit-details-marker]:hidden">
+        <Trash2 className="size-4 shrink-0" aria-hidden="true" />
+        Yêu cầu xóa tài khoản
+        <ChevronDown className="ml-auto size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="space-y-4 border-t border-border p-5">
+        <p className="text-sm text-text-secondary">
+          Gửi yêu cầu sẽ đăng xuất bạn và đưa tài khoản vào trạng thái chờ xóa.
+        </p>
         {deletionRequestedAt ? (
           <p className="text-sm text-[#B45309]">
             Bạn đã gửi yêu cầu xóa tài khoản lúc {deletionRequestedAt}.
@@ -85,7 +84,7 @@ export function AccountDeletionCard({
             Gửi yêu cầu xóa tài khoản
           </Button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </details>
   );
 }

@@ -92,14 +92,14 @@ function SidebarNavContent({
                   "flex min-h-[44px] sm:min-h-[40px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   collapsed && "justify-center px-2",
                   active
-                    ? "bg-[#FCE7F3] text-[#BE185D]"
-                    : "text-[#1F1219] hover:bg-[#FDF2F8]",
+                    ? "bg-primary-container text-primary"
+                    : "text-text-primary hover:bg-surface-subtle",
                 )}
               >
                 <Icon
                   className={cn(
                     "h-4 w-4 shrink-0",
-                    active ? "text-[#BE185D]" : "text-[#6B5B65]",
+                    active ? "text-primary" : "text-text-secondary",
                   )}
                   strokeWidth={1.75}
                   aria-hidden="true"
@@ -110,9 +110,9 @@ function SidebarNavContent({
           })}
         </nav>
 
-        <div className="border-t border-[#F3DCE6] pt-4">
+        <div className="border-t border-border pt-4">
           {!collapsed && (
-            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[#6B5B65]">
+            <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
               Tiện ích
             </p>
           )}
@@ -131,14 +131,14 @@ function SidebarNavContent({
                     "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                     collapsed && "justify-center px-2",
                     active
-                      ? "bg-[#FCE7F3] font-medium text-[#BE185D]"
-                      : "text-[#6B5B65] hover:bg-[#FDF2F8] hover:text-[#1F1219]",
+                      ? "bg-primary-container font-medium text-primary"
+                      : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary",
                   )}
                 >
                   <Icon
                     className={cn(
                       "h-4 w-4 shrink-0",
-                      active ? "text-[#BE185D]" : "text-[#6B5B65]",
+                      active ? "text-primary" : "text-text-secondary",
                     )}
                     strokeWidth={1.75}
                     aria-hidden="true"
@@ -158,12 +158,12 @@ function SidebarNavContent({
                   "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   collapsed && "justify-center px-2",
                   isNavActive(pathname, "/admin")
-                    ? "bg-[#FCE7F3] text-[#BE185D]"
-                    : "text-[#1F1219] hover:bg-[#FDF2F8]",
+                    ? "bg-primary-container text-primary"
+                    : "text-text-primary hover:bg-surface-subtle",
                 )}
               >
                 <ShieldCheck
-                  className="h-4 w-4 shrink-0 text-[#BE185D]"
+                  className="h-4 w-4 shrink-0 text-primary"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
@@ -174,14 +174,14 @@ function SidebarNavContent({
         </div>
       </div>
 
-      <div className="border-t border-[#F3DCE6] pt-4">
+      <div className="border-t border-border pt-4">
         {user ? (
           <div className="space-y-2.5">
             {!collapsed && (
               <div className="flex items-center gap-2.5 px-2">
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FCE7F3] text-xs font-semibold text-[#9D174D]"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xs font-semibold text-primary-hover"
                 >
                   {(user.displayName || user.email || "U")
                     .trim()
@@ -191,10 +191,10 @@ function SidebarNavContent({
                     .join("")}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-[#1F1219]">
+                  <p className="truncate text-sm font-semibold text-text-primary">
                     {user.displayName}
                   </p>
-                  <p className="truncate text-xs text-[#6B5B65]">{user.email}</p>
+                  <p className="truncate text-xs text-text-secondary">{user.email}</p>
                 </div>
               </div>
             )}
@@ -205,7 +205,7 @@ function SidebarNavContent({
                 size="md"
                 title={collapsed ? "Đăng xuất" : undefined}
                 className={cn(
-                  "w-full justify-start text-[#6B5B65] hover:text-[#DC2626] hover:bg-[#FFEDEA]",
+                  "w-full justify-start text-text-secondary hover:text-[#DC2626] hover:bg-[#FFEDEA]",
                   collapsed && "justify-center px-2",
                 )}
               >
@@ -250,13 +250,13 @@ export function AppSidebar({
     <aside
       aria-label="Thanh bên ứng dụng"
       className={cn(
-        "hidden shrink-0 flex-col border-r border-[#F3DCE6] bg-[#FFFFFF] motion-safe:transition-[width] motion-safe:duration-200 lg:flex",
+        "sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-border bg-surface motion-safe:transition-[width] motion-safe:duration-200 lg:flex",
         collapsed ? "w-16" : "w-[240px]",
       )}
     >
       <div
         className={cn(
-          "flex h-16 items-center border-b border-[#F3DCE6] px-4",
+          "flex h-16 items-center border-b border-border px-4",
           collapsed ? "justify-center" : "justify-between",
         )}
       >
@@ -266,7 +266,7 @@ export function AppSidebar({
             type="button"
             onClick={onToggleCollapse}
             aria-label="Thu gọn thanh bên"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6B5B65] transition-colors hover:bg-[#FDF2F8] hover:text-[#1F1219] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -274,12 +274,12 @@ export function AppSidebar({
       </div>
 
       {collapsed && (
-        <div className="flex justify-center border-b border-[#F3DCE6] py-2">
+        <div className="flex justify-center border-b border-border py-2">
           <button
             type="button"
             onClick={onToggleCollapse}
             aria-label="Mở rộng thanh bên"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6B5B65] transition-colors hover:bg-[#FDF2F8] hover:text-[#1F1219] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
@@ -316,7 +316,7 @@ export function MobileSidebarDrawer({ user }: MobileSidebarDrawerProps) {
         <SheetDescription className="sr-only">
           Danh sách các phân hệ chức năng của UniMate
         </SheetDescription>
-        <div className="flex h-16 items-center border-b border-[#F3DCE6] px-4">
+        <div className="flex h-16 items-center border-b border-border px-4">
           <BrandMark href={user ? "/dashboard" : "/"} />
         </div>
         <div className="flex-1 overflow-y-auto p-3">

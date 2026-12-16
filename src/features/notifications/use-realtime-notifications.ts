@@ -1,181 +1,104 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { NotificationType } from "@/types/database";
-import type { NotificationItem } from "@/types/domain";
 import { markAllNotificationsReadAction, markNotificationReadAction } from "./actions";
-
-interface RawRealtimeNotificationRow {
-  id: string;
-  recipient_id: string;
-  type: NotificationType;
-  title: string;
-  body: string;
-  link_path: string | null;
-  is_read: boolean;
-  created_at: string;
-}
-
-export interface UseRealtimeNotificationsOptions {
-  userId: string | null;
-  initialItems: NotificationItem[];
-}
-
-export interface UseRealtimeNotificationsResult {
-  notifications: NotificationItem[];
-  unreadCount: number;
-  markAsRead: (notificationId: string) => Promise<void>;
-  markAllAsRead: () => Promise<void>;
-}
-
-function mapNotificationRow(row: RawRealtimeNotificationRow): NotificationItem {
-  return {
-    id: row.id,
-    type: row.type,
-    title: row.title,
-    body: row.body,
-    linkPath: row.link_path,
-    isRead: row.is_read,
-    createdAt: row.created_at,
-  };
-}
+import { NOTIFICATION_PAGE_SIZE, readNotifications, type NotificationPage } from "./queries";
 
 export function useRealtimeNotifications({
-  userId,
-  initialItems,
-}: UseRealtimeNotificationsOptions): UseRealtimeNotificationsResult {
-  const [prevInitialItems, setPrevInitialItems] = useState<NotificationItem[]>(initialItems);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(initialItems);
+  userId, initial,
+}: { userId: string; initial: NotificationPage | null }) {
+  const [data, setData] = useState(initial);
+  const [page, setPage] = useState(0);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [error, setError] = useState(initial ? "" : "Không tải được thông báo.");
+  const [saving, setSaving] = useState(false);
+  const seq = useRef(0);
 
-  if (initialItems !== prevInitialItems) {
-    setPrevInitialItems(initialItems);
-    setNotifications(initialItems);
-  }
+  const invalidate = useCallback(() => { seq.current++; }, []);
+  const refresh = useCallback(async () => {
+    const current = ++seq.current;
+    const next = await readNotifications(createSupabaseBrowserClient(), userId, unreadOnly, page)
+      .catch(() => null);
+    if (current !== seq.current) return;
+    if (!next) {
+      setError("Không tải được thông báo.");
+      return;
+    }
+    if (page && !next.items.length) {
+      setData(null);
+      setPage(Math.max(0, Math.min(page - 1, Math.ceil(next.total / NOTIFICATION_PAGE_SIZE) - 1)));
+      return;
+    }
+    setData(next);
+    setError("");
+  }, [userId, unreadOnly, page]);
 
   useEffect(() => {
-    if (!userId) {
-      return;
-    }
+    const client = createSupabaseBrowserClient();
+    if (!client) return;
+    // Coalesce bursts of updates (e.g. mark all read). Keep exact counts beyond the visible page.
+    let timer: ReturnType<typeof setTimeout>;
+    let connected = false;
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void refresh(), 100);
+    };
+    const channel = client.channel("notifications:" + userId)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + userId,
+      }, schedule)
+      .subscribe(status => {
+        connected = status === "SUBSCRIBED";
+        if (connected) schedule();
+      });
+    schedule();
+    window.addEventListener("online", schedule);
+    window.addEventListener("focus", schedule);
+    const fallback = setInterval(() => {
+      if (!connected && !document.hidden && navigator.onLine) schedule();
+    }, 8000);
+    return () => {
+      invalidate();
+      clearTimeout(timer);
+      clearInterval(fallback);
+      window.removeEventListener("online", schedule);
+      window.removeEventListener("focus", schedule);
+      void client.removeChannel(channel);
+    };
+  }, [userId, refresh, invalidate]);
 
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) {
-      return;
-    }
-
-    let cancelled = false;
-
-    const syncLatestNotifications = async (): Promise<void> => {
-      const { data } = await supabase
-        .from("notifications")
-        .select("id, recipient_id, type, title, body, link_path, is_read, created_at")
-        .eq("recipient_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(30);
-
-      if (cancelled || !data) {
+  async function markAsRead(id?: string) {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const result = id ? await markNotificationReadAction(id) : await markAllNotificationsReadAction();
+      if (!result.ok) {
+        setError(result.error.message);
         return;
       }
-
-      const fresh = (data as RawRealtimeNotificationRow[]).map(mapNotificationRow);
-      setNotifications(fresh);
-    };
-
-    const channel = supabase
-      .channel(`notifications:${userId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "notifications",
-          filter: `recipient_id=eq.${userId}`,
-        },
-        (payload: RealtimePostgresChangesPayload<RawRealtimeNotificationRow>) => {
-          if (cancelled) {
-            return;
-          }
-          const row = payload.new as RawRealtimeNotificationRow;
-          if (!row?.id) {
-            return;
-          }
-          const item = mapNotificationRow(row);
-          setNotifications((prev) => {
-            if (prev.some((existing) => existing.id === item.id)) {
-              return prev;
-            }
-            return [item, ...prev];
-          });
-        },
-      )
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "notifications",
-          filter: `recipient_id=eq.${userId}`,
-        },
-        (payload: RealtimePostgresChangesPayload<RawRealtimeNotificationRow>) => {
-          if (cancelled) {
-            return;
-          }
-          const row = payload.new as RawRealtimeNotificationRow;
-          if (!row?.id) {
-            return;
-          }
-          const updated = mapNotificationRow(row);
-          setNotifications((prev) =>
-            prev.map((item) => (item.id === updated.id ? updated : item)),
-          );
-        },
-      )
-      .subscribe((status) => {
-        if (!cancelled && status === "SUBSCRIBED") {
-          void syncLatestNotifications();
-        }
-      });
-
-    return () => {
-      cancelled = true;
-      void supabase.removeChannel(channel);
-    };
-  }, [userId]);
-
-  const unreadCount = useMemo(
-    () => notifications.reduce((acc, item) => (item.isRead ? acc : acc + 1), 0),
-    [notifications],
-  );
-
-  const markAsRead = useCallback(async (notificationId: string): Promise<void> => {
-    setNotifications((prev) =>
-      prev.map((item) => (item.id === notificationId ? { ...item, isRead: true } : item)),
-    );
-    const res = await markNotificationReadAction(notificationId);
-    if (!res.ok) {
-      setNotifications((prev) =>
-        prev.map((item) => (item.id === notificationId ? { ...item, isRead: false } : item)),
-      );
+      if (unreadOnly && page > 0 && (!id || data?.items.length === 1)) {
+        selectPage(id ? page - 1 : 0);
+      } else {
+        await refresh();
+      }
+    } catch {
+      setError("Chưa cập nhật được trạng thái đã đọc.");
+    } finally {
+      setSaving(false);
     }
-  }, []);
+  }
 
-  const markAllAsRead = useCallback(async (): Promise<void> => {
-    let snapshot: NotificationItem[] = [];
-    setNotifications((prev) => {
-      snapshot = prev;
-      return prev.map((item) => ({ ...item, isRead: true }));
-    });
-    const res = await markAllNotificationsReadAction();
-    if (!res.ok) {
-      setNotifications(snapshot);
-    }
-  }, []);
+  function selectPage(value: number, unread = unreadOnly) {
+    if (value === page && unread === unreadOnly) return;
+    seq.current++;
+    setError("");
+    setData(null);
+    setPage(value);
+    setUnreadOnly(unread);
+  }
 
   return {
-    notifications,
-    unreadCount,
-    markAsRead,
-    markAllAsRead,
+    data, error, saving, page, unreadOnly, refresh, markAsRead, selectPage,
   };
 }

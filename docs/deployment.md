@@ -11,24 +11,21 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 
 ---
 
-## 2. Cấu hình Supabase Free
+<a id="kiem-thu-cuc-bo"></a>
+## Kiểm thử cục bộ
 
-1. **Tạo dự án Supabase mới** (chọn Region gần người dùng Việt Nam, ví dụ: `ap-southeast-1` Singapore).
-2. **Đẩy 9 migrations theo đúng thứ tự:**
-   ```bash
-   npx supabase link --project-ref <your-project-ref>
-   npx supabase db push
-   ```
-   Hoặc chạy lần lượt các file trong `supabase/migrations/202612030001_*.sql` đến `202612030009_*.sql` qua Supabase SQL Editor (bao gồm `202612030009_wave3_security_hardening.sql`).
-3. **Kiểm tra Realtime Publication:**
-   Migration `0007` đã thêm `public.messages` và `public.notifications` vào `supabase_realtime`. Kiểm tra trong **Database -> Publications -> supabase_realtime** để xác nhận 2 bảng này đã được bật.
-4. **Cấu hình Auth URL & Redirect URLs:**
-   Trong **Authentication -> URL Configuration**:
-   - **Site URL:** `https://<your-vercel-domain>.vercel.app` (hoặc custom domain)
-   - **Redirect URLs:**
-     - `http://localhost:3000/auth/callback`
-     - `https://<your-vercel-domain>.vercel.app/auth/callback`
-     - `https://*-<your-vercel-team>.vercel.app/auth/callback` (cho Vercel Preview deployments)
+1. Dùng Node 24 hoặc bản tương thích, `npm ci` và PostgreSQL đủ công cụ máy chủ lẫn máy khách. Chỉ định thư mục `PG_BIN` nếu chưa có trên PATH. Trên Linux có thể dùng `export PG_BIN="$(pg_config --bindir)"`. Chạy với tài khoản thường.
+2. Chạy `npm run check`, sau đó `npm run test:db`. Lệnh thứ hai tự khởi tạo cụm tạm, chạy các migration, đối chiếu 58 học phần, thực thi SQL, tạo bản sao, phục hồi vào cơ sở dữ liệu thứ hai và thử hai phiên tranh chỗ. Không dùng URL cơ sở dữ liệu đang vận hành.
+3. Để kiểm tra trình duyệt, cài PostgREST trong PATH hoặc đặt `POSTGREST_BIN` trỏ đến tệp thực thi. Cài Chromium bằng `npx playwright install chromium` hoặc đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` trỏ đến Chrome trên máy. Dừng máy chủ Next.js khác trong cùng thư mục trước khi dựng. Các cổng 3037, 55441 và 55442 cần để trống trên 127.0.0.1.
+4. Chạy `npm run test:local`. Lệnh bao gồm kiểm tra cơ sở dữ liệu nói trên, dựng ứng dụng với cấu hình thử, tạo ba vai trò và một sinh viên mới với miền example.test. Tài khoản và thư chỉ tồn tại trong phiên thử. PostgREST truy cập PostgreSQL thật trên máy. Dịch vụ xác thực được mô phỏng. Kết nối WebSocket bị ngắt có chủ đích để thử đồng bộ dự phòng.
+5. Kiểm tra `outputs/unimate-qa/screens`, `outputs/unimate-qa/public` và `outputs/unimate-qa/layouts.json`. HTTP 503 trong ca thử đọc thông báo là lỗi giả lập. Sau khi kết thúc, lệnh tự dừng các dịch vụ tạm. Thư mục `.next` dùng cấu hình thử. Dựng lại với cấu hình của môi trường đích trước khi dùng `npm start`.
+
+## 2. Cấu hình Supabase
+
+1. Tạo dự án thử tách biệt. Kiểm tra mã dự án và lịch sử migration trước mỗi thay đổi. Có 15 tệp SQL trong [thư mục migration](../supabase/migrations). Danh sách theo thứ tự nằm ở [README](../README.md). Với bản nâng cấp, tạo và thử phục hồi bản sao trước. Trên bản sao thử, chạy `npx supabase migration list`, kiểm tra `npx supabase db push --dry-run` rồi áp dụng phần chênh lệch đã duyệt.
+2. Xác nhận publication `supabase_realtime` gồm `messages`, `notifications` và `conversation_members`. Kiểm tra cả quyền truy cập lẫn sự kiện thực bằng hai phiên. Phải ghi nhận kết nối WebSocket thành công để kết luận Realtime hoạt động.
+3. Đặt Site URL và `NEXT_PUBLIC_APP_URL` cùng miền của từng môi trường. Chỉ cho phép URL callback của bản thử đã chọn, ví dụ `http://127.0.0.1:3037/auth/callback` hoặc `https://<ten-ban-thu>/auth/callback`. Tránh trộn localhost và 127.0.0.1. Thử liên kết về `/onboarding` và `/reset-password`, liên kết không hợp lệ và liên kết đã dùng.
+4. Cấu hình SMTP dự kiến trên môi trường thử. Kiểm tra lỗi gửi, giới hạn tần suất và hộp thư do người thử kiểm soát. Giới hạn trong bộ nhớ chỉ có hiệu lực theo tiến trình. Kiểm tra riêng giới hạn Auth và RPC trên dịch vụ đích.
 5. **Tạo tài khoản Admin đầu tiên:**
    Đăng ký một tài khoản bình thường qua `/register`, sau đó trong Supabase SQL Editor (quyền postgres) gán quyền admin:
    ```sql
@@ -38,8 +35,7 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
      SELECT user_id FROM public.profile_private WHERE email = 'admin@example.edu.vn'
    );
    ```
-6. **Chạy kiểm thử SQL RLS (tùy chọn trên môi trường staging):**
-   Chạy `supabase/tests/rls_and_business_logic.sql` (được bọc trong `BEGIN; ... ROLLBACK;`). Không chạy script test khi đang có traffic production nếu chưa kiểm tra kết nối.
+6. Chạy bộ kiểm tra SQL trên cơ sở dữ liệu thử tách biệt. Ba tệp trong `supabase/tests/` chạy trong giao dịch có hoàn tác. Đối chiếu kết quả với nhật ký trên máy và ghi phiên bản đã chạy. Các tệp tạo người dùng mẫu và trigger mô phỏng lỗi cần quyền quản trị trên cơ sở dữ liệu thử.
 
 ---
 
@@ -58,7 +54,7 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 | `NEXT_PUBLIC_SUPABASE_URL` | Có | URL dự án Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Có | Anon public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | Khuyến nghị | Chỉ đặt Server-side trên Vercel, không đánh dấu expose ra browser |
-| `NEXT_PUBLIC_APP_URL` | Có | URL production (ví dụ `https://unimate.vercel.app`) |
+| `NEXT_PUBLIC_APP_URL` | Có | URL chính xác của môi trường đang dựng, tách Preview và Production |
 | `ALLOWED_STUDENT_EMAIL_DOMAINS` | Tùy chọn | Ví dụ `hutech.edu.vn` nếu muốn giới hạn domain khi đăng ký |
 
 4. **Lưu ý Vercel CLI trên máy Windows (nếu deploy bằng CLI):**
@@ -68,11 +64,7 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 5. **Lưu ý GitHub Actions CI cho Repo SHA-256:**
    - Repository `PHP2301/HUTECHMATE` sử dụng định dạng đối tượng Git **SHA-256**. Workflow `.github/workflows/ci.yml` đã nâng cấp lên `actions/checkout@v5` kèm `GIT_DEFAULT_HASH: sha256` để khắc phục lỗi `mismatched algorithms: client sha1; server sha256` (gặp ở Run `47095811078`).
 
-6. **Import danh mục học phần chính thức:**
-   Sau khi deploy và đăng nhập bằng tài khoản Admin, truy cập `/admin/courses` để tải lên `data/unimate_hutech_cntt_courses.csv` qua Wizard 8 bước, hoặc chạy CLI từ máy local với biến môi trường trỏ tới DB mục tiêu:
-   ```bash
-   npm run import:courses -- --file data/unimate_hutech_cntt_courses.csv
-   ```
+6. **Đối chiếu danh mục.** Migration 0012 đã nhập 58 học phần. Kiểm tra đủ 155 tín chỉ, 150 tín chỉ khi bỏ GDTC và GDQP, cùng bốn môn GDQP có 0 tín chỉ. Chỉ nhập lại sau khi đã xem các thay đổi dự kiến.
 
 ---
 
@@ -93,12 +85,10 @@ Tài liệu này mô tả quy trình triển khai UniMate lên **Vercel Hobby** 
 
 ---
 
-## 5. Checklist Blocker Trước Khi Nghiệm thu Production
+## 5. Tích hợp và phát hành
 
-| Mã Blocker | Mô tả | Cách xử lý |
-|---|---|---|
-| **BLK-01** | Chưa có tập tin `data/unimate_hutech_cntt_courses.csv` (58 học phần CNTT HUTECH) trong workspace | Chủ dự án bổ sung file CSV vào `data/` và import qua `/admin/courses` hoặc `npm run import:courses` |
-| **BLK-02** | Chưa có thông tin dự án Supabase live (`URL`, `ANON_KEY`, `SERVICE_ROLE_KEY`) và Docker Desktop đang tắt | Cung cấp thông tin Supabase project thật hoặc bật Docker Desktop để chạy `supabase start` & `supabase db push` |
-| **BLK-03** | GitHub CI Run `47095811078` trên `PHP2301/HUTECHMATE` (repo SHA-256) lỗi checkout `@v4` | Đã sửa `.github/workflows/ci.yml` (`actions/checkout@v5` + `GIT_DEFAULT_HASH: sha256`); chờ Member 01 push lên `main` để ghi nhận run xanh |
-| **BLK-04** | Chưa đăng nhập Vercel (`npx vercel@latest whoami` trả `Logged out`) & global `vercel@50.39.0` hỏng thiếu `@vercel/python-analysis` | Kết nối `PHP2301/HUTECHMATE` qua Vercel Dashboard hoặc dùng `npx --yes vercel@latest login` |
-| **BLK-05** | Supabase mặc định chỉ cấp SMTP thử nghiệm giới hạn thấp | Cấu hình Custom SMTP trong Supabase Auth trước khi mở đăng ký công khai |
+CI trên nhánh chính kiểm tra mã, dựng ứng dụng, kiểm tra cơ sở dữ liệu và chạy Playwright công khai. Lần chạy thủ công trên main dùng thêm GitHub Environment `staging`. Thiết lập riêng `TEST_SUPABASE_URL`, `TEST_SUPABASE_ANON_KEY`, email và mật khẩu cho `TEST_STUDENT_A`, `TEST_STUDENT_B`, `TEST_ADMIN` với hậu tố `_EMAIL` và `_PASSWORD`, cùng `TEST_CONVERSATION_ID`. Hai sinh viên phải có chung hội thoại riêng dành cho thử nghiệm. Bài thử gửi tin vào đúng hội thoại chỉ định. Không dùng tài khoản hoặc cuộc trò chuyện của người dùng thật.
+
+Trước khi phát hành, kiểm tra lại trên đúng mã bản dựng. Ghi kết quả M01–M12 trên hai trình duyệt di động, trong đó có điện thoại thật. Chốt sao lưu, phiên bản trước, người trực và phạm vi được chủ dự án duyệt. Lần diễn tập trên máy chỉ đo phục hồi dữ liệu mẫu. Thử riêng việc quay lại ứng dụng cũ với lược đồ đã nâng cấp. Dừng phát hành nếu có lỗi quyền, mất dữ liệu, gửi trùng hoặc sai sĩ số.
+
+Sau khi mở, kiểm tra đăng nhập, nhóm, thông báo, chat và nhật ký. Nếu xảy ra sự cố, tạm dừng thao tác ghi liên quan và quay lại bản ứng dụng đã xác nhận tương thích. Khôi phục dữ liệu trên bản sao riêng để đối soát trước mọi quyết định thay thế dữ liệu chính. Ghi kết quả sau 24 giờ, 48 giờ và 7 ngày trong biên bản bàn giao.

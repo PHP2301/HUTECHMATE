@@ -28,14 +28,11 @@ export default async function NewStudyGroupPage({
 
   return (
     <PageTransition>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="mx-auto max-w-5xl space-y-5">
         <PageHeader
-          title="Tạo nhóm tập hợp nhu cầu học vượt"
-          description="Chọn học phần từ danh mục chính thức để tập hợp sinh viên có cùng nhu cầu học vượt, học lại hoặc học cải thiện."
+          title="Mở nhóm học vượt"
           breadcrumbs={[
-            { label: "Trang chủ", href: "/dashboard" },
             { label: "Học phần", href: "/courses" },
-            { label: "Tạo nhóm học vượt" },
           ]}
         />
 

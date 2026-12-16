@@ -215,7 +215,7 @@ export function MyGroupsClient({
                     <CardTitle className="mt-2">
                       <Link
                         href={`/projects/${group.id}`}
-                        className="hover:text-[#BE185D] transition-colors"
+                        className="hover:text-primary transition-colors"
                       >
                         {group.title}
                       </Link>
@@ -225,9 +225,9 @@ export function MyGroupsClient({
                     </CardDescription>
                   </CardHeader>
 
-                  <CardContent className="space-y-2 text-sm text-[#6B5B65]">
+                  <CardContent className="space-y-2 text-sm text-text-secondary">
                     <p className="line-clamp-2">{group.summary}</p>
-                    <p className="text-xs font-medium text-[#1F1219]">
+                    <p className="text-xs font-medium text-text-primary">
                       Sĩ số: {group.currentMemberCount}/{group.maxMembers} thành viên
                     </p>
                     {group.moderationStatus === "rejected" &&
@@ -238,7 +238,7 @@ export function MyGroupsClient({
                       )}
                   </CardContent>
 
-                  <CardFooter className="border-t border-[#F3DCE6] pt-3">
+                  <CardFooter className="border-t border-border pt-3">
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/projects/${group.id}`}>Quản lý &amp; Chi tiết</Link>
                     </Button>
@@ -308,7 +308,7 @@ export function MyGroupsClient({
                     <CardTitle className="mt-2">
                       <Link
                         href={`/study-groups/${group.id}`}
-                        className="hover:text-[#BE185D] transition-colors"
+                        className="hover:text-primary transition-colors"
                       >
                         {group.title}
                       </Link>
@@ -321,10 +321,10 @@ export function MyGroupsClient({
                   <CardContent className="space-y-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#1F1219]">
+                        <span className="font-medium text-text-primary">
                           {group.memberCount}/{group.targetSize} thành viên mục tiêu
                         </span>
-                        <span className="text-[#6B5B65]">
+                        <span className="text-text-secondary">
                           Tối đa {group.maxSize}
                         </span>
                       </div>
@@ -348,7 +348,7 @@ export function MyGroupsClient({
                       )}
                   </CardContent>
 
-                  <CardFooter className="border-t border-[#F3DCE6] pt-3">
+                  <CardFooter className="border-t border-border pt-3">
                     <Button asChild variant="outline" size="sm">
                       <Link href={`/study-groups/${group.id}`}>Xem chi tiết</Link>
                     </Button>
@@ -363,12 +363,12 @@ export function MyGroupsClient({
       {/* Tab 3: Join Requests (Incoming & Outgoing) */}
       <TabsContent value="requests" className="space-y-6">
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-[#1F1219]">
+          <h2 className="text-base font-semibold text-text-primary">
             Yêu cầu chờ bạn xét duyệt ({incomingRequests.length})
           </h2>
           {incomingRequests.length === 0 ? (
             <Card>
-              <CardContent className="py-6 text-sm text-[#6B5B65]">
+              <CardContent className="py-6 text-sm text-text-secondary">
                 Không có ứng viên nào đang chờ bạn xét duyệt cho các nhóm bạn làm trưởng nhóm.
               </CardContent>
             </Card>
@@ -379,21 +379,21 @@ export function MyGroupsClient({
                   <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[#1F1219]">
+                        <span className="text-sm font-semibold text-text-primary">
                           {req.applicantName}
                         </span>
                         <Badge variant="primary">{req.desiredRole}</Badge>
-                        <span className="text-xs text-[#6B5B65]">
+                        <span className="text-xs text-text-secondary">
                           →{" "}
                           <Link
                             href={`/projects/${req.projectGroupId}`}
-                            className="font-medium text-[#BE185D] hover:underline"
+                            className="font-medium text-primary hover:underline"
                           >
                             {req.projectGroupTitle}
                           </Link>
                         </span>
                       </div>
-                      <p className="text-xs text-[#6B5B65]">{req.message}</p>
+                      <p className="text-xs text-text-secondary">{req.message}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Button
@@ -425,7 +425,7 @@ export function MyGroupsClient({
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base font-semibold text-[#1F1219]">
+          <h2 className="text-base font-semibold text-text-primary">
             Yêu cầu bạn đã gửi ({outgoingRequests.length})
           </h2>
           {outgoingRequests.length === 0 ? (
@@ -445,14 +445,14 @@ export function MyGroupsClient({
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/projects/${req.projectGroupId}`}
-                          className="text-sm font-semibold text-[#1F1219] hover:text-[#BE185D]"
+                          className="text-sm font-semibold text-text-primary hover:text-primary"
                         >
                           {req.projectGroupTitle}
                         </Link>
                         <StatusPill status={req.status} />
                         <Badge variant="secondary">{req.desiredRole}</Badge>
                       </div>
-                      <p className="text-xs text-[#6B5B65]">
+                      <p className="text-xs text-text-secondary">
                         Gửi ngày {formatDateVi(req.createdAt)} · {req.message}
                       </p>
                     </div>
@@ -509,8 +509,8 @@ export function MyGroupsClient({
                   </CardDescription>
                 </CardHeader>
 
-                <CardContent className="space-y-2 text-sm text-[#6B5B65]">
-                  <p className="line-clamp-3 text-[#1F1219]">{post.content}</p>
+                <CardContent className="space-y-2 text-sm text-text-secondary">
+                  <p className="line-clamp-3 text-text-primary">{post.content}</p>
                   {post.moderationStatus === "rejected" &&
                     post.rejectionReason && (
                       <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
@@ -519,7 +519,7 @@ export function MyGroupsClient({
                     )}
                 </CardContent>
 
-                <CardFooter className="border-t border-[#F3DCE6] pt-3">
+                <CardFooter className="border-t border-border pt-3">
                   <Button asChild variant="outline" size="sm">
                     <Link href="/recruitment">Xem trên Bảng tin</Link>
                   </Button>

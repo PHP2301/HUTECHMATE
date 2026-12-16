@@ -34,14 +34,12 @@ export default async function NewProjectGroupPage({
   ]);
 
   return (
-    <PageTransition className="space-y-6">
+    <PageTransition className="mx-auto max-w-6xl space-y-5">
       <PageHeader
         breadcrumbs={[
           { label: "Đồ án", href: `/projects?type=${initialType}` },
-          { label: "Tạo nhóm đồ án" },
         ]}
-        title="Khởi tạo nhóm đồ án mới"
-        description="Thiết lập thông tin đề tài, vai trò đang thiếu và kỹ năng yêu cầu để tìm thành viên phù hợp."
+        title="Tạo nhóm đồ án"
       />
 
       {refData.majors.length === 0 || refData.terms.length === 0 ? (

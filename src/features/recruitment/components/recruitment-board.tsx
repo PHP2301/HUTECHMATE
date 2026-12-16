@@ -250,6 +250,7 @@ export function RecruitmentBoard({
     try {
       const res = await sendContactRequestAction({
         recipientId: contactTarget.authorId,
+        postId: contactTarget.id,
         message: contactMessage,
       });
       if (!res.ok) {
@@ -329,7 +330,7 @@ export function RecruitmentBoard({
             />
           </div>
           <CardTitle className="mt-2">{post.title}</CardTitle>
-          <p className="text-xs text-[#6B5B65]">
+          <p className="text-xs text-text-secondary">
             {post.authorName}
             {post.majorName ? ` · ${post.majorName}` : ""} ·{" "}
             {formatRelativeTimeVi(post.createdAt)}
@@ -337,7 +338,7 @@ export function RecruitmentBoard({
         </CardHeader>
 
         <CardContent className="space-y-3">
-          <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1219]">
+          <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">
             {post.content}
           </p>
 
@@ -352,11 +353,10 @@ export function RecruitmentBoard({
           )}
 
           {post.projectGroupId && post.projectGroupTitle && (
-            <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] px-3 py-2 text-xs">
-              <span className="text-[#6B5B65]">Nhóm liên kết: </span>
+            <div className="rounded-lg border border-border bg-bg px-3 py-2 text-xs">
               <Link
                 href={`/projects/${post.projectGroupId}`}
-                className="font-semibold text-[#BE185D] hover:underline"
+                className="font-semibold text-primary hover:underline"
               >
                 {post.projectGroupTitle}
               </Link>
@@ -372,7 +372,7 @@ export function RecruitmentBoard({
             )}
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F3DCE6] pt-3">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <div className="flex flex-wrap items-center gap-2">
             {post.projectGroupId && (
               <Button asChild size="sm" variant="outline">
@@ -613,130 +613,132 @@ export function RecruitmentBoard({
 
       {tab === "public" && (
         <>
-          <form
-            onSubmit={handleFilterSubmit}
-            className="rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4"
-          >
-            <div className="grid gap-3 md:grid-cols-12">
-              <div className="relative md:col-span-4">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
-                  aria-hidden="true"
+          <div className="grid items-start gap-5 xl:grid-cols-[14rem_minmax(0,1fr)]">
+            <form
+              onSubmit={handleFilterSubmit}
+              className="rounded-2xl border border-border bg-surface p-4 xl:sticky xl:top-6 xl:self-start"
+            >
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+                <div className="relative sm:col-span-2 xl:col-span-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+                    aria-hidden="true"
+                  />
+                  <Input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Tìm bài đăng"
+                    aria-label="Tìm kiếm bài đăng"
+                    className="pl-9"
+                  />
+                </div>
+
+                <div>
+                  <NativeSelect
+                    aria-label="Lọc theo loại bài đăng"
+                    value={postTypeFilter}
+                    onChange={(e) => setPostTypeFilter(e.target.value)}
+                  >
+                    <option value="all">Mọi loại bài đăng</option>
+                    <option value="seeking_group">Sinh viên tìm nhóm</option>
+                    <option value="recruiting_members">Nhóm tuyển thành viên</option>
+                  </NativeSelect>
+                </div>
+
+                <div>
+                  <NativeSelect
+                    aria-label="Lọc theo loại đồ án"
+                    value={projectTypeFilter}
+                    onChange={(e) => setProjectTypeFilter(e.target.value)}
+                  >
+                    <option value="all">Mọi loại đồ án</option>
+                    <option value="specialized">Đồ án chuyên ngành</option>
+                    <option value="graduation">Đồ án tốt nghiệp</option>
+                  </NativeSelect>
+                </div>
+
+                <div>
+                  <NativeSelect
+                    aria-label="Lọc theo ngành"
+                    value={majorIdFilter}
+                    onChange={(e) => setMajorIdFilter(e.target.value)}
+                  >
+                    <option value="all">Mọi ngành</option>
+                    {majors.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+
+                <div>
+                  <Button type="submit" variant="primary" className="w-full">
+                    Lọc
+                  </Button>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={onlyOpen}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setOnlyOpen(checked);
+                      router.push(buildUrl({ onlyOpen: checked, page: 1 }));
+                    }}
+                    className="h-4 w-4 rounded border-border-strong accent-primary"
+                  />
+                  <span>Tin đang mở</span>
+                </label>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="text-xs font-medium text-primary hover:underline cursor-pointer"
+                  >
+                    Xóa bộ lọc
+                  </button>
+                )}
+              </div>
+            </form>
+            <div className="min-w-0 space-y-4">
+              {posts.length === 0 ? (
+                <EmptyState
+                  icon={Megaphone}
+                  title="Chưa có bài đăng tìm đồng đội phù hợp"
+                  action={
+                    hasActiveFilters ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleResetFilters}
+                      >
+                        Đặt lại bộ lọc
+                      </Button>
+                    ) : undefined
+                  }
                 />
-                <Input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Tìm tiêu đề, nội dung bài đăng..."
-                  aria-label="Tìm kiếm bài đăng"
-                  className="pl-9"
-                />
-              </div>
-
-              <div className="md:col-span-3">
-                <NativeSelect
-                  aria-label="Lọc theo loại bài đăng"
-                  value={postTypeFilter}
-                  onChange={(e) => setPostTypeFilter(e.target.value)}
-                >
-                  <option value="all">Mọi loại bài đăng</option>
-                  <option value="seeking_group">Sinh viên tìm nhóm</option>
-                  <option value="recruiting_members">Nhóm tuyển thành viên</option>
-                </NativeSelect>
-              </div>
-
-              <div className="md:col-span-2">
-                <NativeSelect
-                  aria-label="Lọc theo loại đồ án"
-                  value={projectTypeFilter}
-                  onChange={(e) => setProjectTypeFilter(e.target.value)}
-                >
-                  <option value="all">Mọi loại đồ án</option>
-                  <option value="specialized">Đồ án chuyên ngành</option>
-                  <option value="graduation">Đồ án tốt nghiệp</option>
-                </NativeSelect>
-              </div>
-
-              <div className="md:col-span-2">
-                <NativeSelect
-                  aria-label="Lọc theo ngành"
-                  value={majorIdFilter}
-                  onChange={(e) => setMajorIdFilter(e.target.value)}
-                >
-                  <option value="all">Mọi ngành</option>
-                  {majors.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
-
-              <div className="md:col-span-1">
-                <Button type="submit" variant="primary" className="w-full">
-                  Lọc
-                </Button>
-              </div>
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-3">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F1219] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={onlyOpen}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    setOnlyOpen(checked);
-                    router.push(buildUrl({ onlyOpen: checked, page: 1 }));
-                  }}
-                  className="h-4 w-4 rounded border-[#E5C7D5] text-[#BE185D]"
-                />
-                <span>Chỉ hiển thị bài đăng đang mở</span>
-              </label>
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="text-xs font-medium text-[#BE185D] hover:underline cursor-pointer"
-                >
-                  Xóa bộ lọc
-                </button>
+              ) : (
+                <>
+                  <div className="grid gap-3">
+                    {posts.map((post) => renderPostCard(post, false))}
+                  </div>
+                  <Pagination
+                    page={page}
+                    pageSize={pageSize}
+                    totalCount={totalPosts}
+                    createHref={(nextPage) => buildUrl({ page: nextPage })}
+                  />
+                </>
               )}
             </div>
-          </form>
-
-          {posts.length === 0 ? (
-            <EmptyState
-              icon={Megaphone}
-              title="Chưa có bài đăng tìm đồng đội phù hợp"
-              description="Thử thay đổi bộ lọc hoặc đăng bài mới để kết nối với các sinh viên đang tìm nhóm."
-              action={
-                hasActiveFilters ? (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleResetFilters}
-                  >
-                    Đặt lại bộ lọc
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <>
-              <div className="grid gap-4 md:grid-cols-2">
-                {posts.map((post) => renderPostCard(post, false))}
-              </div>
-              <Pagination
-                page={page}
-                pageSize={pageSize}
-                totalCount={totalPosts}
-                createHref={(nextPage) => buildUrl({ page: nextPage })}
-              />
-            </>
-          )}
+          </div>
         </>
       )}
 
@@ -778,8 +780,8 @@ export function RecruitmentBoard({
                 id="contact-msg"
                 value={contactMessage}
                 onChange={(e) => setContactMessage(e.target.value)}
-                minLength={5}
-                maxLength={500}
+                minLength={4}
+                maxLength={400}
                 required
               />
             </Field>

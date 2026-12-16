@@ -63,7 +63,6 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
     <PageTransition className="space-y-6">
       <PageHeader
         title="Nhóm Đồ án (CMP436 / CMP497)"
-        description="Tìm kiếm nhóm Đồ án chuyên ngành và Đồ án tốt nghiệp theo ngành học, kỹ năng yêu cầu và vai trò cần tuyển."
         breadcrumbs={[
           { label: "Trang chủ", href: "/dashboard" },
           { label: "Đồ án" },

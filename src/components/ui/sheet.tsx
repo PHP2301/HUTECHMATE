@@ -17,7 +17,7 @@ export const SheetOverlay = React.forwardRef<
   <RadixDialog.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-[#1F1219]/40 motion-safe:fade-in",
+      "fixed inset-0 z-50 bg-text-primary/40 motion-safe:fade-in",
       className,
     )}
     {...props}
@@ -39,7 +39,7 @@ export const SheetContent = React.forwardRef<
     <RadixDialog.Content
       ref={ref}
       className={cn(
-        "fixed inset-y-0 z-50 flex w-72 max-w-[85vw] flex-col border-[#F3DCE6] bg-[#FFFFFF] text-[#1F1219] shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
+        "fixed inset-y-0 z-50 flex w-72 max-w-[85vw] flex-col border-border bg-surface text-text-primary shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
         side === "left"
           ? "left-0 border-r motion-safe:slide-in-left"
           : "right-0 border-l motion-safe:slide-in",
@@ -50,7 +50,7 @@ export const SheetContent = React.forwardRef<
       {children}
       <RadixDialog.Close
         aria-label="Đóng thanh điều hướng"
-        className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#6B5B65] transition-colors hover:bg-[#FDF2F8] hover:text-[#1F1219] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]"
+        className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       </RadixDialog.Close>
@@ -65,7 +65,7 @@ export const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixDialog.Title
     ref={ref}
-    className={cn("text-base font-semibold text-[#1F1219]", className)}
+    className={cn("text-base font-semibold text-text-primary", className)}
     {...props}
   />
 ));
@@ -77,7 +77,7 @@ export const SheetDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixDialog.Description
     ref={ref}
-    className={cn("text-sm text-[#6B5B65]", className)}
+    className={cn("text-sm text-text-secondary", className)}
     {...props}
   />
 ));

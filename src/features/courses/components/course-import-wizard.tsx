@@ -248,10 +248,10 @@ export function CourseImportWizard({
               key={label}
               className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors ${
                 isCurrent
-                  ? "border-[#BE185D] bg-[#FCE7F3] text-[#9D174D]"
+                  ? "border-primary bg-primary-container text-primary-hover"
                   : isDone
                     ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
-                    : "border-[#F3DCE6] bg-[#FFFFFF] text-[#6B5B65]"
+                    : "border-border bg-surface text-text-secondary"
               }`}
             >
               {label}
@@ -266,9 +266,9 @@ export function CourseImportWizard({
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Trình hướng dẫn Import Danh mục Học phần (8 bước)</CardTitle>
+              <CardTitle>Tải tệp học phần</CardTitle>
               <CardDescription>
-                Hỗ trợ tệp CSV (UTF-8 BOM) và Excel (.xlsx) tối đa 5MB. Hỗ trợ học phần 0 tín chỉ và tự động từ chối dữ liệu điểm cá nhân.
+                CSV UTF-8 BOM hoặc Excel, tối đa 5 MB. Có hỗ trợ học phần 0 tín chỉ. Tệp có điểm cá nhân sẽ bị từ chối.
               </CardDescription>
             </div>
             {fileName && (
@@ -307,7 +307,7 @@ export function CourseImportWizard({
                   type="file"
                   accept=".csv,.xlsx"
                   onChange={handleFileChange}
-                  className="block w-full max-w-sm rounded-lg border border-[#F3DCE6] bg-[#FFFFFF] px-3 py-2 text-sm text-[#1F1219] file:mr-3 file:rounded-md file:border-0 file:bg-[#FCE7F3] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#9D174D] hover:file:bg-[#FCE7F3] cursor-pointer"
+                  className="block w-full max-w-sm rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary file:mr-3 file:rounded-md file:border-0 file:bg-primary-container file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-hover hover:file:bg-primary-container cursor-pointer"
                 />
                 {preview && (
                   <Button
@@ -327,8 +327,8 @@ export function CourseImportWizard({
             </Field>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3.5">
-            <label className="inline-flex items-center gap-2 text-sm text-[#1F1219] cursor-pointer">
+          <div className="flex flex-wrap items-center gap-6 rounded-lg border border-border bg-bg p-3.5">
+            <label className="inline-flex items-center gap-2 text-sm text-text-primary cursor-pointer">
               <Checkbox
                 checked={isDemo}
                 onCheckedChange={(checked) => setIsDemo(Boolean(checked))}
@@ -336,7 +336,7 @@ export function CourseImportWizard({
               <span>Đánh dấu dữ liệu mẫu kiểm thử (is_demo = true)</span>
             </label>
 
-            <label className="inline-flex items-center gap-2 text-sm text-[#1F1219] cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-sm text-text-primary cursor-pointer">
               <Checkbox
                 checked={allowStripGradeColumns}
                 onCheckedChange={(checked) =>
@@ -349,9 +349,9 @@ export function CourseImportWizard({
 
           {preview && (
             <>
-              <div className="space-y-3 rounded-xl border border-[#F3DCE6] p-4">
+              <div className="space-y-3 rounded-xl border border-border p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#1F1219]">
+                  <h3 className="text-sm font-semibold text-text-primary">
                     Bước 4: Ánh xạ cột dữ liệu
                   </h3>
                   <Button
@@ -414,26 +414,26 @@ export function CourseImportWizard({
               )}
 
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-lg border border-[#F3DCE6] bg-[#FFFFFF] p-3">
-                  <p className="text-xs text-[#6B5B65]">Học phần hợp lệ</p>
-                  <p className="mt-1 text-xl font-semibold text-[#1F1219]">
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <p className="text-xs text-text-secondary">Học phần hợp lệ</p>
+                  <p className="mt-1 text-xl font-semibold text-text-primary">
                     {preview.validRows.length} / {preview.totalDataRows}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#F3DCE6] bg-[#FFFFFF] p-3">
-                  <p className="text-xs text-[#6B5B65]">Tổng tín chỉ</p>
-                  <p className="mt-1 text-xl font-semibold text-[#1F1219]">
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <p className="text-xs text-text-secondary">Tổng tín chỉ</p>
+                  <p className="mt-1 text-xl font-semibold text-text-primary">
                     {preview.summary.totalCredits}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#F3DCE6] bg-[#FFFFFF] p-3">
-                  <p className="text-xs text-[#6B5B65]">TC không tính GDTC & GDQP</p>
-                  <p className="mt-1 text-xl font-semibold text-[#1F1219]">
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <p className="text-xs text-text-secondary">TC không tính GDTC & GDQP</p>
+                  <p className="mt-1 text-xl font-semibold text-text-primary">
                     {preview.summary.creditsWithoutPeAndDefense}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#F3DCE6] bg-[#FFFFFF] p-3">
-                  <p className="text-xs text-[#6B5B65]">Dòng lỗi / Trùng mã</p>
+                <div className="rounded-lg border border-border bg-surface p-3">
+                  <p className="text-xs text-text-secondary">Dòng lỗi / Trùng mã</p>
                   <p className="mt-1 text-xl font-semibold text-[#DC2626]">
                     {preview.invalidRows.length} / {preview.duplicateCodes.length}
                   </p>
@@ -449,7 +449,7 @@ export function CourseImportWizard({
                     {preview.invalidRows.map((inv) => (
                       <div
                         key={`${inv.rowNumber}-${inv.rawCode}`}
-                        className="rounded border border-[#FCA5A5] bg-[#FFFFFF] px-3 py-2"
+                        className="rounded border border-[#FCA5A5] bg-surface px-3 py-2"
                       >
                         <span className="font-semibold">
                           Dòng {inv.rowNumber} ({inv.rawCode || "Thiếu mã"}):
@@ -463,13 +463,13 @@ export function CourseImportWizard({
 
               {preview.validRows.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm font-semibold text-[#1F1219]">
+                  <p className="text-sm font-semibold text-text-primary">
                     Bước 6: Xem trước danh mục sẽ UPSERT ({preview.validRows.length} học phần)
                   </p>
-                  <div className="max-h-72 overflow-x-auto overflow-y-auto rounded-xl border border-[#F3DCE6]">
+                  <div className="max-h-72 overflow-x-auto overflow-y-auto rounded-xl border border-border">
                     <table className="w-full text-left text-xs">
-                      <thead className="sticky top-0 bg-[#FDF8FA] text-[#6B5B65]">
-                        <tr className="border-b border-[#F3DCE6]">
+                      <thead className="sticky top-0 bg-bg text-text-secondary">
+                        <tr className="border-b border-border">
                           <th className="px-3 py-2.5 font-semibold">Mã HP</th>
                           <th className="px-3 py-2.5 font-semibold">Tên học phần</th>
                           <th className="px-3 py-2.5 font-semibold">TC</th>
@@ -478,21 +478,21 @@ export function CourseImportWizard({
                           <th className="px-3 py-2.5 font-semibold">Gắn đồ án</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F3DCE6] bg-[#FFFFFF]">
+                      <tbody className="divide-y divide-border bg-surface">
                         {preview.validRows.slice(0, 60).map((row) => (
                           <tr key={row.code}>
-                            <td className="px-3 py-2 font-mono font-semibold text-[#1F1219]">
+                            <td className="px-3 py-2 font-mono font-semibold text-text-primary">
                               {row.code}
                             </td>
-                            <td className="px-3 py-2 text-[#1F1219]">{row.name}</td>
-                            <td className="px-3 py-2 text-[#1F1219]">{row.credits}</td>
-                            <td className="px-3 py-2 text-[#6B5B65]">{row.category}</td>
+                            <td className="px-3 py-2 text-text-primary">{row.name}</td>
+                            <td className="px-3 py-2 text-text-primary">{row.credits}</td>
+                            <td className="px-3 py-2 text-text-secondary">{row.category}</td>
                             <td className="px-3 py-2">
                               <Badge variant={row.allowStudyGroup ? "success" : "secondary"}>
                                 {row.allowStudyGroup ? "Cho phép" : "Tắt mặc định"}
                               </Badge>
                             </td>
-                            <td className="px-3 py-2 text-[#6B5B65]">
+                            <td className="px-3 py-2 text-text-secondary">
                               {row.linkedProjectType ?? "—"}
                             </td>
                           </tr>
@@ -533,8 +533,8 @@ export function CourseImportWizard({
           )}
         </CardContent>
 
-        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-4">
-          <div className="flex items-center gap-2 text-xs text-[#6B5B65]">
+        <CardFooter className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="flex items-center gap-2 text-xs text-text-secondary">
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
             <span>UPSERT idempotent theo (university_id, code)</span>
           </div>

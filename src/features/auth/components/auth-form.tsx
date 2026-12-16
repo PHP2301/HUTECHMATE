@@ -3,19 +3,39 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, UserRoundPlus } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorSummary, Field, FieldError, FieldHint, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Input, type InputProps } from "@/components/ui/input";
+import { cn } from "@/lib/utils/cn";
 import {
   forgotPasswordAction,
   loginAction,
   registerAction,
   resetPasswordAction,
 } from "@/features/auth/actions";
+
+function PasswordInput(props: InputProps) {
+  const [visible, setVisible] = useState(false);
+  const label = props.id === "confirmPassword" ? "mật khẩu xác nhận" : "mật khẩu";
+  return (
+    <div className="relative">
+      <Input {...props} type={visible ? "text" : "password"} className="pr-12" />
+      <button
+        type="button"
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-text-secondary hover:text-primary"
+        aria-label={(visible ? "Ẩn " : "Hiện ") + label}
+        aria-controls={props.id}
+        onClick={() => setVisible(!visible)}
+      >
+        {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}
 
 interface AuthFormProps {
   mode: "login" | "register" | "forgot" | "reset";
@@ -89,6 +109,8 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
           return;
         }
         if (result.data.requiresEmailVerification) {
+          setPassword("");
+          setConfirmPassword("");
           setSuccessMessage(result.data.message);
         } else {
           router.push("/onboarding");
@@ -118,6 +140,9 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
       }
       router.push(result.data.redirectTo);
       router.refresh();
+    } catch {
+      setFormError("Chưa kết nối được. Kiểm tra mạng rồi thử lại.");
+      setFocusTrigger((n) => n + 1);
     } finally {
       setIsSubmitting(false);
     }
@@ -125,36 +150,43 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
 
   const titleMap = {
     login: "Đăng nhập UniMate",
-    register: "Tạo tài khoản sinh viên",
+    register: "Đăng ký",
     forgot: "Quên mật khẩu",
     reset: "Đặt lại mật khẩu",
   };
-
-  const descMap = {
-    login: "Sử dụng email đã đăng ký để truy cập nhóm đồ án và lớp học vượt.",
-    register: "Kết nối đồng đội phù hợp kỹ năng và nhu cầu học tập.",
-    forgot: "Nhập email tài khoản để nhận liên kết đặt lại mật khẩu.",
-    reset: "Nhập mật khẩu mới cho tài khoản UniMate của bạn.",
-  };
+  const isRegister = mode === "register";
+  const HeaderIcon = isRegister ? UserRoundPlus : mode === "forgot" ? Mail : KeyRound;
 
   return (
-    <div className="min-h-screen bg-[#FDF8FA] px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-[440px]">
-        <div className="mb-6 flex items-center justify-between">
-          <BrandMark href="/" />
+    <main className="min-h-screen bg-bg">
+      <header className="bg-campus px-4 pt-4 pb-14 text-white sm:px-6 sm:pb-20">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+          <div className="rounded-lg bg-surface px-2 text-text-primary">
+            <BrandMark href="/" />
+          </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6B5B65] hover:text-[#1F1219] transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-sm font-medium text-campus-muted hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Trang chủ
           </Link>
         </div>
-
-        <Card className="motion-safe:fade-up">
-          <CardHeader>
-            <CardTitle className="text-xl">{titleMap[mode]}</CardTitle>
-            <CardDescription>{descMap[mode]}</CardDescription>
+      </header>
+      <div className="relative mx-auto -mt-9 max-w-md px-4 pb-8 sm:-mt-12">
+        <Card className="shadow-sm sm:p-3">
+          <CardHeader className={cn(mode !== "login" && "flex-row items-center gap-3 pb-4")}>
+            {mode !== "login" && (
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary">
+                <HeaderIcon className="size-5" aria-hidden="true" />
+              </span>
+            )}
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-text-primary">{titleMap[mode]}</h1>
+              {mode === "forgot" && (
+                <p className="text-sm text-text-secondary">Nhận liên kết đặt lại qua email.</p>
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {reasonBanner ? (
@@ -178,8 +210,12 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
 
             <ErrorSummary errors={summaryErrors} focusTrigger={focusTrigger} />
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-              {mode === "register" ? (
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-3"
+              noValidate
+            >
+              {isRegister ? (
                 <Field id="displayName">
                   <FieldLabel required>Tên hiển thị</FieldLabel>
                   <Input
@@ -199,7 +235,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
 
               {mode !== "reset" ? (
                 <Field id="email">
-                  <FieldLabel required>Email</FieldLabel>
+                  <FieldLabel required>{isRegister ? "Email sinh viên" : "Email"}</FieldLabel>
                   <Input
                     id="email"
                     name="email"
@@ -217,8 +253,8 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
 
               {mode !== "forgot" ? (
                 <Field id="password">
-                  <FieldLabel required>Mật khẩu</FieldLabel>
-                  <Input
+                  <FieldLabel required>{mode === "reset" ? "Mật khẩu mới" : "Mật khẩu"}</FieldLabel>
+                  <PasswordInput
                     id="password"
                     name="password"
                     type="password"
@@ -228,8 +264,8 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                     error={Boolean(fieldErrors.password?.length)}
                     required
                   />
-                  {mode === "register" || mode === "reset" ? (
-                    <FieldHint>Ít nhất 8 ký tự. Không dùng mật khẩu cổng thông tin nhà trường.</FieldHint>
+                  {isRegister || mode === "reset" ? (
+                    <FieldHint>Từ 8 ký tự. Dùng mật khẩu riêng cho UniMate.</FieldHint>
                   ) : null}
                   <FieldError>{fieldErrors.password?.[0]}</FieldError>
                 </Field>
@@ -238,7 +274,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
               {mode === "register" || mode === "reset" ? (
                 <Field id="confirmPassword">
                   <FieldLabel required>Xác nhận mật khẩu</FieldLabel>
-                  <Input
+                  <PasswordInput
                     id="confirmPassword"
                     name="confirmPassword"
                     type="password"
@@ -252,21 +288,21 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                 </Field>
               ) : null}
 
-              {mode === "register" ? (
-                <div className="space-y-1.5">
+              {isRegister ? (
+                <div className="space-y-1.5 rounded-lg bg-surface-subtle p-3">
                   <div className="flex items-start gap-2.5">
                     <Checkbox
                       id="acceptTerms"
                       checked={acceptTerms}
                       onCheckedChange={(checked) => setAcceptTerms(checked === true)}
                     />
-                    <label htmlFor="acceptTerms" className="text-sm leading-snug text-[#6B5B65]">
+                    <label htmlFor="acceptTerms" className="text-sm leading-snug text-text-secondary">
                       Tôi đồng ý với{" "}
-                      <Link href="/terms" className="font-medium text-[#BE185D] hover:underline">
+                      <Link href="/terms" className="font-medium text-primary hover:underline">
                         Điều khoản sử dụng
                       </Link>{" "}
                       và{" "}
-                      <Link href="/privacy" className="font-medium text-[#BE185D] hover:underline">
+                      <Link href="/privacy" className="font-medium text-primary hover:underline">
                         Chính sách quyền riêng tư
                       </Link>
                       .
@@ -284,33 +320,34 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                   : mode === "register"
                     ? "Tạo tài khoản"
                     : mode === "forgot"
-                      ? "Gửi liên kết khôi phục"
+                      ? "Gửi liên kết"
                       : "Cập nhật mật khẩu"}
               </Button>
             </form>
 
-            <div className="border-t border-[#F3DCE6] pt-4 text-center text-sm text-[#6B5B65]">
+            <div className="border-t border-border pt-4 text-center text-sm text-text-secondary">
               {mode === "login" ? (
                 <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
-                  <Link href="/forgot-password" className="font-medium text-[#BE185D] hover:underline">
+                  <Link href="/forgot-password" className="font-medium text-primary hover:underline">
                     Quên mật khẩu?
                   </Link>
                   <span>
                     Chưa có tài khoản?{" "}
-                    <Link href="/register" className="font-medium text-[#BE185D] hover:underline">
+                    <Link href="/register" className="font-medium text-primary hover:underline">
                       Đăng ký
                     </Link>
                   </span>
                 </div>
-              ) : mode === "register" ? (
+              ) : isRegister ? (
                 <span>
                   Đã có tài khoản?{" "}
-                  <Link href="/login" className="font-medium text-[#BE185D] hover:underline">
+                  <Link href="/login" className="font-medium text-primary hover:underline">
                     Đăng nhập
                   </Link>
                 </span>
               ) : (
-                <Link href="/login" className="font-medium text-[#BE185D] hover:underline">
+                <Link href="/login" className="inline-flex min-h-10 items-center gap-1.5 rounded font-medium text-primary hover:underline">
+                  <ArrowLeft className="size-4" aria-hidden="true" />
                   Quay lại trang đăng nhập
                 </Link>
               )}
@@ -318,6 +355,6 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }

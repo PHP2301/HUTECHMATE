@@ -18,11 +18,8 @@ export default async function OnboardingPage() {
   ]);
 
   return (
-    <PageTransition>
-      <PageHeader
-        title="Hoàn thiện hồ sơ sinh viên"
-        description="Cung cấp thông tin ngành học và kỹ năng để hệ thống gợi ý nhóm đồ án phù hợp."
-      />
+    <PageTransition className="mx-auto max-w-6xl space-y-5">
+      <PageHeader title="Hoàn thiện hồ sơ sinh viên" />
       <ProfileForm
         mode="onboarding"
         referenceData={referenceData}

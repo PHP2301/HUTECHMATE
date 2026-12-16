@@ -32,6 +32,7 @@
    - Chat riêng giữa 2 sinh viên chỉ mở sau khi yêu cầu liên hệ (`contact_requests`) được chấp nhận.
    - Chat nhóm chỉ dành cho thành viên đang hoạt động (`left_at IS NULL AND removed_at IS NULL`).
    - Idempotency theo `client_message_id`, phân trang theo cursor `(created_at, id)`, optimistic UI có trạng thái gửi lỗi & thử lại.
+   - Khi mất kết nối, ứng dụng đồng bộ lại lịch sử theo thời gian và mã tin đã tải đủ. Trung tâm thông báo hiển thị 6 mục mỗi trang và đếm toàn bộ mục chưa đọc.
    - Khi thành viên rời nhóm hoặc bị loại, RLS thu hồi ngay quyền đọc/gửi tin nhắn.
 
 5. **Admin Dashboard & Kiểm duyệt:**
@@ -45,10 +46,13 @@
 
 ---
 
+Hồ sơ, trường riêng, kỹ năng và cờ hoàn thiện được lưu chung qua `save_student_profile`. Đơn mới và lời mời phải tạo thông báo cùng giao dịch. Danh sách gợi ý loại nhóm hết hạn theo giờ Việt Nam và nhóm đã có đơn chờ của sinh viên. Việc cập nhật tình trạng tài khoản, kỹ năng, quyền mở nhóm và xử lý báo cáo phải có nhật ký.
+
 ## 2. Dữ liệu Học phần Thực tế & Quy tắc Import (`courses`)
 
 - Tập tin mục tiêu do chủ dự án cung cấp: `data/unimate_hutech_cntt_courses.csv` (58 học phần CNTT – Viện Công nghệ Việt – Hàn, HUTECH; tổng 155 tín chỉ, 150 tín chỉ không tính GDTC & GDQP; 4 học phần GDQP = 0 tín chỉ; `CMP436` = 3 tín chỉ; `CMP497` = 12 tín chỉ).
-- **Trạng thái hiện tại (`BLK-01`):** Chưa có tập tin `data/unimate_hutech_cntt_courses.csv` trong workspace. Hệ thống sử dụng tập tin mẫu `[DEMO]` (`data/demo_courses_sample.csv`) chỉ dùng cho kiểm thử tự động và quy trình import; **không** tự chế tạo danh mục 58 môn chính thức.
+- **Danh mục hiện có.** Migration 0012 nạp 58 học phần từ danh mục đã cung cấp. Lệnh `npm run test:db` so từng mã, tên và tín chỉ với CSV. Tệp `demo_courses_sample.csv` dành cho kiểm thử riêng.
+- **Phân trang.** Trên máy tính và điện thoại, sinh viên xem tối đa 5 học phần hoặc 6 nhóm học vượt mỗi trang. Quản trị viên xem tối đa 6 học phần mỗi trang. Tìm kiếm và bộ lọc áp dụng cho toàn bộ danh mục trước khi phân trang.
 - **Ràng buộc schema `courses`:**
   - Cho phép `credits >= 0` (để hỗ trợ học phần GDQP 0 tín chỉ).
   - Ràng buộc duy nhất `UNIQUE (university_id, code)` và `UPSERT` idempotent khi import lại.

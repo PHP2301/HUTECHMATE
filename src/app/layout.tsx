@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={`${beVietnamPro.variable} ${firaCode.variable}`}>
-      <body className="min-h-screen bg-[#FDF8FA] font-sans text-[#1F1219] antialiased selection:bg-[#FCE7F3] selection:text-[#9D174D]">
+      <body className="min-h-screen bg-bg font-sans text-text-primary antialiased selection:bg-primary-container selection:text-primary-hover">
         {children}
       </body>
     </html>

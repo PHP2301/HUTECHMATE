@@ -16,7 +16,7 @@ export const Label = React.forwardRef<
   <RadixLabel.Root
     ref={ref}
     className={cn(
-      "inline-flex items-center gap-1 text-sm font-medium leading-none text-[#1F1219] peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+      "inline-flex items-center gap-1 text-sm font-medium leading-none text-text-primary peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
       className,
     )}
     {...props}

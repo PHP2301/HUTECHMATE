@@ -35,6 +35,8 @@ export const getVerifiedUser = cache(async (): Promise<AuthenticatedContext | nu
       .maybeSingle(),
   ]);
 
+  if (!profile || !roleRow) return null;
+
   const role: AppRole = roleRow?.role === "admin" ? "admin" : "student";
   const accountStatus: AccountStatus =
     profile?.account_status === "suspended" || profile?.account_status === "deletion_requested"

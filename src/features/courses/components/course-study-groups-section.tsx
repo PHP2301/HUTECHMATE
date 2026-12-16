@@ -11,16 +11,12 @@ import type { StudyGroupListItem } from "@/types/domain";
 
 export interface CourseStudyGroupsSectionProps {
   courseId: string;
-  allowStudyGroup: boolean;
-  linkedProjectType: "specialized" | "graduation" | null;
   studyGroups: StudyGroupListItem[];
   isAuthenticated: boolean;
 }
 
 export function CourseStudyGroupsSection({
   courseId,
-  allowStudyGroup,
-  linkedProjectType,
   studyGroups,
   isAuthenticated,
 }: CourseStudyGroupsSectionProps) {
@@ -65,34 +61,13 @@ export function CourseStudyGroupsSection({
     return (
       <EmptyState
         icon={Users}
-        title="Chưa có nhóm học vượt nào được duyệt cho học phần này"
-        description={
-          linkedProjectType
-            ? "Học phần này thuộc phân hệ Đồ án. Hãy tìm hoặc tạo nhóm tại mục Đồ án."
-            : allowStudyGroup
-              ? "Bạn có thể là người đầu tiên mở nhóm tập hợp nhu cầu cho học phần này."
-              : "Học phần này hiện không mở nhóm học vượt."
-        }
-        actionLabel={
-          linkedProjectType
-            ? "Tìm nhóm đồ án"
-            : allowStudyGroup
-              ? "Tạo nhóm học vượt"
-              : undefined
-        }
-        actionHref={
-          linkedProjectType
-            ? `/projects/new?type=${linkedProjectType}`
-            : allowStudyGroup
-              ? `/study-groups/new?courseId=${courseId}`
-              : undefined
-        }
+        title="Chưa có nhóm học vượt"
       />
     );
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-3 md:grid-cols-2">
       {studyGroups.map((group) => (
         <StudyGroupCard
           key={group.id}

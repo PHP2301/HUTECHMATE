@@ -29,7 +29,7 @@ export function sanitizeRedirectPath(nextPath: string | null | undefined, fallba
     return fallback;
   }
   const trimmed = nextPath.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\") || trimmed.includes("://")) {
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.includes("\\") || trimmed.includes("://") || /[\r\n\t]/.test(trimmed)) {
     return fallback;
   }
   return trimmed;

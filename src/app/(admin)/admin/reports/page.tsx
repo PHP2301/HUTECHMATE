@@ -18,8 +18,7 @@ export default async function AdminReportsPage() {
   return (
     <PageTransition className="space-y-6">
       <PageHeader
-        title="Báo cáo vi phạm &amp; Nhật ký kiểm duyệt"
-        description="Xem xét các báo cáo từ sinh viên (bao gồm trích đoạn tin nhắn bị báo cáo) và tra cứu lịch sử xử lý."
+        title="Báo cáo vi phạm"
         breadcrumbs={[
           { label: "Quản trị", href: "/admin" },
           { label: "Báo cáo vi phạm" },

@@ -59,12 +59,11 @@ export async function markAllNotificationsReadAction(): Promise<
     return errResult("CONFIGURATION_ERROR", "Chưa cấu hình Supabase.");
   }
 
-  const { data, error } = await supabase
+  const { count, error } = await supabase
     .from("notifications")
-    .update({ is_read: true, read_at: new Date().toISOString() })
+    .update({ is_read: true, read_at: new Date().toISOString() }, { count: "exact" })
     .eq("recipient_id", auth.data.userId)
-    .eq("is_read", false)
-    .select("id");
+    .eq("is_read", false);
 
   if (error) {
     return errResult("INTERNAL_ERROR", "Không thể đánh dấu tất cả thông báo là đã đọc.");
@@ -72,5 +71,5 @@ export async function markAllNotificationsReadAction(): Promise<
 
   revalidatePath("/notifications");
   revalidatePath("/dashboard");
-  return okResult({ updatedCount: (data ?? []).length });
+  return okResult({ updatedCount: count ?? 0 });
 }

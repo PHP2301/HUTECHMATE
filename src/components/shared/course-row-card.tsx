@@ -28,20 +28,20 @@ export function CourseRowCard({
   return (
     <div
       className={cn(
-        "flex flex-col justify-between gap-4 rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4 transition-colors hover:border-[#E5C7D5] hover:bg-[#FDF2F8]/40 sm:flex-row sm:items-center",
+        "flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-surface-subtle/40 sm:flex-row sm:items-center",
         className,
       )}
     >
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center rounded-md bg-[#FDF2F8] border border-[#F3DCE6] px-2 py-0.5 font-mono text-xs font-medium text-[#BE185D]">
+          <span className="inline-flex items-center rounded-md bg-surface-subtle border border-border px-2 py-0.5 font-mono text-xs font-medium text-primary">
             {course.code}
           </span>
-          <span className="text-xs font-medium text-[#6B5B65] tabular-nums">
+          <span className="text-xs font-medium text-text-secondary tabular-nums">
             {course.credits} tín chỉ
           </span>
           {course.recommendedSemester !== null && (
-            <span className="text-xs text-[#6B5B65] tabular-nums">
+            <span className="text-xs text-text-secondary tabular-nums">
               · HK gợi ý {course.recommendedSemester}
             </span>
           )}
@@ -51,14 +51,14 @@ export function CourseRowCard({
         <Link
           href={detailHref}
           title={course.name}
-          className="block break-words rounded text-[15px] font-semibold leading-snug text-[#1F1219] hover:text-[#BE185D] transition-colors"
+          className="block break-words rounded text-[15px] font-semibold leading-snug text-text-primary hover:text-primary transition-colors"
         >
           <span className="line-clamp-2">{course.name}</span>
         </Link>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B5B65]">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
           {isProjectCourse ? (
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#9D174D]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-primary-hover">
               <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 Học phần đồ án — tìm đồng đội tại phân hệ Đồ án
@@ -66,7 +66,7 @@ export function CourseRowCard({
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 tabular-nums">
-              <Users className="h-3.5 w-3.5 text-[#6B5B65]" strokeWidth={1.75} aria-hidden="true" />
+              <Users className="h-3.5 w-3.5 text-text-secondary" strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {course.activeStudyGroupCount > 0
                   ? `${course.activeStudyGroupCount} nhóm đang tuyển`

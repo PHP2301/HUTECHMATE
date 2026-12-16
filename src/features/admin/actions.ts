@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { requireAdminActionAuth } from "@/lib/auth/guards";
 import { sanitizePlainText } from "@/lib/security/sanitize";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { errResult, okResult, type ActionResult } from "@/types/actions";
 import type { SkillRow } from "@/types/database";
@@ -107,34 +106,18 @@ export async function updateUserAccountStatusAction(
   }
 
   const cleanReason = sanitizePlainText(parsed.data.reason, 500);
-  const { data: updated, error } = await supabase
-    .from("profiles")
-    .update({ account_status: parsed.data.accountStatus })
-    .eq("id", parsed.data.userId)
-    .select("id")
-    .maybeSingle();
-
+  const { error } = await supabase.rpc("set_student_status", {
+    p_student: parsed.data.userId,
+    p_status: parsed.data.accountStatus,
+    p_reason: cleanReason,
+  });
   if (error) {
-    return errResult("INTERNAL_ERROR", "Không thể cập nhật trạng thái tài khoản.");
-  }
-  if (!updated) {
-    return errResult("NOT_FOUND", "Không tìm thấy tài khoản người dùng.");
-  }
-
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient) {
-    await adminClient.from("moderation_logs").insert({
-      actor_id: auth.data.userId,
-      target_type: "profile",
-      target_id: updated.id,
-      action: parsed.data.accountStatus === "suspended" ? "suspend" : "activate",
-      reason: cleanReason,
-    });
+    return errResult("CONFLICT", "Không thể đổi trạng thái. Hãy kiểm tra lại tài khoản và lý do.");
   }
 
   revalidatePath("/admin/users");
   revalidatePath("/admin");
-  return okResult({ userId: updated.id, accountStatus: parsed.data.accountStatus });
+  return okResult({ userId: parsed.data.userId, accountStatus: parsed.data.accountStatus });
 }
 
 export async function upsertSkillAction(
@@ -207,17 +190,6 @@ export async function upsertSkillAction(
     savedSkill = data as SkillRow;
   }
 
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient && savedSkill) {
-    await adminClient.from("moderation_logs").insert({
-      actor_id: auth.data.userId,
-      target_type: "skill",
-      target_id: savedSkill.id,
-      action: "update_policy",
-      reason: `Upsert skill ${savedSkill.name} (${savedSkill.category})`,
-    });
-  }
-
   revalidatePath("/admin/skills");
   revalidatePath("/admin/users");
   revalidatePath("/onboarding");
@@ -259,17 +231,6 @@ export async function toggleSkillActiveAction(
   }
   if (!data) {
     return errResult("NOT_FOUND", "Không tìm thấy kỹ năng.");
-  }
-
-  const adminClient = createSupabaseAdminClient();
-  if (adminClient) {
-    await adminClient.from("moderation_logs").insert({
-      actor_id: auth.data.userId,
-      target_type: "skill",
-      target_id: data.id,
-      action: "update_policy",
-      reason: `${parsed.data.isActive ? "Activate" : "Deactivate"} skill ${data.name}`,
-    });
   }
 
   revalidatePath("/admin/skills");

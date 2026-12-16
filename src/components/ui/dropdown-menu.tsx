@@ -21,15 +21,15 @@ export const DropdownMenuSubTrigger = React.forwardRef<
   <RadixDropdownMenu.SubTrigger
     ref={ref}
     className={cn(
-      "flex min-h-[44px] sm:min-h-[36px] cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-[#1F1219] outline-none",
-      "focus:bg-[#FDF2F8] data-[state=open]:bg-[#FDF2F8]",
+      "flex min-h-[44px] sm:min-h-[36px] cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-text-primary outline-none",
+      "focus:bg-surface-subtle data-[state=open]:bg-surface-subtle",
       inset && "pl-8",
       className,
     )}
     {...props}
   >
     {children}
-    <ChevronRight className="ml-auto h-4 w-4 text-[#6B5B65]" strokeWidth={1.75} aria-hidden="true" />
+    <ChevronRight className="ml-auto h-4 w-4 text-text-secondary" strokeWidth={1.75} aria-hidden="true" />
   </RadixDropdownMenu.SubTrigger>
 ));
 DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger";
@@ -41,7 +41,7 @@ export const DropdownMenuSubContent = React.forwardRef<
   <RadixDropdownMenu.SubContent
     ref={ref}
     className={cn(
-      "z-50 min-w-[10rem] overflow-hidden rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-1 text-[#1F1219] shadow-md motion-safe:scale-in",
+      "z-50 min-w-[10rem] overflow-hidden rounded-xl border border-border bg-surface p-1 text-text-primary shadow-md motion-safe:scale-in",
       className,
     )}
     {...props}
@@ -58,7 +58,7 @@ export const DropdownMenuContent = React.forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        "z-50 min-w-[11rem] overflow-hidden rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-1 text-[#1F1219] shadow-md motion-safe:scale-in",
+        "z-50 min-w-[11rem] overflow-hidden rounded-xl border border-border bg-surface p-1 text-text-primary shadow-md motion-safe:scale-in",
         className,
       )}
       {...props}
@@ -80,7 +80,7 @@ export const DropdownMenuItem = React.forwardRef<
       "relative flex min-h-[44px] sm:min-h-[38px] cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none transition-colors",
       destructive
         ? "text-[#DC2626] focus:bg-[#FFEDEA] focus:text-[#B91C1C]"
-        : "text-[#1F1219] focus:bg-[#FDF2F8]",
+        : "text-text-primary focus:bg-surface-subtle",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",
       className,
@@ -98,15 +98,15 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
     ref={ref}
     checked={checked}
     className={cn(
-      "relative flex min-h-[44px] sm:min-h-[38px] cursor-pointer select-none items-center rounded-lg py-1.5 pl-8 pr-2.5 text-sm text-[#1F1219] outline-none transition-colors",
-      "focus:bg-[#FDF2F8] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex min-h-[44px] sm:min-h-[38px] cursor-pointer select-none items-center rounded-lg py-1.5 pl-8 pr-2.5 text-sm text-text-primary outline-none transition-colors",
+      "focus:bg-surface-subtle data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className,
     )}
     {...props}
   >
     <span className="absolute left-2.5 flex h-4 w-4 items-center justify-center">
       <RadixDropdownMenu.ItemIndicator>
-        <Check className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
+        <Check className="h-4 w-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
       </RadixDropdownMenu.ItemIndicator>
     </span>
     {children}
@@ -123,7 +123,7 @@ export const DropdownMenuLabel = React.forwardRef<
   <RadixDropdownMenu.Label
     ref={ref}
     className={cn(
-      "px-2.5 py-1.5 text-xs font-semibold text-[#6B5B65]",
+      "px-2.5 py-1.5 text-xs font-semibold text-text-secondary",
       inset && "pl-8",
       className,
     )}
@@ -138,7 +138,7 @@ export const DropdownMenuSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <RadixDropdownMenu.Separator
     ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-[#F3DCE6]", className)}
+    className={cn("-mx-1 my-1 h-px bg-border", className)}
     {...props}
   />
 ));

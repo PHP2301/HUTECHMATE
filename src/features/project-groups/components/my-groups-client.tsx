@@ -142,13 +142,13 @@ export function MyGroupsClient({
   };
 
   return (
-    <Tabs defaultValue="projects" className="space-y-6">
-      <TabsList>
+    <Tabs defaultValue={studyGroups.length > 0 && projectGroups.length === 0 ? "study" : "projects"} className="space-y-5">
+      <TabsList aria-label="Hoạt động nhóm" className="grid w-full grid-cols-2 sm:grid-cols-4">
         <TabsTrigger value="projects">
-          Nhóm đồ án ({projectGroups.length})
+          Đồ án ({projectGroups.length})
         </TabsTrigger>
         <TabsTrigger value="study">
-          Nhóm học vượt ({studyGroups.length})
+          Học vượt ({studyGroups.length})
         </TabsTrigger>
         <TabsTrigger value="requests">
           Yêu cầu ({pendingOutgoingCount + incomingRequests.length} chờ)
@@ -163,7 +163,6 @@ export function MyGroupsClient({
           <EmptyState
             icon={FolderKanban}
             title="Bạn chưa tham gia hoặc tạo nhóm đồ án nào"
-            description="Tìm nhóm đồ án phù hợp kỹ năng hoặc tự khởi tạo nhóm mới."
             action={
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
@@ -176,7 +175,7 @@ export function MyGroupsClient({
             }
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {projectGroups.map((group) => {
               const isLeader = group.leaderId === currentUserId;
               return (
@@ -196,20 +195,20 @@ export function MyGroupsClient({
                     <CardTitle className="mt-2 line-clamp-2">
                       <Link
                         href={`/projects/${group.id}`}
-                        className="hover:text-[#BE185D]"
+                        className="hover:text-primary"
                       >
                         {group.title}
                       </Link>
                     </CardTitle>
-                    <p className="text-xs text-[#6B5B65]">
+                    <p className="text-xs text-text-secondary">
                       {group.majorName} · {group.termName}
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-2">
-                    <p className="line-clamp-2 text-sm text-[#6B5B65]">
+                    <p className="line-clamp-2 text-sm text-text-secondary">
                       {group.summary}
                     </p>
-                    <p className="text-xs font-medium text-[#1F1219]">
+                    <p className="text-xs font-medium text-text-primary">
                       {group.currentMemberCount}/{group.maxMembers} thành viên
                     </p>
                     {group.moderationStatus === "rejected" &&
@@ -237,7 +236,6 @@ export function MyGroupsClient({
           <EmptyState
             icon={BookOpen}
             title="Bạn chưa tham gia nhóm học vượt nào"
-            description="Tra cứu học phần trong danh mục để tham gia hoặc khởi tạo nhóm tập hợp nhu cầu học vượt."
             action={
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
@@ -250,7 +248,7 @@ export function MyGroupsClient({
             }
           />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {studyGroups.map((group) => {
               const targetReached =
                 group.operationalStatus === "target_reached" ||
@@ -282,21 +280,21 @@ export function MyGroupsClient({
                     <CardTitle className="mt-2 line-clamp-2">
                       <Link
                         href={`/study-groups/${group.id}`}
-                        className="hover:text-[#BE185D]"
+                        className="hover:text-primary"
                       >
                         {group.title}
                       </Link>
                     </CardTitle>
-                    <p className="text-xs text-[#6B5B65]">
+                    <p className="text-xs text-text-secondary">
                       {group.courseName} · {group.termName}
                     </p>
                   </CardHeader>
                   <CardContent className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[#1F1219]">
+                      <span className="font-medium text-text-primary">
                         {group.memberCount}/{group.targetSize} mục tiêu
                       </span>
-                      <span className="text-[#6B5B65]">
+                      <span className="text-text-secondary">
                         Tối đa {group.maxSize}
                       </span>
                     </div>
@@ -335,7 +333,6 @@ export function MyGroupsClient({
           <EmptyState
             icon={Clock}
             title="Chưa có yêu cầu tham gia nào"
-            description="Các yêu cầu bạn gửi tới nhóm đồ án hoặc yêu cầu cần bạn xét duyệt (nếu là trưởng nhóm) sẽ xuất hiện tại đây."
             actionLabel="Khám phá nhóm đồ án"
             actionHref="/projects"
           />
@@ -349,31 +346,31 @@ export function MyGroupsClient({
               </CardHeader>
               <CardContent className="space-y-3">
                 {outgoingRequests.length === 0 ? (
-                  <p className="text-sm text-[#6B5B65]">
+                  <p className="text-sm text-text-secondary">
                     Bạn chưa gửi yêu cầu tham gia nhóm đồ án nào.
                   </p>
                 ) : (
                   outgoingRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="rounded-xl border border-[#F3DCE6] p-3.5 space-y-2"
+                      className="rounded-xl border border-border p-3.5 space-y-2"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <Link
                             href={`/projects/${req.projectGroupId}`}
-                            className="text-sm font-semibold text-[#1F1219] hover:text-[#BE185D]"
+                            className="text-sm font-semibold text-text-primary hover:text-primary"
                           >
                             {req.projectGroupTitle || "Nhóm đồ án"}
                           </Link>
-                          <p className="text-xs text-[#6B5B65]">
+                          <p className="text-xs text-text-secondary">
                             Vai trò: {req.desiredRole} ·{" "}
                             {formatDateVi(req.createdAt)}
                           </p>
                         </div>
                         <StatusPill status={req.status} />
                       </div>
-                      <p className="text-xs text-[#6B5B65]">{req.message}</p>
+                      <p className="text-xs text-text-secondary">{req.message}</p>
                       {req.status === "pending" && (
                         <div className="pt-1">
                           <Button
@@ -403,35 +400,35 @@ export function MyGroupsClient({
               </CardHeader>
               <CardContent className="space-y-3">
                 {incomingRequests.length === 0 ? (
-                  <p className="text-sm text-[#6B5B65]">
+                  <p className="text-sm text-text-secondary">
                     Không có ứng viên nào đang chờ xét duyệt ở các nhóm bạn làm trưởng nhóm.
                   </p>
                 ) : (
                   incomingRequests.map((req) => (
                     <div
                       key={req.id}
-                      className="rounded-xl border border-[#F3DCE6] p-3.5 space-y-2"
+                      className="rounded-xl border border-border p-3.5 space-y-2"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-semibold text-[#1F1219]">
+                          <p className="text-sm font-semibold text-text-primary">
                             {req.applicantName}{" "}
-                            <span className="font-normal text-[#6B5B65]">
+                            <span className="font-normal text-text-secondary">
                               ứng tuyển {req.desiredRole}
                             </span>
                           </p>
                           <Link
                             href={`/projects/${req.projectGroupId}`}
-                            className="text-xs font-medium text-[#BE185D] hover:underline"
+                            className="text-xs font-medium text-primary hover:underline"
                           >
                             {req.projectGroupTitle}
                           </Link>
                         </div>
-                        <span className="text-xs text-[#6B5B65]">
+                        <span className="text-xs text-text-secondary">
                           {formatRelativeTimeVi(req.createdAt)}
                         </span>
                       </div>
-                      <p className="text-xs text-[#6B5B65]">{req.message}</p>
+                      <p className="text-xs text-text-secondary">{req.message}</p>
                       <div className="flex flex-wrap items-center gap-2 pt-1">
                         <Button
                           type="button"
@@ -470,7 +467,6 @@ export function MyGroupsClient({
           <EmptyState
             icon={Megaphone}
             title="Bạn chưa đăng bài tìm đồng đội nào"
-            description="Đăng tin tìm nhóm hoặc tuyển thành viên để tiếp cận sinh viên phù hợp."
             actionLabel="Đi tới Bảng tin tuyển thành viên"
             actionHref="/recruitment"
           />
@@ -490,12 +486,12 @@ export function MyGroupsClient({
                     />
                   </div>
                   <CardTitle className="mt-2">{post.title}</CardTitle>
-                  <p className="text-xs text-[#6B5B65]">
+                  <p className="text-xs text-text-secondary">
                     {formatRelativeTimeVi(post.createdAt)}
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-2">
-                  <p className="line-clamp-3 text-sm text-[#6B5B65]">
+                  <p className="line-clamp-3 text-sm text-text-secondary">
                     {post.content}
                   </p>
                   {post.moderationStatus === "rejected" &&

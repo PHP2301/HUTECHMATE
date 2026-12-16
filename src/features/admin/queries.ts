@@ -2,6 +2,7 @@ import {
   computeCatalogCreditSummary,
   type CatalogCreditSummary,
 } from "@/features/courses/parser";
+import { requireAdminActionAuth } from "@/lib/auth/guards";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
@@ -349,6 +350,8 @@ export async function listAdminUsers(options?: {
     ]),
   );
 
+  const auth = await requireAdminActionAuth();
+  if (!auth.ok) return [];
   const emailMap = new Map<string, string>();
   const adminClient = createSupabaseAdminClient();
   if (adminClient) {

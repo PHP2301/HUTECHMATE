@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -24,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { ErrorSummary, Field, FieldError, FieldHint, FieldLabel } from "@/components/ui/field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -50,6 +50,7 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
   const router = useRouter();
   const { toast } = useToast();
 
+  const [category, setCategory] = React.useState("all");
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [reasonDialog, setReasonDialog] = React.useState<ReasonDialogState | null>(null);
   const [reasonText, setReasonText] = React.useState("");
@@ -138,352 +139,92 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
     }
   };
 
-  const renderBundle = (bundle: PendingApprovalsBundle, isPendingMode: boolean) => {
-    const count =
-      bundle.studyGroups.length + bundle.projectGroups.length + bundle.recruitmentPosts.length;
+  const renderBundle = (bundle: PendingApprovalsBundle, emptyTitle: string) => {
+    const sections = [
+      {
+        type: "study_group" as const, label: "Nhóm học vượt", icon: BookOpen,
+        items: bundle.studyGroups.map((item) => ({
+          ...item, body: item.description,
+          meta: [item.courseName, item.creatorName, `${item.targetSize}/${item.maxSize} sĩ số`],
+          badges: <><Badge variant="primary" className="font-mono">{item.courseCode}</Badge><StatusPill status={item.demandReason} /></>,
+        })),
+      },
+      {
+        type: "project_group" as const, label: "Nhóm đồ án", icon: FolderKanban,
+        items: bundle.projectGroups.map((item) => ({
+          ...item, body: item.summary,
+          meta: [item.majorName, item.leaderName, `Tối đa ${item.maxMembers} thành viên`],
+          badges: <StatusPill status={item.projectType} />,
+        })),
+      },
+      {
+        type: "recruitment_post" as const, label: "Bài tuyển thành viên", icon: Megaphone,
+        items: bundle.recruitmentPosts.map((item) => ({
+          ...item, body: item.content, meta: [item.authorName],
+          badges: <><StatusPill status={item.postType} /><StatusPill status={item.projectType} /></>,
+        })),
+      },
+    ].filter(({ type, items }) => items.length > 0 && (category === "all" || category === type));
 
-    if (count === 0) {
-      return (
-        <EmptyState
-          icon={Check}
-          title={
-            isPendingMode
-              ? "Không có nội dung chờ duyệt"
-              : "Chưa có nội dung đã xử lý gần đây"
-          }
-          description={
-            isPendingMode
-              ? "Tất cả nhóm học vượt, nhóm đồ án và bài đăng tuyển thành viên đã được xem xét."
-              : "Các nội dung đã duyệt, từ chối hoặc ẩn sẽ hiển thị tại đây."
-          }
-        />
-      );
+    if (sections.length === 0) {
+      return <EmptyState icon={Check} title={emptyTitle} />;
     }
 
     return (
-      <div className="space-y-8">
-        {/* Study Groups */}
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#1F1219]">
-              Nhóm học vượt ({bundle.studyGroups.length})
+      <div className="space-y-4">
+        {sections.map(({ type, label, icon: Icon, items }) => (
+          <section key={type} aria-label={label} className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <h2 className="flex items-center gap-2 border-b border-border bg-surface-subtle px-4 py-2.5 text-sm font-semibold">
+              <Icon className="size-4 text-primary" aria-hidden="true" />
+              {label} <span className="text-text-secondary">({items.length})</span>
             </h2>
-          </div>
-          {bundle.studyGroups.length === 0 ? (
-            <p className="text-sm text-[#6B5B65]">Không có nhóm học vượt nào trong mục này.</p>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {bundle.studyGroups.map((item) => (
-                <Card key={item.id}>
-                  <CardHeader className="space-y-2 pb-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="primary" className="font-mono">
-                          {item.courseCode}
-                        </Badge>
-                        <StatusPill status={item.demandReason} />
-                        <StatusPill status={item.moderationStatus} />
-                      </div>
-                      <span className="text-xs text-[#6B5B65]">
+            <div className="divide-y divide-border">
+              {items.map((item) => (
+                <article key={item.id} className="grid items-start gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="min-w-0 space-y-1.5">
+                    <h3 className="wrap-break-word text-base font-semibold">{item.title}</h3>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {item.badges}
+                      <StatusPill status={item.moderationStatus} />
+                      <time dateTime={item.createdAt} className="text-xs text-text-secondary">
                         {formatRelativeTimeVi(item.createdAt)}
-                      </span>
+                      </time>
                     </div>
-                    <CardTitle className="text-base break-words">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#6B5B65]">
-                      Học phần: <span className="font-medium text-[#1F1219]">{item.courseName}</span>{" "}
-                      · Người tạo:{" "}
-                      <span className="font-medium text-[#1F1219]">{item.creatorName}</span> · Sĩ
-                      số đề xuất: {item.targetSize}/{item.maxSize}
-                    </p>
-                    {item.description && (
-                      <p className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs leading-relaxed text-[#1F1219] break-words">
-                        {item.description}
-                      </p>
+                    <p className="wrap-break-word text-xs text-text-secondary">{item.meta.filter(Boolean).join(" · ")}</p>
+                    {item.body && (
+                      <p className="whitespace-pre-wrap wrap-break-word text-sm leading-relaxed">{item.body}</p>
                     )}
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      {item.moderationStatus === "pending" && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            loading={busyId === item.id}
-                            onClick={() => void handleDirectAction("study_group", item.id, "approve")}
-                          >
-                            <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Duyệt</span>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            disabled={busyId === item.id}
-                            onClick={() =>
-                              openReasonDialog({
-                                targetType: "study_group",
-                                targetId: item.id,
-                                targetTitle: item.title,
-                                action: "reject",
-                              })
-                            }
-                          >
-                            <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Từ chối</span>
-                          </Button>
-                        </>
-                      )}
-                      {item.moderationStatus !== "hidden" && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busyId === item.id}
-                          onClick={() =>
-                            openReasonDialog({
-                              targetType: "study_group",
-                              targetId: item.id,
-                              targetTitle: item.title,
-                              action: "hide",
-                            })
-                          }
-                        >
-                          <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Ẩn nội dung</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {item.moderationStatus === "pending" && (
+                      <>
+                        <Button size="sm" loading={busyId === item.id} onClick={() => void handleDirectAction(type, item.id, "approve")}>
+                          <Check className="size-3.5" aria-hidden="true" /> Duyệt
                         </Button>
-                      )}
-                      {(item.moderationStatus === "hidden" ||
-                        item.moderationStatus === "rejected") && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          loading={busyId === item.id}
-                          onClick={() => void handleDirectAction("study_group", item.id, "restore")}
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Khôi phục</span>
+                        <Button size="sm" variant="destructive" disabled={busyId === item.id}
+                          onClick={() => openReasonDialog({targetType: type, targetId: item.id, targetTitle: item.title, action: "reject"})}>
+                          <X className="size-3.5" aria-hidden="true" /> Từ chối
                         </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                      </>
+                    )}
+                    {item.moderationStatus !== "hidden" && (
+                      <Button size="sm" variant="outline" disabled={busyId === item.id}
+                        onClick={() => openReasonDialog({targetType: type, targetId: item.id, targetTitle: item.title, action: "hide"})}>
+                        <EyeOff className="size-3.5" aria-hidden="true" /> Ẩn
+                      </Button>
+                    )}
+                    {(item.moderationStatus === "hidden" || item.moderationStatus === "rejected") && (
+                      <Button size="sm" variant="outline" loading={busyId === item.id}
+                        onClick={() => void handleDirectAction(type, item.id, "restore")}>
+                        <RotateCcw className="size-3.5" aria-hidden="true" /> Khôi phục
+                      </Button>
+                    )}
+                  </div>
+                </article>
               ))}
             </div>
-          )}
-        </section>
-
-        {/* Project Groups */}
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <FolderKanban className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#1F1219]">
-              Nhóm đồ án ({bundle.projectGroups.length})
-            </h2>
-          </div>
-          {bundle.projectGroups.length === 0 ? (
-            <p className="text-sm text-[#6B5B65]">Không có nhóm đồ án nào trong mục này.</p>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {bundle.projectGroups.map((item) => (
-                <Card key={item.id}>
-                  <CardHeader className="space-y-2 pb-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusPill status={item.projectType} />
-                        <StatusPill status={item.moderationStatus} />
-                      </div>
-                      <span className="text-xs text-[#6B5B65]">
-                        {formatRelativeTimeVi(item.createdAt)}
-                      </span>
-                    </div>
-                    <CardTitle className="text-base break-words">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#6B5B65]">
-                      Ngành: <span className="font-medium text-[#1F1219]">{item.majorName}</span> ·
-                      Trưởng nhóm:{" "}
-                      <span className="font-medium text-[#1F1219]">{item.leaderName}</span> · Tối
-                      đa {item.maxMembers} thành viên
-                    </p>
-                    <p className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs leading-relaxed text-[#1F1219] break-words">
-                      {item.summary}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      {item.moderationStatus === "pending" && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            loading={busyId === item.id}
-                            onClick={() =>
-                              void handleDirectAction("project_group", item.id, "approve")
-                            }
-                          >
-                            <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Duyệt</span>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            disabled={busyId === item.id}
-                            onClick={() =>
-                              openReasonDialog({
-                                targetType: "project_group",
-                                targetId: item.id,
-                                targetTitle: item.title,
-                                action: "reject",
-                              })
-                            }
-                          >
-                            <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Từ chối</span>
-                          </Button>
-                        </>
-                      )}
-                      {item.moderationStatus !== "hidden" && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busyId === item.id}
-                          onClick={() =>
-                            openReasonDialog({
-                              targetType: "project_group",
-                              targetId: item.id,
-                              targetTitle: item.title,
-                              action: "hide",
-                            })
-                          }
-                        >
-                          <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Ẩn nội dung</span>
-                        </Button>
-                      )}
-                      {(item.moderationStatus === "hidden" ||
-                        item.moderationStatus === "rejected") && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          loading={busyId === item.id}
-                          onClick={() =>
-                            void handleDirectAction("project_group", item.id, "restore")
-                          }
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Khôi phục</span>
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Recruitment Posts */}
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Megaphone className="h-4 w-4 text-[#BE185D]" strokeWidth={1.75} aria-hidden="true" />
-            <h2 className="text-base font-semibold text-[#1F1219]">
-              Bài đăng tuyển thành viên ({bundle.recruitmentPosts.length})
-            </h2>
-          </div>
-          {bundle.recruitmentPosts.length === 0 ? (
-            <p className="text-sm text-[#6B5B65]">Không có bài đăng nào trong mục này.</p>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {bundle.recruitmentPosts.map((item) => (
-                <Card key={item.id}>
-                  <CardHeader className="space-y-2 pb-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusPill status={item.postType} />
-                        <StatusPill status={item.projectType} />
-                        <StatusPill status={item.moderationStatus} />
-                      </div>
-                      <span className="text-xs text-[#6B5B65]">
-                        {formatRelativeTimeVi(item.createdAt)}
-                      </span>
-                    </div>
-                    <CardTitle className="text-base break-words">{item.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-sm">
-                    <p className="text-xs text-[#6B5B65]">
-                      Tác giả: <span className="font-medium text-[#1F1219]">{item.authorName}</span>
-                    </p>
-                    <p className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3 text-xs leading-relaxed text-[#1F1219] break-words">
-                      {item.content}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      {item.moderationStatus === "pending" && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="primary"
-                            loading={busyId === item.id}
-                            onClick={() =>
-                              void handleDirectAction("recruitment_post", item.id, "approve")
-                            }
-                          >
-                            <Check className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Duyệt</span>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            disabled={busyId === item.id}
-                            onClick={() =>
-                              openReasonDialog({
-                                targetType: "recruitment_post",
-                                targetId: item.id,
-                                targetTitle: item.title,
-                                action: "reject",
-                              })
-                            }
-                          >
-                            <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                            <span>Từ chối</span>
-                          </Button>
-                        </>
-                      )}
-                      {item.moderationStatus !== "hidden" && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busyId === item.id}
-                          onClick={() =>
-                            openReasonDialog({
-                              targetType: "recruitment_post",
-                              targetId: item.id,
-                              targetTitle: item.title,
-                              action: "hide",
-                            })
-                          }
-                        >
-                          <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Ẩn nội dung</span>
-                        </Button>
-                      )}
-                      {(item.moderationStatus === "hidden" ||
-                        item.moderationStatus === "rejected") && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          loading={busyId === item.id}
-                          onClick={() =>
-                            void handleDirectAction("recruitment_post", item.id, "restore")
-                          }
-                        >
-                          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          <span>Khôi phục</span>
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </section>
+          </section>
+        ))}
       </div>
     );
   };
@@ -491,13 +232,21 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
   return (
     <>
       <Tabs defaultValue="pending" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="pending">Chờ duyệt ({pendingTotal})</TabsTrigger>
-          <TabsTrigger value="recent">Đã xử lý gần đây ({recentTotal})</TabsTrigger>
-        </TabsList>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface p-2">
+          <TabsList aria-label="Trạng thái kiểm duyệt">
+            <TabsTrigger value="pending">Chờ duyệt ({pendingTotal})</TabsTrigger>
+            <TabsTrigger value="recent">Đã xử lý ({recentTotal})</TabsTrigger>
+          </TabsList>
+          <NativeSelect aria-label="Lọc loại nội dung" className="w-full sm:w-48" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="all">Mọi loại nội dung</option>
+            <option value="study_group">Nhóm học vượt</option>
+            <option value="project_group">Nhóm đồ án</option>
+            <option value="recruitment_post">Bài tuyển thành viên</option>
+          </NativeSelect>
+        </div>
 
-        <TabsContent value="pending">{renderBundle(pending, true)}</TabsContent>
-        <TabsContent value="recent">{renderBundle(recent, false)}</TabsContent>
+        <TabsContent value="pending">{renderBundle(pending, "Không có nội dung chờ duyệt")}</TabsContent>
+        <TabsContent value="recent">{renderBundle(recent, "Không có nội dung đã xử lý")}</TabsContent>
       </Tabs>
 
       <Dialog
@@ -512,11 +261,11 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
               {reasonDialog?.action === "reject" ? "Từ chối nội dung" : "Ẩn nội dung"}
             </DialogTitle>
             <DialogDescription>
-              Bắt buộc nhập lý do rõ ràng cho{" "}
-              <span className="font-medium text-[#1F1219]">
+              Nhập lý do cho{" "}
+              <span className="font-medium text-text-primary">
                 {reasonDialog?.targetTitle ?? "nội dung này"}
               </span>
-              . Lý do sẽ được lưu vào nhật ký kiểm duyệt và gửi tới người tạo.
+              . Lý do sẽ được gửi cho người tạo và lưu vào nhật ký.
             </DialogDescription>
           </DialogHeader>
 
@@ -529,11 +278,11 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
                 id="moderation-reason"
                 value={reasonText}
                 onChange={(e) => setReasonText(e.target.value)}
-                placeholder="Ví dụ: Nội dung thiếu thông tin học phần hoặc mô tả vai trò chưa rõ ràng."
+                placeholder="Ví dụ: Thiếu thông tin học phần."
                 maxLength={500}
                 error={dialogErrors.length > 0}
               />
-              <FieldHint>Tối thiểu 4 ký tự, tối đa 500 ký tự.</FieldHint>
+              <FieldHint>4–500 ký tự.</FieldHint>
               <FieldError>{dialogErrors[0]}</FieldError>
             </Field>
 

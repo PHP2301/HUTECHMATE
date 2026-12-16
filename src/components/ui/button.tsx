@@ -7,18 +7,18 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#BE185D]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150 select-none cursor-pointer disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
   {
     variants: {
       variant: {
         primary:
-          "bg-[#BE185D] text-white hover:bg-[#9D174D]",
+          "bg-primary text-white hover:bg-primary-hover",
         secondary:
-          "bg-[#FDF2F8] text-[#1F1219] hover:bg-[#FCE7F3] border border-[#F3DCE6]",
+          "bg-surface-subtle text-text-primary hover:bg-primary-container border border-border",
         outline:
-          "border border-[#F3DCE6] bg-[#FFFFFF] text-[#1F1219] hover:bg-[#FDF2F8] hover:border-[#E5C7D5]",
+          "border border-border bg-surface text-text-primary hover:bg-surface-subtle hover:border-border-strong",
         ghost:
-          "bg-transparent text-[#1F1219] hover:bg-[#FDF2F8]",
+          "bg-transparent text-text-primary hover:bg-surface-subtle",
         destructive:
           "bg-[#DC2626] text-white hover:bg-[#B91C1C]",
       },

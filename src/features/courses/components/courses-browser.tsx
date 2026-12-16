@@ -103,6 +103,14 @@ export function CoursesBrowser({
     router.push(buildUrl({ page: 1 }));
   };
 
+  const pageHref = (page: number) => buildUrl({
+    page,
+    query: initialQuery,
+    credits: initialCredits,
+    category: initialCategory,
+    onlyRecruiting: initialOnlyRecruiting,
+  });
+
   const handleResetFilters = () => {
     setQuery("");
     setCredits("all");
@@ -152,24 +160,25 @@ export function CoursesBrowser({
     initialOnlyRecruiting;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <form
         onSubmit={handleFilterSubmit}
-        className="rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] p-4"
+        className="rounded-xl border border-border bg-surface p-3 sm:p-4"
       >
-        <div className="grid gap-3 md:grid-cols-12">
-          <div className="relative md:col-span-5">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-12 md:gap-3">
+          <div className="relative col-span-2 md:col-span-5">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6B5B65]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
               aria-hidden="true"
             />
             <Input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm mã môn hoặc tên môn (có dấu hoặc không dấu)..."
+              placeholder="Tìm mã hoặc tên học phần"
               aria-label="Tìm kiếm học phần"
               className="pl-9"
+              maxLength={100}
             />
           </div>
 
@@ -204,37 +213,36 @@ export function CoursesBrowser({
             </NativeSelect>
           </div>
 
-          <div className="flex items-center gap-2 md:col-span-2">
-            <Button type="submit" variant="primary" className="w-full">
+          <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 md:contents">
+            <Button type="submit" className="order-last px-6 md:order-none md:col-span-2">
               Lọc
             </Button>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 md:col-span-12">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyRecruiting}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setOnlyRecruiting(checked);
+                    router.push(buildUrl({ onlyRecruiting: checked, page: 1 }));
+                  }}
+                  className="h-4 w-4 rounded border-border-strong accent-primary"
+                />
+                <span>Chỉ môn có nhóm mở</span>
+              </label>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="text-xs font-medium text-primary hover:underline cursor-pointer"
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#F3DCE6] pt-3">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F1219] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={onlyRecruiting}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setOnlyRecruiting(checked);
-                router.push(buildUrl({ onlyRecruiting: checked, page: 1 }));
-              }}
-              className="h-4 w-4 rounded border-[#E5C7D5] accent-[#BE185D]"
-            />
-            <span>Chỉ hiển thị môn đang có nhóm mở</span>
-          </label>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="text-xs font-medium text-[#BE185D] hover:underline cursor-pointer"
-            >
-              Xóa bộ lọc
-            </button>
-          )}
         </div>
       </form>
 
@@ -246,27 +254,16 @@ export function CoursesBrowser({
           router.push(buildUrl({ tab: nextTab, page: 1 }));
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList>
-            <TabsTrigger value="courses">
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              <span>Môn học ({totalCourses})</span>
-            </TabsTrigger>
-            <TabsTrigger value="groups">
-              <Users className="h-4 w-4" aria-hidden="true" />
-              <span>Nhóm đang mở ({totalStudyGroups})</span>
-            </TabsTrigger>
-          </TabsList>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link href="/projects">Tìm nhóm đồ án (CMP436 / CMP497)</Link>
-            </Button>
-            <Button asChild variant="primary" size="sm">
-              <Link href="/study-groups/new">Tạo nhóm học vượt</Link>
-            </Button>
-          </div>
-        </div>
+        <TabsList className="max-sm:flex max-sm:justify-between max-sm:[&>button]:px-2">
+          <TabsTrigger value="courses">
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span>Môn học ({totalCourses})</span>
+          </TabsTrigger>
+          <TabsTrigger value="groups">
+            <Users className="h-4 w-4" aria-hidden="true" />
+            <span>Nhóm đang mở ({totalStudyGroups})</span>
+          </TabsTrigger>
+        </TabsList>
 
         <TabsContent value="courses" className="space-y-4">
           {courses.length === 0 ? (
@@ -292,12 +289,12 @@ export function CoursesBrowser({
             )
           ) : (
             <>
-              <div className="overflow-hidden rounded-xl border border-[#F3DCE6] bg-[#FFFFFF] divide-y divide-[#F3DCE6]">
+              <div className="overflow-hidden rounded-xl border border-border bg-surface">
                 {courses.map((course) => (
                   <CourseRowCard
                     key={course.id}
                     course={course}
-                    className="rounded-none border-0 hover:bg-[#FDF2F8]/60"
+                    className="gap-2 rounded-none border-0 px-3 py-2.5 not-first:border-t hover:bg-surface-subtle/60 sm:px-4"
                   />
                 ))}
               </div>
@@ -305,7 +302,8 @@ export function CoursesBrowser({
                 page={page}
                 pageSize={pageSize}
                 totalCount={totalCourses}
-                createHref={(nextPage) => buildUrl({ tab: "courses", page: nextPage })}
+                createHref={pageHref}
+                onPageChange={(nextPage) => router.push(pageHref(nextPage))}
               />
             </>
           )}
@@ -336,7 +334,8 @@ export function CoursesBrowser({
                 page={page}
                 pageSize={pageSize}
                 totalCount={totalStudyGroups}
-                createHref={(nextPage) => buildUrl({ tab: "groups", page: nextPage })}
+                createHref={pageHref}
+                onPageChange={(nextPage) => router.push(pageHref(nextPage))}
               />
             </>
           )}

@@ -34,14 +34,8 @@ export default async function CourseDetailPage({
     <PageTransition>
       <div className="space-y-6">
         <PageHeader
-          title={`${course.code} — ${course.name}`}
-          description={`Số tín chỉ: ${course.credits} · CTĐT: ${course.curriculumVersion}${
-            course.recommendedSemester !== null
-              ? ` · Học kỳ gợi ý: ${course.recommendedSemester}`
-              : ""
-          }`}
+          title={course.name}
           breadcrumbs={[
-            { label: "Trang chủ", href: "/dashboard" },
             { label: "Học phần", href: "/courses" },
             { label: course.code },
           ]}
@@ -64,17 +58,6 @@ export default async function CourseDetailPage({
           }
         />
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="primary" className="font-mono">
-            {course.code}
-          </Badge>
-          <Badge variant="outline">{course.credits} tín chỉ</Badge>
-          {course.isDemo && <Badge variant="warning">Dữ liệu mẫu</Badge>}
-          {!course.allowStudyGroup && !isProjectCourse && (
-            <Badge variant="secondary">Tạm tắt mở nhóm học vượt</Badge>
-          )}
-        </div>
-
         {(isProjectCourse || !course.allowStudyGroup) && (
           <Card className="border-[#FDE68A] bg-[#FFFBEB]">
             <CardContent className="flex flex-col gap-3 p-4 text-sm text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
@@ -82,14 +65,14 @@ export default async function CourseDetailPage({
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   {isProjectCourse
-                    ? `Học phần ${course.code} là học phần đồ án. Sinh viên tìm đồng đội và đăng ký nhóm tại phân hệ Đồ án thay vì nhóm học vượt.`
-                    : `Quản trị viên hiện tắt tính năng tạo nhóm học vượt cho học phần ${course.code}.`}
+                    ? "Tìm đồng đội cho học phần này trong mục Đồ án."
+                    : "Học phần này đang tạm tắt mở nhóm học vượt."}
                 </span>
               </div>
               {isProjectCourse && (
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/projects?type=${course.linkedProjectType}`}>
-                    Xem các nhóm đồ án
+                    Xem nhóm đồ án
                   </Link>
                 </Button>
               )}
@@ -97,18 +80,40 @@ export default async function CourseDetailPage({
           </Card>
         )}
 
-        <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-[#1F1219]">
-            Nhóm học vượt đã duyệt ({studyGroups.length})
-          </h2>
-          <CourseStudyGroupsSection
-            courseId={course.id}
-            allowStudyGroup={course.allowStudyGroup}
-            linkedProjectType={course.linkedProjectType}
-            studyGroups={studyGroups}
-            isAuthenticated={Boolean(user)}
-          />
-        </section>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+          <aside aria-label="Thông tin học phần" className="rounded-2xl border border-border bg-surface p-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="primary" className="font-mono">{course.code}</Badge>
+              {course.isDemo && <Badge variant="warning">Dữ liệu mẫu</Badge>}
+            </div>
+            <dl className="mt-3 divide-y divide-border text-sm">
+              <div className="flex items-start justify-between gap-2 py-2">
+                <dt className="text-text-secondary">Tín chỉ</dt>
+                <dd className="font-semibold">{course.credits}</dd>
+              </div>
+              <div className="flex items-start justify-between gap-2 py-2">
+                <dt className="text-text-secondary">Chương trình</dt>
+                <dd className="min-w-0 wrap-anywhere text-right font-semibold">{course.curriculumVersion}</dd>
+              </div>
+              {course.recommendedSemester !== null && (
+                <div className="flex items-start justify-between gap-2 py-2">
+                  <dt className="text-text-secondary">Học kỳ gợi ý</dt>
+                  <dd className="font-semibold">{course.recommendedSemester}</dd>
+                </div>
+              )}
+            </dl>
+          </aside>
+          <section className="space-y-4">
+            <h2 className="text-lg font-semibold text-text-primary">
+              Nhóm học vượt ({studyGroups.length})
+            </h2>
+            <CourseStudyGroupsSection
+              courseId={course.id}
+              studyGroups={studyGroups}
+              isAuthenticated={Boolean(user)}
+            />
+          </section>
+        </div>
       </div>
     </PageTransition>
   );

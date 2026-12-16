@@ -56,10 +56,9 @@ export default async function ProjectGroupDetailPage({
       <PageHeader
         breadcrumbs={[
           { label: "Đồ án", href: `/projects?type=${group.projectType}` },
-          { label: group.title },
         ]}
         title={group.title}
-        description={`${group.majorName} · ${group.termName} · Trưởng nhóm: ${group.leaderName}`}
+        description={`${group.majorName} · ${group.termName}`}
         actions={
           <ProjectGroupHeaderActions
             groupId={group.id}
@@ -85,7 +84,7 @@ export default async function ProjectGroupDetailPage({
             </div>
             <p className="text-xs leading-relaxed">
               {group.moderationStatus === "pending"
-                ? "Nhóm đồ án này đang chờ Quản trị viên kiểm duyệt trước khi hiển thị công khai."
+                ? "Nhóm sẽ hiển thị công khai sau khi được duyệt."
                 : group.moderationStatus === "rejected"
                   ? `Nhóm chưa được duyệt${group.rejectionReason ? `: ${group.rejectionReason}` : "."}`
                   : `Nhóm hiện đang bị ẩn${group.rejectionReason ? `: ${group.rejectionReason}` : "."}`}
@@ -94,49 +93,21 @@ export default async function ProjectGroupDetailPage({
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
+        <div className="space-y-4 lg:col-start-1 lg:row-start-1">
           <Card>
             <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusPill status={group.projectType} />
-                  <StatusPill status={group.operationalStatus} />
-                </div>
-                {group.matchScore !== null ? (
-                  <Badge variant={group.matchScore >= 70 ? "success" : "primary"}>
-                    {formatMatchScoreLabel(group.matchScore)}
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary">Chưa đủ dữ liệu</Badge>
-                )}
-              </div>
-              <CardTitle className="mt-2">Định hướng đề tài</CardTitle>
+              <CardTitle>Đề tài</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="whitespace-pre-line text-sm leading-relaxed text-[#1F1219]">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-text-primary">
                 {group.summary}
               </p>
 
-              <div className="grid gap-3 border-t border-[#F3DCE6] pt-4 text-sm text-[#6B5B65] sm:grid-cols-2">
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    Sĩ số: {group.currentMemberCount}/{group.maxMembers} thành viên
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    Hạn tuyển: {formatDateVi(group.recruitmentDeadline)}
-                  </span>
-                </div>
-              </div>
-
               {group.recruitingRoles.length > 0 && (
-                <div className="space-y-1.5 border-t border-[#F3DCE6] pt-4">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
-                    Vai trò đang cần tuyển
+                <div className="space-y-1.5 border-t border-border pt-4">
+                  <p className="text-xs font-semibold text-text-secondary">
+                    Vị trí tuyển
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.recruitingRoles.map((role) => (
@@ -152,21 +123,21 @@ export default async function ProjectGroupDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Kỹ năng yêu cầu &amp; đối chiếu hồ sơ</CardTitle>
+              <CardTitle>Kỹ năng</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {group.skills.length === 0 ? (
-                <p className="text-sm text-[#6B5B65]">
-                  Nhóm chưa khai báo yêu cầu kỹ năng (Chưa đủ dữ liệu đối chiếu).
+                <p className="text-sm text-text-secondary">
+                  Chưa có yêu cầu kỹ năng.
                 </p>
               ) : (
                 <>
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#9D174D]">
-                      Kỹ năng bắt buộc (trọng số 2)
+                    <p className="text-xs font-semibold text-primary-hover">
+                      Bắt buộc
                     </p>
                     {requiredSkills.length === 0 ? (
-                      <p className="text-xs text-[#6B5B65]">Không có kỹ năng bắt buộc.</p>
+                      <p className="text-xs text-text-secondary">Không có kỹ năng bắt buộc.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {requiredSkills.map((skill) => (
@@ -182,11 +153,11 @@ export default async function ProjectGroupDetailPage({
                   </div>
 
                   <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-[#6B5B65]">
-                      Kỹ năng ưu tiên (trọng số 1)
+                    <p className="text-xs font-semibold text-text-secondary">
+                      Ưu tiên
                     </p>
                     {preferredSkills.length === 0 ? (
-                      <p className="text-xs text-[#6B5B65]">Không có kỹ năng ưu tiên.</p>
+                      <p className="text-xs text-text-secondary">Không có kỹ năng ưu tiên.</p>
                     ) : (
                       <div className="flex flex-wrap gap-2">
                         {preferredSkills.map((skill) => (
@@ -202,21 +173,21 @@ export default async function ProjectGroupDetailPage({
                   </div>
 
                   {user && group.matchScore !== null && (
-                    <div className="rounded-lg border border-[#F3DCE6] bg-[#FDF8FA] p-3.5 text-xs space-y-1.5">
-                      <p className="font-semibold text-[#1F1219]">
-                        Giải thích mức độ phù hợp kỹ năng ({group.matchScore}%):
+                    <div className="rounded-lg border border-border bg-bg p-3.5 text-xs space-y-1.5">
+                      <p className="font-semibold text-text-primary">
+                        Đối chiếu hồ sơ
                       </p>
                       <p className="text-[#15803D]">
-                        Đã đáp ứng:{" "}
+                        Khớp:{" "}
                         {group.matchedSkills.length > 0
                           ? group.matchedSkills.join(", ")
-                          : "Chưa có kỹ năng trùng khớp"}
+                          : "Chưa có"}
                       </p>
-                      <p className="text-[#6B5B65]">
-                        Còn thiếu:{" "}
+                      <p className="text-text-secondary">
+                        Thiếu:{" "}
                         {group.missingSkills.length > 0
                           ? group.missingSkills.join(", ")
-                          : "Không thiếu kỹ năng nào"}
+                          : "Không có"}
                       </p>
                     </div>
                   )}
@@ -227,10 +198,10 @@ export default async function ProjectGroupDetailPage({
 
           <Card>
             <CardHeader>
-              <CardTitle>Thành viên hiện tại ({members.length})</CardTitle>
+              <CardTitle>Thành viên ({members.length})</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="divide-y divide-[#F3DCE6]">
+              <ul className="divide-y divide-border">
                 {members.map((member) => (
                   <li
                     key={member.userId}
@@ -238,7 +209,7 @@ export default async function ProjectGroupDetailPage({
                   >
                     <div className="space-y-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-[#1F1219]">
+                        <span className="text-sm font-medium text-text-primary">
                           {member.displayName}
                         </span>
                         {member.memberRole === "leader" ? (
@@ -246,12 +217,10 @@ export default async function ProjectGroupDetailPage({
                             <Crown className="h-3 w-3" aria-hidden="true" />
                             <span>Trưởng nhóm</span>
                           </Badge>
-                        ) : (
-                          <Badge variant="secondary">Thành viên</Badge>
-                        )}
+                        ) : null}
                       </div>
-                      <p className="text-xs text-[#6B5B65]">
-                        Vai trò: {member.positionLabel || "Thành viên"} · Tham gia{" "}
+                      <p className="text-xs text-text-secondary">
+                        {member.positionLabel || "Thành viên"} ·{" "}
                         {formatDateVi(member.joinedAt)}
                       </p>
                     </div>
@@ -271,7 +240,42 @@ export default async function ProjectGroupDetailPage({
           )}
         </div>
 
-        <div className="space-y-6">
+        <aside className="order-first min-w-0 space-y-4 lg:order-none lg:col-start-2 lg:row-start-1">
+          <Card className="bg-surface-subtle">
+            <CardContent className="space-y-3 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill status={group.projectType} />
+                    <StatusPill status={group.operationalStatus} />
+                  </div>
+                  {group.matchScore !== null ? (
+                    <Badge variant={group.matchScore >= 70 ? "success" : "primary"}>
+                      {formatMatchScoreLabel(group.matchScore)}
+                    </Badge>
+                  ) : null}
+                </div>
+                <div className="grid gap-2.5 text-sm text-text-secondary">
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      {group.currentMemberCount}/{group.maxMembers} thành viên
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>
+                      Hạn tuyển {formatDateVi(group.recruitmentDeadline)}
+                    </span>
+                  </div>
+                </div>
+              {user && (
+                <div className="flex items-center gap-2 border-t border-border pt-3 text-sm text-text-secondary">
+                  <Crown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Trưởng nhóm {group.leaderName}</span>
+                </div>
+              )}
+            </CardContent>
+          </Card>
           <ProjectJoinRequestBox
             groupId={group.id}
             recruitingRoles={group.recruitingRoles}
@@ -284,21 +288,7 @@ export default async function ProjectGroupDetailPage({
             maxMembers={group.maxMembers}
           />
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Thông tin trưởng nhóm</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p className="font-medium text-[#1F1219]">{group.leaderName}</p>
-              <p className="text-xs text-[#6B5B65]">
-                Ngành: {group.majorName}
-              </p>
-              <p className="text-xs text-[#6B5B65]">
-                Cập nhật lần cuối: {formatDateVi(group.updatedAt)}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+        </aside>
       </div>
     </PageTransition>
   );

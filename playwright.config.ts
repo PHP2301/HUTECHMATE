@@ -11,8 +11,11 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
-    trace: "on-first-retry",
-    screenshot: "only-on-failure",
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
+      : undefined,
+    trace: process.env.E2E_SUPABASE_ENABLED === "true" ? "off" : "on-first-retry",
+    screenshot: process.env.E2E_SUPABASE_ENABLED === "true" ? "off" : "only-on-failure",
   },
   projects: [
     {
