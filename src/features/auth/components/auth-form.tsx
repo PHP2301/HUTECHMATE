@@ -118,7 +118,6 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
           setSuccessMessage(result.data.message);
         } else {
           router.push("/onboarding");
-          router.refresh();
         }
         return;
       }
@@ -143,7 +142,6 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
         return;
       }
       router.push(result.data.redirectTo);
-      router.refresh();
     } catch {
       setFormError("Chưa kết nối được. Kiểm tra mạng rồi thử lại.");
       setFocusTrigger((n) => n + 1);

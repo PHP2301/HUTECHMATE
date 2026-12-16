@@ -202,6 +202,8 @@ export async function joinStudyGroupAction(rawInput: unknown): Promise<
   }>;
   const first = rows[0];
 
+  revalidatePath("/courses");
+  revalidatePath("/courses/[id]", "page");
   revalidatePath("/study-groups");
   revalidatePath(`/study-groups/${parsed.data.groupId}`);
   revalidatePath("/my-groups");

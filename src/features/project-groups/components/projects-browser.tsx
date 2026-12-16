@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLiveFilters } from "@/components/shared/use-live-filters";
 import { FolderKanban, Search, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
@@ -58,7 +58,7 @@ export function ProjectsBrowser({
   initialOnlyMissingSlots,
   isAuthenticated,
 }: ProjectsBrowserProps) {
-  const router = useRouter();
+  const { apply, pending } = useLiveFilters();
 
   const [projectType, setProjectType] = React.useState<ProjectType>(initialType);
   const [query, setQuery] = React.useState<string>(initialQuery);
@@ -104,7 +104,7 @@ export function ProjectsBrowser({
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(buildUrl({ page: 1 }));
+    apply(buildUrl({ page: 1 }));
   };
 
   const handleResetFilters = () => {
@@ -113,7 +113,7 @@ export function ProjectsBrowser({
     setSkillId("all");
     setRole("");
     setOnlyMissingSlots(false);
-    router.push(
+    apply(
       projectType === "graduation" ? "/projects?type=graduation" : "/projects",
     );
   };
@@ -168,6 +168,8 @@ export function ProjectsBrowser({
             pageSize={pageSize}
             totalCount={totalGroups}
             createHref={(nextPage) => buildUrl({ page: nextPage })}
+            onPageChange={(nextPage) => apply(buildUrl({ page: nextPage }))}
+            disabled={pending}
           />
         </>
       )}
@@ -182,7 +184,7 @@ export function ProjectsBrowser({
           const nextType: ProjectType =
             nextVal === "graduation" ? "graduation" : "specialized";
           setProjectType(nextType);
-          router.push(buildUrl({ type: nextType, page: 1 }));
+          apply(buildUrl({ type: nextType, page: 1 }));
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -210,7 +212,7 @@ export function ProjectsBrowser({
                 <Input
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => { setQuery(e.target.value); apply(buildUrl({ query: e.target.value }), true); }}
                   placeholder="Tìm nhóm"
                   aria-label="Tìm kiếm nhóm đồ án"
                   className="pl-9"
@@ -221,7 +223,7 @@ export function ProjectsBrowser({
                 <NativeSelect
                   aria-label="Lọc theo ngành học"
                   value={majorId}
-                  onChange={(e) => setMajorId(e.target.value)}
+                  onChange={(e) => { setMajorId(e.target.value); apply(buildUrl({ majorId: e.target.value })); }}
                 >
                   <option value="all">Mọi ngành học</option>
                   {majors.map((m) => (
@@ -236,7 +238,7 @@ export function ProjectsBrowser({
                 <NativeSelect
                   aria-label="Lọc theo kỹ năng"
                   value={skillId}
-                  onChange={(e) => setSkillId(e.target.value)}
+                  onChange={(e) => { setSkillId(e.target.value); apply(buildUrl({ skillId: e.target.value })); }}
                 >
                   <option value="all">Mọi kỹ năng</option>
                   {skills.map((s) => (
@@ -251,7 +253,7 @@ export function ProjectsBrowser({
                 <Input
                   list="recruiting-roles-suggestions"
                   value={role}
-                  onChange={(e) => setRole(e.target.value)}
+                  onChange={(e) => { setRole(e.target.value); apply(buildUrl({ role: e.target.value }), true); }}
                   placeholder="Vai trò (Frontend...)"
                   aria-label="Lọc theo vai trò cần tuyển"
                 />
@@ -263,7 +265,7 @@ export function ProjectsBrowser({
               </div>
 
               <div>
-                <Button type="submit" variant="primary" className="w-full">
+                <Button type="submit" variant="primary" loading={pending} className="w-full">
                   Lọc
                 </Button>
               </div>
@@ -277,7 +279,7 @@ export function ProjectsBrowser({
                   onChange={(e) => {
                     const checked = e.target.checked;
                     setOnlyMissingSlots(checked);
-                    router.push(buildUrl({ onlyMissingSlots: checked, page: 1 }));
+                    apply(buildUrl({ onlyMissingSlots: checked, page: 1 }));
                   }}
                   className="h-4 w-4 rounded border-border-strong accent-primary"
                 />

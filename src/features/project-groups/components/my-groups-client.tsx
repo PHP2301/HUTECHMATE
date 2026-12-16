@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Check,
@@ -52,7 +51,6 @@ export function MyGroupsClient({
   outgoingRequests,
   recruitmentPosts,
 }: MyGroupsClientProps) {
-  const router = useRouter();
   const { toast } = useToast();
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
 
@@ -74,7 +72,6 @@ export function MyGroupsClient({
         return;
       }
       toast({ title: "Đã rút yêu cầu tham gia", variant: "default" });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
@@ -97,7 +94,6 @@ export function MyGroupsClient({
         description: "Thành viên đã được thêm vào nhóm và phòng chat nhóm.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
@@ -116,7 +112,6 @@ export function MyGroupsClient({
         return;
       }
       toast({ title: "Đã từ chối yêu cầu tham gia", variant: "default" });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
@@ -135,7 +130,6 @@ export function MyGroupsClient({
         return;
       }
       toast({ title: "Đã đóng bài đăng", variant: "default" });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }

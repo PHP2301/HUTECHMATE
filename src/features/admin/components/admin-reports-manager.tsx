@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { ClipboardList, Flag, Lock, ShieldCheck } from "lucide-react";
 import { ModerationLog, TARGET_TYPE_LABELS } from "./moderation-log";
 import { Badge } from "@/components/ui/badge";
@@ -76,7 +75,6 @@ function renderEvidenceSnapshot(snapshot: Record<string, unknown>, targetType: s
 }
 
 export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [statusFilter, setStatusFilter] = React.useState("all");
@@ -132,7 +130,6 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
         variant: "success",
       });
       setSelectedReport(null);
-      router.refresh();
     } finally {
       setSubmitting(false);
     }

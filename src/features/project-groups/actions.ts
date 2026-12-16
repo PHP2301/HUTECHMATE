@@ -295,6 +295,7 @@ export async function acceptJoinRequestAction(rawInput: unknown): Promise<
   const first = rows[0];
 
   revalidatePath("/projects");
+  revalidatePath("/projects/[id]", "page");
   revalidatePath("/my-groups");
   revalidatePath("/messages");
 
@@ -342,6 +343,7 @@ export async function rejectJoinRequestAction(
   }
 
   revalidatePath("/projects");
+  revalidatePath("/projects/[id]", "page");
   revalidatePath("/my-groups");
 
   return okResult({ requestId: parsed.data.requestId });

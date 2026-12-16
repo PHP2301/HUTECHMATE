@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLiveFilters } from "@/components/shared/use-live-filters";
 import {
   Flag,
   Megaphone,
@@ -83,7 +83,7 @@ export function RecruitmentBoard({
   initialOnlyOpen,
   currentUserId,
 }: RecruitmentBoardProps) {
-  const router = useRouter();
+  const { apply, pending } = useLiveFilters();
   const { toast } = useToast();
   const isAuthenticated = Boolean(currentUserId);
 
@@ -161,7 +161,7 @@ export function RecruitmentBoard({
 
   const handleFilterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(buildUrl({ page: 1 }));
+    apply(buildUrl({ page: 1 }));
   };
 
   const handleResetFilters = () => {
@@ -170,7 +170,7 @@ export function RecruitmentBoard({
     setProjectTypeFilter("all");
     setMajorIdFilter("all");
     setOnlyOpen(true);
-    router.push("/recruitment");
+    apply("/recruitment");
   };
 
   const handleCreatePost = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -215,7 +215,6 @@ export function RecruitmentBoard({
           "Bài đăng của bạn đang ở trạng thái Chờ duyệt trước khi hiển thị công khai.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -237,7 +236,6 @@ export function RecruitmentBoard({
         title: "Đã đóng bài đăng tuyển thành viên",
         variant: "default",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -627,7 +625,7 @@ export function RecruitmentBoard({
                   <Input
                     type="search"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => { setQuery(e.target.value); apply(buildUrl({ query: e.target.value }), true); }}
                     placeholder="Tìm bài đăng"
                     aria-label="Tìm kiếm bài đăng"
                     className="pl-9"
@@ -638,7 +636,7 @@ export function RecruitmentBoard({
                   <NativeSelect
                     aria-label="Lọc theo loại bài đăng"
                     value={postTypeFilter}
-                    onChange={(e) => setPostTypeFilter(e.target.value)}
+                    onChange={(e) => { setPostTypeFilter(e.target.value); apply(buildUrl({ postType: e.target.value })); }}
                   >
                     <option value="all">Mọi loại bài đăng</option>
                     <option value="seeking_group">Sinh viên tìm nhóm</option>
@@ -650,7 +648,7 @@ export function RecruitmentBoard({
                   <NativeSelect
                     aria-label="Lọc theo loại đồ án"
                     value={projectTypeFilter}
-                    onChange={(e) => setProjectTypeFilter(e.target.value)}
+                    onChange={(e) => { setProjectTypeFilter(e.target.value); apply(buildUrl({ projectType: e.target.value })); }}
                   >
                     <option value="all">Mọi loại đồ án</option>
                     <option value="specialized">Đồ án chuyên ngành</option>
@@ -662,7 +660,7 @@ export function RecruitmentBoard({
                   <NativeSelect
                     aria-label="Lọc theo ngành"
                     value={majorIdFilter}
-                    onChange={(e) => setMajorIdFilter(e.target.value)}
+                    onChange={(e) => { setMajorIdFilter(e.target.value); apply(buildUrl({ majorId: e.target.value })); }}
                   >
                     <option value="all">Mọi ngành</option>
                     {majors.map((m) => (
@@ -674,7 +672,7 @@ export function RecruitmentBoard({
                 </div>
 
                 <div>
-                  <Button type="submit" variant="primary" className="w-full">
+                  <Button type="submit" variant="primary" loading={pending} className="w-full">
                     Lọc
                   </Button>
                 </div>
@@ -688,7 +686,7 @@ export function RecruitmentBoard({
                     onChange={(e) => {
                       const checked = e.target.checked;
                       setOnlyOpen(checked);
-                      router.push(buildUrl({ onlyOpen: checked, page: 1 }));
+                      apply(buildUrl({ onlyOpen: checked, page: 1 }));
                     }}
                     className="h-4 w-4 rounded border-border-strong accent-primary"
                   />
@@ -734,6 +732,8 @@ export function RecruitmentBoard({
                     pageSize={pageSize}
                     totalCount={totalPosts}
                     createHref={(nextPage) => buildUrl({ page: nextPage })}
+                    onPageChange={(nextPage) => apply(buildUrl({ page: nextPage }))}
+                    disabled={pending}
                   />
                 </>
               )}

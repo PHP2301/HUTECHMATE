@@ -40,7 +40,6 @@ export function AccountDeletionCard({
         variant: "success",
       });
       router.push("/login");
-      router.refresh();
     } finally {
       setIsSubmitting(false);
     }

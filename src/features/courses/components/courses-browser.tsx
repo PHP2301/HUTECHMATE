@@ -163,7 +163,6 @@ function CourseResults({ courses: catalog, studyGroups: groups, isAuthenticated 
             : "Bạn đã được ghi nhận vào danh sách thành viên.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setJoiningGroupId(null);
     }
@@ -352,7 +351,7 @@ function CourseResults({ courses: catalog, studyGroups: groups, isAuthenticated 
                 pageSize={pageSize}
                 totalCount={totalCourses}
                 createHref={pageHref}
-                onPageChange={(nextPage) => router.push(pageHref(nextPage))}
+                onPageChange={(nextPage) => navigate(pageHref(nextPage))}
               />
             </>
           )}
@@ -384,7 +383,7 @@ function CourseResults({ courses: catalog, studyGroups: groups, isAuthenticated 
                 pageSize={pageSize}
                 totalCount={totalStudyGroups}
                 createHref={pageHref}
-                onPageChange={(nextPage) => router.push(pageHref(nextPage))}
+                onPageChange={(nextPage) => navigate(pageHref(nextPage))}
               />
             </>
           )}

@@ -95,7 +95,6 @@ export function StudyGroupDetailActions({
             : `Sĩ số hiện tại: ${res.data.memberCount}.`,
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -119,7 +118,6 @@ export function StudyGroupDetailActions({
         description: `Sĩ số hiện tại được cập nhật còn ${res.data.memberCount}.`,
         variant: "default",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -142,7 +140,6 @@ export function StudyGroupDetailActions({
         title: "Đã đóng nhóm học vượt",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }

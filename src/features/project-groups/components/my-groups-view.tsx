@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { BookOpen, FolderKanban, Inbox, Megaphone } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ProjectGroupCard } from "@/components/shared/project-group-card";
@@ -36,7 +35,6 @@ export function MyGroupsView({
   outgoingRequests,
   recruitmentPosts,
 }: MyGroupsViewProps) {
-  const router = useRouter();
   const { toast } = useToast();
   const [withdrawingId, setWithdrawingId] = React.useState<string | null>(null);
 
@@ -53,7 +51,6 @@ export function MyGroupsView({
         return;
       }
       toast({ title: "Đã rút yêu cầu tham gia", variant: "default" });
-      router.refresh();
     } finally {
       setWithdrawingId(null);
     }

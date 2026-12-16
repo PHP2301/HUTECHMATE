@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Check,
@@ -47,7 +46,6 @@ interface ReasonDialogState {
 }
 
 export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [category, setCategory] = React.useState("all");
@@ -88,7 +86,6 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
         description: "Trạng thái hiển thị và nhật ký kiểm duyệt đã được cập nhật.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusyId(null);
     }
@@ -133,7 +130,6 @@ export function ApprovalsManager({ pending, recent }: ApprovalsManagerProps) {
       });
       setReasonDialog(null);
       setReasonText("");
-      router.refresh();
     } finally {
       setDialogSubmitting(false);
     }

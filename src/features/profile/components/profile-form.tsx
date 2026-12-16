@@ -249,8 +249,7 @@ export function ProfileForm({
         description: "Thông tin kỹ năng đã được lưu để gợi ý nhóm phù hợp.",
         variant: "success",
       });
-      router.push(result.data.redirectTo);
-      router.refresh();
+      if (mode === "onboarding") router.replace(result.data.redirectTo);
     } finally {
       setIsSubmitting(false);
     }

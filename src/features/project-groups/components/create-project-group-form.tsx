@@ -189,7 +189,6 @@ export function CreateProjectGroupForm({
         variant: "success",
       });
       router.push(`/projects/${res.data.groupId}`);
-      router.refresh();
     } finally {
       setSubmitting(false);
     }

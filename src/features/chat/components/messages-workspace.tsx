@@ -433,7 +433,7 @@ export function MessagesWorkspace({
 
   const handleSelectConversation = (conversationId: string) => {
     setMobileView("thread");
-    router.push(`/messages?c=${conversationId}`);
+    router.push(`/messages?c=${conversationId}`, { scroll: false });
   };
 
   const handleCancelContact = async (requestId: string) => {
@@ -443,7 +443,6 @@ export function MessagesWorkspace({
       toast(result.ok
         ? { title: "Đã hủy lời mời", variant: "success" }
         : { title: result.error.message, variant: "error" });
-      router.refresh();
     } finally {
       setRespondingId(null);
     }
@@ -470,9 +469,8 @@ export function MessagesWorkspace({
       });
       if (accept && res.data.conversationId) {
         setMobileView("thread");
-        router.push(`/messages?c=${res.data.conversationId}`);
+        router.push(`/messages?c=${res.data.conversationId}`, { scroll: false });
       }
-      router.refresh();
     } finally {
       setRespondingId(null);
     }

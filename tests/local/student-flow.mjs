@@ -610,6 +610,17 @@ export async function exercise(local, getMail, sql) {
       await go(p, url);
       await expect(txt(p, name).first()).toBeVisible();
       await expect(txt(p, "Trần Minh")).toHaveCount(0);
+      if (url === "/projects" || url === "/recruitment") {
+        const doc = await p.evaluateHandle(() => document);
+        const search = p.getByLabel(url === "/projects" ? "Tìm kiếm nhóm đồ án" : "Tìm kiếm bài đăng");
+        await search.fill("zznomatch");
+        await p.waitForURL(/q=zznomatch/);
+        await expect(search).toBeFocused();
+        await search.fill("");
+        await p.waitForURL(baseURL + url);
+        await expect(txt(p, name).first()).toBeVisible();
+        assert.ok(await doc.evaluate(old => old === document));
+      }
     }
   }
   async function review() {

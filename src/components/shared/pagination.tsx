@@ -42,6 +42,14 @@ export function Pagination({
   const hasNext = currentPage < totalPages;
   const showPicker = onPageChange && totalPages <= 100;
 
+  function navigate(target: number) {
+    if (!onPageChange) return undefined;
+    return (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      onPageChange(target);
+    };
+  }
+
   return (
     <nav
       aria-label={ariaLabel}
@@ -73,7 +81,7 @@ export function Pagination({
       <div className={cn("flex items-center gap-2", showPicker && "max-sm:[&_svg]:hidden")}>
         {hasPrev && createHref && !disabled ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={createHref(prevPage)} aria-label="Trang trước">
+            <Link scroll={false} onNavigate={navigate(prevPage)} href={createHref(prevPage)} aria-label="Trang trước">
               <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Trước</span>
             </Link>
@@ -94,7 +102,7 @@ export function Pagination({
 
         {hasNext && createHref && !disabled ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={createHref(nextPage)} aria-label="Trang sau">
+            <Link scroll={false} onNavigate={navigate(nextPage)} href={createHref(nextPage)} aria-label="Trang sau">
               <span>Sau</span>
               <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </Link>

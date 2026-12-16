@@ -51,7 +51,6 @@ export function CourseStudyGroupsSection({
             : "Bạn đã tham gia nhóm thành công.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setJoiningId(null);
     }

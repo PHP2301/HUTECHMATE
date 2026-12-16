@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { BookOpen, Search, Upload } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,7 +52,6 @@ export function AdminCoursesManager({
   summary,
   universities,
 }: AdminCoursesManagerProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [query, setQuery] = React.useState("");
@@ -98,7 +96,6 @@ export function AdminCoursesManager({
           : "Đã tắt quyền mở nhóm học vượt cho học phần này.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setUpdatingId(null);
     }
@@ -238,7 +235,7 @@ export function AdminCoursesManager({
         </Card>
       </TabsContent>
       <TabsContent value="import" forceMount className="data-[state=inactive]:hidden">
-        <CourseImportWizard universities={universities} onImportSuccess={() => router.refresh()} />
+        <CourseImportWizard universities={universities} />
       </TabsContent>
     </Tabs>
   );

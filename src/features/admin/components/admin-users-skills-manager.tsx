@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { Plus, Search, ShieldAlert, ShieldCheck, Tag, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,7 +59,6 @@ export function AdminUsersSkillsManager({
   users,
   skills,
 }: AdminUsersSkillsManagerProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   // User filter & dialog state
@@ -137,7 +135,6 @@ export function AdminUsersSkillsManager({
         variant: "success",
       });
       setUserDialog(null);
-      router.refresh();
     } finally {
       setUserSubmitting(false);
     }
@@ -201,7 +198,6 @@ export function AdminUsersSkillsManager({
         variant: "success",
       });
       setSkillDialogOpen(false);
-      router.refresh();
     } finally {
       setSkillSubmitting(false);
     }
@@ -226,7 +222,6 @@ export function AdminUsersSkillsManager({
           : "Kỹ năng đã tạm ẩn khỏi hệ thống gợi ý.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setTogglingSkillId(null);
     }

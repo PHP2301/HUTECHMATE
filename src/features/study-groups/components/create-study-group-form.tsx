@@ -132,7 +132,6 @@ export function CreateStudyGroupForm({
         variant: "success",
       });
       router.push(`/study-groups/${res.data.groupId}`);
-      router.refresh();
     } finally {
       setSubmitting(false);
     }

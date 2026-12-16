@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Check,
   Crown,
@@ -65,7 +64,6 @@ export function ProjectGroupHeaderActions({
   operationalStatus,
   conversationId,
 }: ProjectGroupHeaderActionsProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [busy, setBusy] = React.useState<boolean>(false);
@@ -93,7 +91,6 @@ export function ProjectGroupHeaderActions({
         description: "Quyền truy cập phòng chat nhóm đã được thu hồi.",
         variant: "default",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -116,7 +113,6 @@ export function ProjectGroupHeaderActions({
         title: "Đã đóng tuyển thành viên",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -295,7 +291,6 @@ export function ProjectJoinRequestBox({
   currentMemberCount,
   maxMembers,
 }: ProjectJoinRequestBoxProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [desiredRole, setDesiredRole] = React.useState<string>(
@@ -350,7 +345,6 @@ export function ProjectJoinRequestBox({
           title: "Đã rút yêu cầu tham gia",
           variant: "default",
         });
-        router.refresh();
       } finally {
         setBusy(false);
       }
@@ -429,7 +423,6 @@ export function ProjectJoinRequestBox({
         variant: "success",
       });
       setMessage("");
-      router.refresh();
     } finally {
       setBusy(false);
     }
@@ -524,7 +517,6 @@ export function ProjectLeaderPanel({
   members,
   joinRequests,
 }: ProjectLeaderPanelProps) {
-  const router = useRouter();
   const { toast } = useToast();
 
   const [busyKey, setBusyKey] = React.useState<string | null>(null);
@@ -557,7 +549,6 @@ export function ProjectLeaderPanel({
         description: "Thành viên đã được thêm vào nhóm và phòng chat nhóm.",
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
@@ -586,7 +577,6 @@ export function ProjectLeaderPanel({
         title: "Đã từ chối yêu cầu tham gia",
         variant: "default",
       });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
@@ -614,7 +604,6 @@ export function ProjectLeaderPanel({
         description: "Quyền phòng chat của thành viên đã được thu hồi.",
         variant: "default",
       });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
@@ -642,7 +631,6 @@ export function ProjectLeaderPanel({
         description: `${confirmTransfer.displayName} hiện là trưởng nhóm mới.`,
         variant: "success",
       });
-      router.refresh();
     } finally {
       setBusyKey(null);
     }
