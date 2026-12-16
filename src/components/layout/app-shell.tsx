@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import type { AuthenticatedContext } from "@/types/domain";
-import { ToastProvider } from "@/components/ui/toast";
 import { AppSidebar, MobileSidebarDrawer } from "./app-sidebar";
 import { BrandMark } from "./brand-mark";
 import { PublicHeader } from "./public-header";
@@ -16,7 +15,7 @@ export function AppShell({ user, children }: AppShellProps) {
   const [collapsed, setCollapsed] = React.useState(false);
 
   return (
-    <ToastProvider>
+    <>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -57,6 +56,6 @@ export function AppShell({ user, children }: AppShellProps) {
           </main>
         </div>
       )}
-    </ToastProvider>
+    </>
   );
 }

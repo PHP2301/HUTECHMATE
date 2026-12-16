@@ -25,7 +25,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { ToastProvider } from "@/components/ui/toast";
 import { BrandMark } from "./brand-mark";
 
 interface AdminNavItem {
@@ -134,7 +133,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <ToastProvider>
+    <>
       <a
         href="#admin-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -191,6 +190,6 @@ export function AdminShell({ user, children }: AdminShellProps) {
           </main>
         </div>
       </div>
-    </ToastProvider>
+    </>
   );
 }

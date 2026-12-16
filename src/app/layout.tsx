@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, Fira_Code } from "next/font/google";
+import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -33,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${beVietnamPro.variable} ${firaCode.variable}`}>
       <body className="min-h-screen bg-bg font-sans text-text-primary antialiased selection:bg-primary-container selection:text-primary-hover">
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

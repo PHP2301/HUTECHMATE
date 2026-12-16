@@ -10,6 +10,7 @@ const pagePicker = (p) => p.getByRole("combobox", { name: "Chọn trang" });
 const courseRows = (p) => p.getByRole("link", { name: "Xem nhóm", exact: true });
 const catalogSwitches = (p) => p.getByRole("switch", { name: /^Cho phép mở nhóm học vượt cho / });
 const notices = (p) => p.getByRole("tabpanel").getByRole("listitem");
+const loginNotice = (p) => p.getByRole("status").filter({ hasText: "Đăng nhập thành công" });
 const txt = (p, name) => p.getByText(name, { exact: false });
 const shot = async (p, name) => {
   await p.evaluate(() => document.fonts.ready);
@@ -39,6 +40,23 @@ export async function exercise(local, getMail, sql) {
     await submit(p);
     await p.waitForURL(/\/(dashboard|onboarding|admin)/);
     await p.locator("h1").first().waitFor();
+  }
+
+  async function checkLoginNotice(p) {
+    const notice = loginNotice(p);
+    await expect(notice).toHaveCount(1);
+    await expect(notice).toBeInViewport();
+    const width = p.viewportSize().width;
+    await p.screenshot({
+      path: path.join(output, "..", "login-success-" + width + ".png"),
+      animations: "disabled",
+    });
+    if (width < 600) await notice.getByRole("button", { name: "Đóng thông báo" }).click();
+    await expect(notice).toHaveCount(0, { timeout: width < 600 ? 1500 : 6000 });
+    await p.reload();
+    await p.locator("h1").first().waitFor();
+    await expect(notice).toHaveCount(0);
+    console.log("Login notice PASS", width);
   }
 
   async function page(width = 390, height = 844) {
@@ -84,7 +102,14 @@ export async function exercise(local, getMail, sql) {
     const student = "mobile" + Date.now() + "@example.test",
       name = "Linh Nguyễn";
     applicant = { student, name };
+    await go(leader, "/login");
+    await inp(leader, "email").fill(local.leader);
+    await inp(leader, "password").fill(local.password + "invalid");
+    await submit(leader);
+    await expect(txt(leader, "Email hoặc mật khẩu không chính xác.")).toBeVisible();
+    await expect(loginNotice(leader)).toHaveCount(0);
     await login(leader, local.leader);
+    await checkLoginNotice(leader);
     await go(leader, group);
     console.log("B", await leader.locator("h1").first().textContent());
     await expect(txt(leader, "Thành viên (1)").first()).toBeVisible();
@@ -126,6 +151,9 @@ export async function exercise(local, getMail, sql) {
     await p.context().clearCookies();
     await login(p, student);
     await p.waitForURL(/\/onboarding/);
+    await expect(loginNotice(p)).toBeVisible();
+    await loginNotice(p).getByRole("button", { name: "Đóng thông báo" }).click();
+    await expect(loginNotice(p)).toHaveCount(0);
     await shot(p, "02-hoan-thien");
     await btn(p, "Frontend").first().click();
     await btn(p, "React").first().click();
@@ -226,6 +254,7 @@ export async function exercise(local, getMail, sql) {
   async function notificationsAndRecovery() {
     const p = await page(1440, 900);
     await login(p, local.student);
+    await checkLoginNotice(p);
     await go(p, "/notifications");
     const count = (n) => p.getByRole("tab", { name: "Chưa đọc (" + n + ")" });
     await expect(count(61)).toBeVisible();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, UserRoundPlus } from "lucide-react";
@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorSummary, Field, FieldError, FieldHint, FieldLabel } from "@/components/ui/field";
 import { Input, type InputProps } from "@/components/ui/input";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils/cn";
 import {
   forgotPasswordAction,
@@ -45,6 +46,8 @@ interface AuthFormProps {
 
 export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
   const router = useRouter();
+  const { toast } = useToast();
+  const [isRedirecting, startRedirect] = useTransition();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -75,6 +78,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting || isRedirecting) return;
     setIsSubmitting(true);
     setFieldErrors({});
     setFormError(null);
@@ -89,8 +93,8 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
           setFocusTrigger((n) => n + 1);
           return;
         }
-        router.push(result.data.redirectTo);
-        router.refresh();
+        toast({ title: "Đăng nhập thành công", variant: "success" });
+        startRedirect(() => router.replace(result.data.redirectTo));
         return;
       }
 
@@ -314,9 +318,11 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                 </div>
               ) : null}
 
-              <Button type="submit" className="w-full" loading={isSubmitting}>
+              <Button type="submit" className="w-full" loading={isSubmitting || isRedirecting}>
                 {mode === "login"
-                  ? "Đăng nhập"
+                  ? isRedirecting
+                    ? "Đang chuyển trang…"
+                    : isSubmitting ? "Đang đăng nhập…" : "Đăng nhập"
                   : mode === "register"
                     ? "Tạo tài khoản"
                     : mode === "forgot"
