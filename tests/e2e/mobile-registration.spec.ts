@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("mobile registration stacks four fields and validates agreement and confirmation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/register");
+  await expect(page.getByTestId("auth-google-button")).toBeVisible();
+  await page.getByTestId("auth-email-option").click();
   const fields = ["displayName", "email", "password", "confirmPassword"].map((id) => page.locator("#" + id));
   const values = ["Sinh viên thử", "signup@example.test", "Demo-Password-1024", "Wrong-Password-1024"];
   let bottom = 0;

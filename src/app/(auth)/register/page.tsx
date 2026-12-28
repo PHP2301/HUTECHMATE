@@ -4,6 +4,18 @@ export const metadata = {
   title: "Đăng ký — UniMate",
 };
 
-export default function RegisterPage() {
-  return <AuthForm mode="register" />;
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; reason?: string; method?: string }>;
+}) {
+  const params = await searchParams;
+  return (
+    <AuthForm
+      mode="register"
+      nextPath={params.next}
+      reason={params.reason}
+      initialMethod={params.method === "email" ? "email" : undefined}
+    />
+  );
 }

@@ -35,6 +35,7 @@ export async function exercise(local, getMail, sql) {
   const failures = [];
   async function login(p, email, pwd = local.password) {
     await go(p, "/login");
+    await p.getByTestId("auth-email-option").click();
     await inp(p, "email").fill(email);
     await inp(p, "password").fill(pwd);
     await submit(p);
@@ -103,6 +104,7 @@ export async function exercise(local, getMail, sql) {
       name = "Linh Nguyễn";
     applicant = { student, name };
     await go(leader, "/login");
+    await leader.getByTestId("auth-email-option").click();
     await inp(leader, "email").fill(local.leader);
     await inp(leader, "password").fill(local.password + "invalid");
     await submit(leader);
@@ -117,6 +119,7 @@ export async function exercise(local, getMail, sql) {
     await go(leader, "/notifications");
     await expect(leader.getByRole("tab", { name: "Chưa đọc (0)" })).toBeVisible();
     await go(p, "/register");
+    await p.getByTestId("auth-email-option").click();
     await shot(p, "01-dang-ky");
     await inp(p, "displayName").focus();
     await p.keyboard.press("Tab");

@@ -86,6 +86,8 @@ test.describe("Public Pages & Auth Guards", () => {
     });
 
     await page.goto("/login");
+    await expect(page.getByTestId("auth-google-button")).toBeVisible();
+    await page.getByTestId("auth-email-option").click();
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
 
@@ -96,6 +98,8 @@ test.describe("Public Pages & Auth Guards", () => {
     await expect(page.getByRole("alert").first()).toBeVisible();
 
     await page.goto("/register");
+    await expect(page.getByTestId("auth-google-button")).toBeVisible();
+    await page.getByTestId("auth-email-option").click();
     await expect(page.locator("#displayName")).toBeVisible();
     await expect(page.locator("#email")).toBeVisible();
 

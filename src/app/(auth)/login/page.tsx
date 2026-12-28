@@ -7,8 +7,15 @@ export const metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; reason?: string }>;
+  searchParams: Promise<{ next?: string; reason?: string; method?: string }>;
 }) {
   const params = await searchParams;
-  return <AuthForm mode="login" nextPath={params.next} reason={params.reason} />;
+  return (
+    <AuthForm
+      mode="login"
+      nextPath={params.next}
+      reason={params.reason}
+      initialMethod={params.method === "email" ? "email" : undefined}
+    />
+  );
 }
