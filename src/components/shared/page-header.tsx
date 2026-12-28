@@ -20,7 +20,7 @@ export function PageHeader({ title, description, actions, breadcrumbs, className
   return (
     <header
       className={cn(
-        "campus-grid flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-white sm:gap-5 sm:p-6",
+        "flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4 text-text-primary sm:gap-5",
         className,
       )}
     >
@@ -53,7 +53,7 @@ export function PageHeader({ title, description, actions, breadcrumbs, className
             ))}
           </nav>
         )}
-        <h1 className="wrap-anywhere text-xl font-semibold tracking-[-.04em] text-balance sm:text-[28px] sm:leading-snug">
+        <h1 className="wrap-anywhere text-xl font-semibold tracking-[-.04em] text-balance sm:text-2xl sm:leading-snug">
           {title}
         </h1>
         {description && <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">{description}</p>}

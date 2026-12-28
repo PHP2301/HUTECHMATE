@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorSummary, Field, FieldError, FieldHint, FieldLabel } from "@/components/ui/field";
 import { Input, type InputProps } from "@/components/ui/input";
@@ -156,21 +156,23 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
   };
   const isRegister = mode === "register";
   return (
-    <main className="campus-grid min-h-screen">
-      <header className="grid h-16 place-items-center border-b border-white/10 bg-[#0a0a0a] sm:h-20">
+    <main className="min-h-screen bg-bg">
+      <header className="flex h-16 items-center justify-between px-5 sm:px-7">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-text-secondary hover:text-primary"><ArrowLeft size={16} aria-hidden /> Quay lại</Link>
         <Link href="/" aria-label="UniMate Trang chủ" className="inline-flex min-h-11 items-center text-xl font-medium tracking-[-.055em] text-primary hover:text-primary-hover sm:text-[22px]">UniMate</Link>
       </header>
-      <div className="mx-auto max-w-md px-4 py-6 sm:py-12">
-        <Card className="rounded-3xl border-border shadow-lg sm:p-3">
-          <CardHeader className="text-center">
+      <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-[480px] flex-col justify-center px-4 py-6">
+        <p className="mb-3 text-center text-3xl font-semibold tracking-[-.05em] text-primary">UniMate</p>
+          <div className="mb-6 text-center">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{titleMap[mode]}</h1>
               {mode === "forgot" && (
                 <p className="text-sm text-text-secondary">Nhận liên kết đặt lại qua email.</p>
               )}
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          </div>
+          <Card className="rounded-xl border-border shadow-lg sm:p-3">
+          <CardContent className="space-y-4 pt-5">
             {reasonBanner ? (
               <div
                 role="status"
@@ -296,7 +298,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                 </div>
               ) : null}
 
-              <Button type="submit" className="w-full rounded-full" loading={isSubmitting || isRedirecting}>
+              <Button type="submit" className="w-full rounded-lg" loading={isSubmitting || isRedirecting}>
                 {mode === "login"
                   ? isRedirecting
                     ? "Đang chuyển trang…"

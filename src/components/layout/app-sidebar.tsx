@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  CircleHelp,
   BookOpen,
   CalendarDays,
   LibraryBig,
@@ -54,9 +55,14 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
 ];
 
 const SECONDARY_NAV_ITEMS: NavItem[] = [
+  { href: "/help", label: "Trợ giúp", icon: CircleHelp },
   { href: "/notifications", label: "Thông báo", icon: Bell },
   { href: "/settings", label: "Cài đặt", icon: Settings },
 ];
+
+export function sectionTitle(pathname: string) {
+  return [...PRIMARY_NAV_ITEMS, ...SECONDARY_NAV_ITEMS].find(item=>isNavActive(pathname,item.href))?.label ?? (pathname.startsWith("/study-groups") ? "Học vượt" : "UniMate");
+}
 
 function isNavActive(pathname: string, href: string): boolean {
   if (href === "/dashboard") {
@@ -82,7 +88,7 @@ function SidebarNavContent({
     <div className="flex h-full flex-col justify-between gap-4">
       <div className="space-y-5">
         <nav aria-label="Điều hướng chính" className="space-y-1">
-          {PRIMARY_NAV_ITEMS.map((item) => {
+          {PRIMARY_NAV_ITEMS.filter(item => user || ["/recruitment","/projects","/courses","/resources","/events"].includes(item.href)).map((item) => {
             const Icon = item.icon;
             const active = isNavActive(pathname, item.href);
             return (
@@ -93,10 +99,10 @@ function SidebarNavContent({
                 title={collapsed ? item.label : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[44px] sm:min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
+                  "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                   collapsed && "justify-center px-2",
                   active
-                    ? "bg-primary-container font-semibold text-primary"
+                    ? "bg-surface-subtle font-semibold text-primary"
                     : "text-text-primary hover:bg-surface-subtle",
                 )}
               >
@@ -121,7 +127,7 @@ function SidebarNavContent({
             </p>
           )}
           <nav aria-label="Điều hướng bổ sung" className="space-y-1">
-            {SECONDARY_NAV_ITEMS.map((item) => {
+            {SECONDARY_NAV_ITEMS.filter(item=>user || item.href === "/help").map((item) => {
               const Icon = item.icon;
               const active = isNavActive(pathname, item.href);
               return (
@@ -135,7 +141,7 @@ function SidebarNavContent({
                     "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
                     collapsed && "justify-center px-2",
                     active
-                      ? "bg-primary-container font-medium text-primary"
+                      ? "bg-surface-subtle font-medium text-primary"
                       : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary",
                   )}
                 >
@@ -254,8 +260,8 @@ export function AppSidebar({
     <aside
       aria-label="Thanh bên ứng dụng"
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-border bg-surface motion-safe:transition-[width] motion-safe:duration-200 lg:flex",
-        collapsed ? "w-16" : "w-[240px]",
+        "sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto border-r border-border bg-bg motion-safe:transition-[width] motion-safe:duration-200 lg:flex",
+        collapsed ? "w-16" : "w-64",
       )}
     >
       <div

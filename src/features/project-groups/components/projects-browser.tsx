@@ -151,7 +151,7 @@ export function ProjectsBrowser({
         />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {groups.map((group) => (
               <ProjectGroupCard key={group.id} group={group} />
             ))}
@@ -206,7 +206,7 @@ export function ProjectsBrowser({
           )}
         </div>
 
-        <div className="mt-4 grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="mt-4 grid items-start gap-5">
           <FilterPanel
             onSubmit={handleFilterSubmit}
             pending={pending}

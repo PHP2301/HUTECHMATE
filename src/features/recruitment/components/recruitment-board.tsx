@@ -634,7 +634,7 @@ export function RecruitmentBoard({
 
       {tab === "public" && (
         <>
-          <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+          <div className="grid items-start gap-5">
             <FilterPanel
               onSubmit={handleFilterSubmit} pending={pending} active={hasActiveFilters} onReset={handleResetFilters}
               label="Tìm kiếm bài đăng" placeholder="Tìm bài đăng" value={query}
@@ -692,8 +692,8 @@ export function RecruitmentBoard({
                 <span>Tin đang mở</span>
               </label>
             </FilterPanel>
-            <div className="min-w-0 space-y-4">
-              {posts.length === 0 ? (
+            <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
+              <div className="min-w-0 space-y-4">{posts.length === 0 ? (
                 <EmptyState
                   icon={Megaphone}
                   title="Chưa có bài đăng tìm đồng đội phù hợp"
@@ -725,6 +725,11 @@ export function RecruitmentBoard({
                   />
                 </>
               )}
+              </div>
+              <aside className="space-y-2 rounded-xl border border-border bg-surface p-4 xl:sticky xl:top-20">
+                <h2 className="mb-3 text-xs font-semibold tracking-widest text-text-secondary uppercase">Khám phá</h2>
+                {[{name:"Nhóm đang tuyển",url:"/projects?missing=1"},{name:"Học phần đang mở nhóm",url:"/courses?recruiting=1"},{name:"Lịch & hạn tuyển",url:"/events"},{name:"Tài liệu học phần",url:"/resources"}].map(item=><Link key={item.url} className="flex min-h-11 items-center justify-between rounded-lg bg-surface-subtle px-3 text-sm hover:text-primary" href={item.url}>{item.name}<span aria-hidden>↗</span></Link>)}
+              </aside>
             </div>
           </div>
         </>

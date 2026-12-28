@@ -606,6 +606,7 @@ export async function exercise(local, getMail, sql) {
       ["/courses?tab=groups", "Lập trình Web học kỳ hè"],
       ["/courses/" + local.course, "Lập trình Web học kỳ hè"],
       ["/recruitment", "Tìm đồng đội cùng làm dự án"],
+      ["/help", "Bạn cần hỗ trợ gì?"],
       ["/resources", "Nền tảng phát triển web"],
       ["/events", "UniMate Mobile QA"],
     ]) {
@@ -724,6 +725,7 @@ export async function exercise(local, getMail, sql) {
         "student",
         [
           "dashboard",
+          "help",
           "resources",
           "events",
           "courses",
