@@ -1,4 +1,5 @@
 export type Product = {
+  is_demo: boolean;
   id: string;
   title: string;
   category: string;

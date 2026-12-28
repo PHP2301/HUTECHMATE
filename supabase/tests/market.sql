@@ -54,4 +54,22 @@ begin
  perform public.shop_change('resolve',jsonb_build_object('id',x,'hidden',true));
  if jsonb_array_length(public.shop_read('shop')->'feedback')<>0 then raise exception 'review not hidden'; end if;
 end $$;
+reset role;
+update unimate_shop.products set is_demo=true where seller='aaaa0001-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+set local role authenticated;
+set local request.jwt.claim.sub = 'aaaa0002-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+do $$
+declare x uuid; j jsonb;
+begin
+ x:=(public.shop_read('shop')->'products'->0->>'id')::uuid;
+ perform public.shop_change('cart',jsonb_build_object('id',x,'qty',1));
+ j:=jsonb_build_object('method','cod','quote',jsonb_build_object(x::text,jsonb_build_array(50000,1,'SQL Book')));
+ begin
+   perform public.shop_change('checkout',j);
+   raise exception 'unexpected cod';
+ exception when raise_exception then if sqlerrm<>'demo_only' then raise; end if; end;
+ perform public.shop_change('checkout',j||'{"method":"demo"}'::jsonb);
+ if not exists(select from jsonb_array_elements(public.shop_read('shop')->'orders') o
+   where o->>'state'='accepted' and o->>'meeting'='Đơn mẫu · Không giao hàng') then raise exception 'demo order'; end if;
+end $$;
 rollback;

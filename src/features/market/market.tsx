@@ -45,6 +45,8 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
   const [notice, say] = useState("");
   const { products, orders, categories, feedback, unavailable } = data;
   const cart = products.filter((p) => p.qty);
+  const demo = cart.some((p) => p.is_demo);
+  const mixed = demo && cart.some((p) => !p.is_demo);
   const total = cart.reduce((v, p) => v + p.price * p.qty, 0);
   function go(t: string) {
     select(t);
@@ -412,8 +414,12 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                 </div>
               </article>
             ))}
-            {canBuy && (
+            {mixed && (
+              <p className={s.note}>Hãy tách sản phẩm mẫu và sản phẩm thật thành hai lần đặt riêng.</p>
+            )}
+            {canBuy && !mixed && (
               <form
+                key={demo ? "demo" : "regular"}
                 onSubmit={(e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
@@ -432,23 +438,30 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                 }}
               >
                 <h2>Tổng cộng · {money(total)}</h2>
-                <label>
-                  Điểm hẹn, thời gian và cách liên hệ
-                  <textarea
-                    required
-                    minLength={5}
-                    maxLength={180}
-                    name="meeting"
-                    placeholder="Ví dụ: Sảnh A, 15h thứ Sáu…"
-                  />
-                </label>
-                <small>
-                  Thông tin này được gửi cho từng người bán và quản trị viên. Mỗi sản phẩm tạo một đơn riêng.
-                </small>
+                {demo ? (
+                  <p className={s.note}>Đơn mẫu được xác nhận tự động. Không thu tiền hay giao hàng.</p>
+                ) : (
+                  <>
+                    <label>
+                      Điểm hẹn, thời gian và cách liên hệ
+                      <textarea
+                        required
+                        minLength={5}
+                        maxLength={180}
+                        name="meeting"
+                        placeholder="Ví dụ: Sảnh A, 15h thứ Sáu…"
+                      />
+                    </label>
+                    <small>
+                      Thông tin này được gửi cho từng người bán và quản trị viên. Mỗi sản phẩm tạo một đơn
+                      riêng.
+                    </small>
+                  </>
+                )}
                 <label>
                   Thanh toán
                   <select name="method" onChange={() => say("")}>
-                    <option value="cod">Tiền mặt khi nhận hàng</option>
+                    {!demo && <option value="cod">Tiền mặt khi nhận hàng</option>}
                     <option value="demo">Ví thử · Thành công</option>
                     <option value="fail">Ví thử · Thất bại</option>
                   </select>
