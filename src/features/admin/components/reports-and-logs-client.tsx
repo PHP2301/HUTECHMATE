@@ -174,7 +174,7 @@ export function ReportsAndLogsClient({
                     )}
 
                     {rep.resolutionNote && (
-                      <p className="text-xs text-[#15803D]">
+                      <p className="text-xs text-success">
                         Ghi chú xử lý: {rep.resolutionNote}
                       </p>
                     )}

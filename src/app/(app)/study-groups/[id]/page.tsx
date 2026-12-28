@@ -59,8 +59,8 @@ export default async function StudyGroupDetailPage({
       />
 
       {group.moderationStatus !== "approved" && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#92400E]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-semibold">Trạng thái kiểm duyệt:</span>

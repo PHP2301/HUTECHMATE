@@ -232,7 +232,7 @@ export function MyGroupsClient({
                     </p>
                     {group.moderationStatus === "rejected" &&
                       group.rejectionReason && (
-                        <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
+                        <div className="rounded-lg border border-error/30 bg-error/10 p-2.5 text-xs text-error">
                           Lý do từ chối: {group.rejectionReason}
                         </div>
                       )}
@@ -334,7 +334,7 @@ export function MyGroupsClient({
                         variant={targetReached ? "success" : "primary"}
                       />
                       {targetReached && (
-                        <p className="text-xs font-medium text-[#15803D]">
+                        <p className="text-xs font-medium text-success">
                           Đã đạt sĩ số đề xuất
                         </p>
                       )}
@@ -342,7 +342,7 @@ export function MyGroupsClient({
 
                     {group.moderationStatus === "rejected" &&
                       group.rejectionReason && (
-                        <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
+                        <div className="rounded-lg border border-error/30 bg-error/10 p-2.5 text-xs text-error">
                           Lý do từ chối: {group.rejectionReason}
                         </div>
                       )}
@@ -513,7 +513,7 @@ export function MyGroupsClient({
                   <p className="line-clamp-3 text-text-primary">{post.content}</p>
                   {post.moderationStatus === "rejected" &&
                     post.rejectionReason && (
-                      <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-2.5 text-xs text-[#991B1B]">
+                      <div className="rounded-lg border border-error/30 bg-error/10 p-2.5 text-xs text-error">
                         Lý do từ chối: {post.rejectionReason}
                       </div>
                     )}

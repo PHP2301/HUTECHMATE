@@ -16,53 +16,50 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-  breadcrumbs,
-  className,
-}: PageHeaderProps) {
+export function PageHeader({ title, description, actions, breadcrumbs, className }: PageHeaderProps) {
   return (
     <header
       className={cn(
-        "flex flex-col gap-2 border-b border-border pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4",
+        "campus-grid flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 text-white sm:gap-5 sm:p-6",
         className,
       )}
     >
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 basis-52 space-y-1">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Đường dẫn trang" className="mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0 text-xs text-text-secondary">
+          <nav
+            aria-label="Đường dẫn trang"
+            className="-mt-2 mb-1 flex flex-wrap items-center gap-x-1.5 text-xs text-pink-200 sm:mt-0 sm:mb-2"
+          >
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={`${crumb.label}-${idx}`}>
                 {idx > 0 && (
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" strokeWidth={1.75} aria-hidden="true" />
+                  <ChevronRight
+                    className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                 )}
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded hover:text-text-primary transition-colors"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded hover:text-white transition-colors"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="font-medium text-text-primary">{crumb.label}</span>
+                  <span className="font-medium text-zinc-300">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
           </nav>
         )}
-        <h1 className="wrap-break-word text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+        <h1 className="wrap-anywhere text-xl font-semibold tracking-[-.04em] text-balance sm:text-[28px] sm:leading-snug">
           {title}
         </h1>
-        {description && (
-          <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
-            {description}
-          </p>
-        )}
+        {description && <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">{description}</p>}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2 [&_a]:rounded-full [&_button]:rounded-full [&_.bg-transparent]:text-white [&_.bg-transparent:hover]:bg-white/10 max-sm:[&_a]:px-2.5 max-sm:[&_a]:text-xs">
           {actions}
         </div>
       )}

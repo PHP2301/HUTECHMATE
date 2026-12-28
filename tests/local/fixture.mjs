@@ -93,8 +93,8 @@ export async function runBrowserSuite({ sql, host, port }) {
  update profiles set university_id='${school}',faculty_id='${faculty}',major_id='${major}',academic_year=3,
  preferred_role='Frontend',interested_project_type='specialized',onboarding_completed=true;
  insert into user_skills(user_id,skill_id) select '${student.id}',id from skills where slug='react';
- insert into project_groups(id,university_id,major_id,term_id,leader_id,title,project_type,summary,recruiting_roles,max_members,moderation_status)
- values('${project}','${school}','${major}','${term}','${leader.id}','UniMate Mobile QA','specialized','Cùng xây dựng ứng dụng quản lý lịch học cho sinh viên.',array['Frontend','Backend'],4,'approved');
+ insert into project_groups(id,university_id,major_id,term_id,leader_id,title,project_type,summary,recruiting_roles,max_members,moderation_status,recruitment_deadline)
+ values('${project}','${school}','${major}','${term}','${leader.id}','UniMate Mobile QA','specialized','Cùng xây dựng ứng dụng quản lý lịch học cho sinh viên.',array['Frontend','Backend'],4,'approved',current_date+8);
  insert into project_group_members(project_group_id,user_id,member_role) values('${project}','${leader.id}','leader');
  insert into project_required_skills(project_group_id,skill_id,requirement_level) select '${project}',id,case when slug='react' then 'required'::skill_requirement_level else 'preferred'::skill_requirement_level end from skills where slug in ('react','typescript');
  insert into conversations(id,conversation_type,project_group_id,title) values('${group}','project_group','${project}','UniMate Mobile QA');

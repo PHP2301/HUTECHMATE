@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { Bell, MessageSquare } from "lucide-react";
 import type { AuthenticatedContext } from "@/types/domain";
 import { AppSidebar, MobileSidebarDrawer } from "./app-sidebar";
 import { BrandMark } from "./brand-mark";
@@ -18,7 +20,7 @@ export function AppShell({ user, children }: AppShellProps) {
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-primary"
       >
         Chuyển đến nội dung chính
       </a>
@@ -34,7 +36,11 @@ export function AppShell({ user, children }: AppShellProps) {
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
               <BrandMark href="/dashboard" />
-              <MobileSidebarDrawer user={user} />
+              <div className="flex items-center gap-1">
+                <Link href="/messages" aria-label="Tin nhắn" className="grid size-11 place-items-center text-text-secondary hover:text-primary"><MessageSquare className="size-5" /></Link>
+                <Link href="/notifications" aria-label="Thông báo" className="grid size-11 place-items-center text-text-secondary hover:text-primary"><Bell className="size-5" /></Link>
+                <MobileSidebarDrawer user={user} />
+              </div>
             </header>
 
             <main

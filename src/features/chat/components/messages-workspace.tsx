@@ -64,9 +64,9 @@ export interface MessagesWorkspaceProps {
 const CONNECTION_LABELS: Record<string, { label: string; tone: string }> = {
   idle: { label: "Chưa kết nối", tone: "text-text-secondary" },
   connecting: { label: "Đang kết nối…", tone: "text-text-secondary" },
-  subscribed: { label: "Đã kết nối trực tiếp", tone: "text-[#15803D]" },
-  reconnecting: { label: "Đang kết nối lại…", tone: "text-[#B45309]" },
-  revoked: { label: "Đã thu hồi quyền truy cập", tone: "text-[#DC2626]" },
+  subscribed: { label: "Đã kết nối trực tiếp", tone: "text-success" },
+  reconnecting: { label: "Đang kết nối lại…", tone: "text-warning" },
+  revoked: { label: "Đã thu hồi quyền truy cập", tone: "text-error" },
   error: { label: "Chế độ ngoại tuyến (chưa cấu hình Realtime)", tone: "text-text-secondary" },
 };
 
@@ -214,9 +214,9 @@ function ActiveThreadPane({
       {(membershipRevoked || errorMessage) && (
         <div
           role="alert"
-          className="flex items-center gap-2 border-b border-[#FCA5A5] bg-[#FFEDEA] px-4 py-2.5 text-xs text-[#991B1B]"
+          className="flex items-center gap-2 border-b border-error/30 bg-error/10 px-4 py-2.5 text-xs text-error"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC2626]" strokeWidth={1.75} aria-hidden="true" />
+          <AlertTriangle className="h-4 w-4 shrink-0 text-error" strokeWidth={1.75} aria-hidden="true" />
           <span>{errorMessage ?? "Quyền truy cập cuộc trò chuyện này đã bị thu hồi."}</span>
         </div>
       )}
@@ -279,7 +279,7 @@ function ActiveThreadPane({
                       className={cn(
                         "rounded-xl px-3.5 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap motion-safe:message-in",
                         isOwn
-                          ? "bg-primary text-white"
+                          ? "bg-primary text-on-primary"
                           : "border border-border bg-surface text-text-primary",
                       )}
                     >
@@ -295,12 +295,12 @@ function ActiveThreadPane({
                   )}
 
                   {isOwn && msg.deliveryState === "failed" && (
-                    <div className="flex items-center gap-2 text-[11px] text-[#DC2626]">
+                    <div className="flex items-center gap-2 text-[11px] text-error">
                       <span>Gửi thất bại</span>
                       <button
                         type="button"
                         onClick={() => void retryMessage(msg.clientMessageId)}
-                        className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:text-[#991B1B] cursor-pointer"
+                        className="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:text-error cursor-pointer"
                       >
                         <RefreshCw className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                         Thử lại

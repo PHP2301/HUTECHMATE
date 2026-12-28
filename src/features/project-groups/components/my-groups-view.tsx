@@ -232,7 +232,7 @@ export function MyGroupsView({
                     {post.content}
                   </p>
                   {post.rejectionReason && (
-                    <p className="text-xs text-[#DC2626]">
+                    <p className="text-xs text-error">
                       Lý do từ chối: {post.rejectionReason}
                     </p>
                   )}

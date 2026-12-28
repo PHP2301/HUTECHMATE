@@ -194,7 +194,7 @@ export function AdminReportsManager({ reports, logs }: AdminReportsManagerProps)
                     )}
                     {renderEvidenceSnapshot(report.evidenceSnapshot, report.targetType)}
                     {report.resolutionNote && (
-                      <p className="wrap-break-word rounded-lg bg-[#F0FDF4] p-2.5 text-xs text-[#166534]">
+                      <p className="wrap-break-word rounded-lg bg-success/10 p-2.5 text-xs text-success">
                         <strong>Kết quả:</strong> {report.resolutionNote}
                       </p>
                     )}

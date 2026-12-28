@@ -5,26 +5,39 @@
 @theme {
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-fira-code), ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-bg: #F4F5FA;
-  --color-surface: #FFFFFF;
-  --color-surface-subtle: #F1EDFA;
-  --color-primary: #96265F;
-  --color-primary-hover: #781B4B;
-  --color-primary-container: #F2E3F1;
-  --color-on-primary-container: #75194A;
-  --color-text-primary: #211B37;
-  --color-text-secondary: #5C5970;
-  --color-border: #DEDCEA;
-  --color-border-strong: #BCB6D1;
-  --color-campus: #292143;
-  --color-campus-muted: #DFD7F1;
-  --color-success: #15803D;
-  --color-warning: #B45309;
-  --color-error: #DC2626;
+  --color-bg: #0a0a0b;
+  --color-surface: #151517;
+  --color-surface-subtle: #202023;
+  --color-primary: #ffb6d5;
+  --color-primary-hover: #ffd3e5;
+  --color-on-primary: #25101a;
+  --color-primary-container: #36232d;
+  --color-on-primary-container: #ffd8e8;
+  --color-text-primary: #f3eff2;
+  --color-text-secondary: #b4acb4;
+  --color-border: #303033;
+  --color-border-strong: #60585f;
+  --color-campus: #111113;
+  --color-campus-muted: #e6cfd9;
+  --color-success: #86dfb7;
+  --color-warning: #f6cc86;
+  --color-error: #ffa1af;
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+  accent-color: var(--color-primary);
+}
+
+.campus-grid {
+  background-color: #101012;
+  box-shadow: inset 0 0 0 1px #ffffff0d;
+  background-image:
+    linear-gradient(to right, #ffffff07 1px, transparent 1px),
+    linear-gradient(to bottom, #ffffff07 1px, transparent 1px),
+    radial-gradient(ellipse 54% 240px at 50% 16%, #ff91c329, transparent);
+  background-size: 48px 48px, 48px 48px, auto;
+  background-position: center top;
 }
 
 html,

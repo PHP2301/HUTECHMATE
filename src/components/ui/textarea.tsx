@@ -18,7 +18,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           "disabled:cursor-not-allowed disabled:bg-bg disabled:text-text-secondary",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
           error
-            ? "border-[#DC2626] focus-visible:outline-[#DC2626]"
+            ? "border-error focus-visible:outline-[#DC2626]"
             : "border-border hover:border-border-strong",
           className,
         )}

@@ -86,7 +86,7 @@ export function FieldError({ id, className, children, ...props }: FieldErrorProp
     <p
       id={id ?? ctx?.errorId}
       role="alert"
-      className={cn("text-xs font-medium leading-relaxed text-[#DC2626]", className)}
+      className={cn("text-xs font-medium leading-relaxed text-error", className)}
       {...props}
     >
       {children}
@@ -130,19 +130,19 @@ export function ErrorSummary({
       role="alert"
       tabIndex={-1}
       className={cn(
-        "rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] p-4 text-sm text-[#991B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]",
+        "rounded-lg border border-error/30 bg-error/10 p-4 text-sm text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]",
         className,
       )}
     >
       <div className="flex items-start gap-2.5">
         <AlertCircle
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-error"
           strokeWidth={1.75}
           aria-hidden="true"
         />
         <div className="space-y-1.5">
-          <p className="font-semibold text-[#991B1B]">{title}</p>
-          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-[#B91C1C]">
+          <p className="font-semibold text-error">{title}</p>
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-error">
             {errors.map((err, index) => {
               const item = typeof err === "string" ? { message: err } : err;
               return (
@@ -150,7 +150,7 @@ export function ErrorSummary({
                   {item.field ? (
                     <a
                       href={`#${item.field}`}
-                      className="underline underline-offset-2 hover:text-[#7F1D1D]"
+                      className="underline underline-offset-2 hover:text-error"
                     >
                       {item.message}
                     </a>

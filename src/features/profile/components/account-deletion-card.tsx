@@ -57,7 +57,7 @@ export function AccountDeletionCard({
           Gửi yêu cầu sẽ đăng xuất bạn và đưa tài khoản vào trạng thái chờ xóa.
         </p>
         {deletionRequestedAt ? (
-          <p className="text-sm text-[#B45309]">
+          <p className="text-sm text-warning">
             Bạn đã gửi yêu cầu xóa tài khoản lúc {deletionRequestedAt}.
           </p>
         ) : null}

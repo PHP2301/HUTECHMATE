@@ -23,7 +23,7 @@ export const Label = React.forwardRef<
   >
     {children}
     {required && (
-      <span className="text-[#DC2626]" aria-hidden="true">
+      <span className="text-error" aria-hidden="true">
         *
       </span>
     )}

@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FilterPanel } from "@/components/shared/filter-panel";
 import { useLiveFilters } from "@/components/shared/use-live-filters";
 import {
   Flag,
   Megaphone,
   MessageSquare,
   Plus,
-  Search,
+  RefreshCw,
   XCircle,
 } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -85,6 +87,9 @@ export function RecruitmentBoard({
 }: RecruitmentBoardProps) {
   const { apply, pending } = useLiveFilters();
   const { toast } = useToast();
+  const router = useRouter();
+  const [refreshing, refresh] = React.useTransition();
+  const refreshFeed = React.useCallback(() => refresh(() => router.refresh()), [router]);
   const isAuthenticated = Boolean(currentUserId);
 
   const [tab, setTab] = React.useState<"public" | "mine">("public");
@@ -128,6 +133,18 @@ export function RecruitmentBoard({
     React.useState<RecruitmentPostItem | null>(null);
   const [reportReason, setReportReason] = React.useState<string>("");
   const [reportDetails, setReportDetails] = React.useState<string>("");
+
+  const canRefresh = tab === "public" && page === 1 && !pending && !refreshing && !createOpen && !contactTarget && !reportTarget && query === initialQuery;
+  React.useEffect(() => {
+    if (!canRefresh) return;
+    const tick = () => { if (!document.hidden) refreshFeed(); };
+    const timer = window.setInterval(tick, 45000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [canRefresh, refreshFeed]);
 
   const buildUrl = React.useCallback(
     (overrides?: {
@@ -314,7 +331,7 @@ export function RecruitmentBoard({
     const isOwner = Boolean(currentUserId && post.authorId === currentUserId);
 
     return (
-      <Card key={post.id} className="flex flex-col justify-between">
+      <Card key={post.id} className="flex min-w-0 flex-col justify-between wrap-anywhere shadow-xs">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -327,12 +344,13 @@ export function RecruitmentBoard({
               label={post.isOpen ? "Đang mở" : "Đã đóng"}
             />
           </div>
-          <CardTitle className="mt-2">{post.title}</CardTitle>
-          <p className="text-xs text-text-secondary">
-            {post.authorName}
-            {post.majorName ? ` · ${post.majorName}` : ""} ·{" "}
-            {formatRelativeTimeVi(post.createdAt)}
-          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-container font-semibold text-primary">{post.authorName.trim().split(/\s+/).slice(-2).map(word => word[0]).join("")}</span>
+            <div className="text-xs text-text-secondary"><p className="mb-1 text-sm font-semibold text-text-primary">{post.authorName}</p>
+              {post.majorName && post.majorName + " · "}{formatRelativeTimeVi(post.createdAt)}
+            </div>
+          </div>
+          <CardTitle className="mt-3 text-lg">{post.title}</CardTitle>
         </CardHeader>
 
         <CardContent className="space-y-3">
@@ -364,7 +382,7 @@ export function RecruitmentBoard({
           {showModeration &&
             post.moderationStatus === "rejected" &&
             post.rejectionReason && (
-              <div className="rounded-lg border border-[#FCA5A5] bg-[#FFEDEA] px-3 py-2 text-xs text-[#991B1B]">
+              <div className="rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">
                 Lý do từ chối: {post.rejectionReason}
               </div>
             )}
@@ -438,16 +456,20 @@ export function RecruitmentBoard({
         >
           <TabsList>
             <TabsTrigger value="public">
-              Bảng tin công khai ({totalPosts})
+              Công khai ({totalPosts})
             </TabsTrigger>
             {isAuthenticated && (
               <TabsTrigger value="mine">
-                Bài đăng của tôi ({myPosts.length})
+                Bài của tôi ({myPosts.length})
               </TabsTrigger>
             )}
           </TabsList>
         </Tabs>
 
+        <div className="flex items-center gap-2">
+          {tab === "public" && <Button variant="outline" size="icon" aria-label="Làm mới bảng tin" disabled={pending || refreshing} onClick={refreshFeed}>
+            <RefreshCw className={refreshing ? "size-4 motion-safe:animate-spin" : "size-4"} aria-hidden />
+          </Button>}
         {isAuthenticated ? (
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
@@ -503,7 +525,7 @@ export function RecruitmentBoard({
                   <Field id="post-group">
                     <FieldLabel required>Nhóm đồ án liên kết</FieldLabel>
                     {myLedGroups.length === 0 ? (
-                      <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                      <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
                         Bạn chưa làm trưởng nhóm của nhóm đồ án nào. Hãy{" "}
                         <Link href="/projects/new" className="font-semibold underline">
                           tạo nhóm đồ án trước
@@ -607,103 +629,69 @@ export function RecruitmentBoard({
             <Link href="/login?next=/recruitment">Đăng nhập để đăng bài</Link>
           </Button>
         )}
+        </div>
       </div>
 
       {tab === "public" && (
         <>
-          <div className="grid items-start gap-5 xl:grid-cols-[14rem_minmax(0,1fr)]">
-            <form
-              onSubmit={handleFilterSubmit}
-              className="rounded-2xl border border-border bg-surface p-4 xl:sticky xl:top-6 xl:self-start"
+          <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
+            <FilterPanel
+              onSubmit={handleFilterSubmit} pending={pending} active={hasActiveFilters} onReset={handleResetFilters}
+              label="Tìm kiếm bài đăng" placeholder="Tìm bài đăng" value={query}
+              onChange={(value) => { setQuery(value); apply(buildUrl({ query: value }), true); }}
             >
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                <div className="relative sm:col-span-2 xl:col-span-1">
-                  <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    type="search"
-                    value={query}
-                    onChange={(e) => { setQuery(e.target.value); apply(buildUrl({ query: e.target.value }), true); }}
-                    placeholder="Tìm bài đăng"
-                    aria-label="Tìm kiếm bài đăng"
-                    className="pl-9"
-                  />
-                </div>
-
-                <div>
-                  <NativeSelect
-                    aria-label="Lọc theo loại bài đăng"
-                    value={postTypeFilter}
-                    onChange={(e) => { setPostTypeFilter(e.target.value); apply(buildUrl({ postType: e.target.value })); }}
-                  >
-                    <option value="all">Mọi loại bài đăng</option>
-                    <option value="seeking_group">Sinh viên tìm nhóm</option>
-                    <option value="recruiting_members">Nhóm tuyển thành viên</option>
-                  </NativeSelect>
-                </div>
-
-                <div>
-                  <NativeSelect
-                    aria-label="Lọc theo loại đồ án"
-                    value={projectTypeFilter}
-                    onChange={(e) => { setProjectTypeFilter(e.target.value); apply(buildUrl({ projectType: e.target.value })); }}
-                  >
-                    <option value="all">Mọi loại đồ án</option>
-                    <option value="specialized">Đồ án chuyên ngành</option>
-                    <option value="graduation">Đồ án tốt nghiệp</option>
-                  </NativeSelect>
-                </div>
-
-                <div>
-                  <NativeSelect
-                    aria-label="Lọc theo ngành"
-                    value={majorIdFilter}
-                    onChange={(e) => { setMajorIdFilter(e.target.value); apply(buildUrl({ majorId: e.target.value })); }}
-                  >
-                    <option value="all">Mọi ngành</option>
-                    {majors.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                </div>
-
-                <div>
-                  <Button type="submit" variant="primary" loading={pending} className="w-full">
-                    Lọc
-                  </Button>
-                </div>
+              <div>
+                <NativeSelect
+                  aria-label="Lọc theo loại bài đăng"
+                  value={postTypeFilter}
+                  onChange={(e) => { setPostTypeFilter(e.target.value); apply(buildUrl({ postType: e.target.value })); }}
+                >
+                  <option value="all">Mọi loại bài đăng</option>
+                  <option value="seeking_group">Sinh viên tìm nhóm</option>
+                  <option value="recruiting_members">Nhóm tuyển thành viên</option>
+                </NativeSelect>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-3">
-                <label className="inline-flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={onlyOpen}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      setOnlyOpen(checked);
-                      apply(buildUrl({ onlyOpen: checked, page: 1 }));
-                    }}
-                    className="h-4 w-4 rounded border-border-strong accent-primary"
-                  />
-                  <span>Tin đang mở</span>
-                </label>
-
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    onClick={handleResetFilters}
-                    className="text-xs font-medium text-primary hover:underline cursor-pointer"
-                  >
-                    Xóa bộ lọc
-                  </button>
-                )}
+              <div>
+                <NativeSelect
+                  aria-label="Lọc theo loại đồ án"
+                  value={projectTypeFilter}
+                  onChange={(e) => { setProjectTypeFilter(e.target.value); apply(buildUrl({ projectType: e.target.value })); }}
+                >
+                  <option value="all">Mọi loại đồ án</option>
+                  <option value="specialized">Đồ án chuyên ngành</option>
+                  <option value="graduation">Đồ án tốt nghiệp</option>
+                </NativeSelect>
               </div>
-            </form>
+
+              <div>
+                <NativeSelect
+                  aria-label="Lọc theo ngành"
+                  value={majorIdFilter}
+                  onChange={(e) => { setMajorIdFilter(e.target.value); apply(buildUrl({ majorId: e.target.value })); }}
+                >
+                  <option value="all">Mọi ngành</option>
+                  {majors.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-text-primary cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={onlyOpen}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setOnlyOpen(checked);
+                    apply(buildUrl({ onlyOpen: checked, page: 1 }));
+                  }}
+                  className="h-4 w-4 rounded border-border-strong accent-primary"
+                />
+                <span>Tin đang mở</span>
+              </label>
+            </FilterPanel>
             <div className="min-w-0 space-y-4">
               {posts.length === 0 ? (
                 <EmptyState

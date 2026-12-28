@@ -15,7 +15,7 @@ interface LegalDocumentProps {
 export function LegalDocument({ title, sections }: LegalDocumentProps) {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6 sm:py-8">
-      <header className="rounded-2xl bg-campus px-5 pt-3 pb-6 text-white sm:px-8 sm:pb-8">
+      <header className="rounded-2xl campus-grid px-5 pt-3 pb-6 text-white sm:px-8 sm:pb-8">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-campus-muted hover:text-white">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Quay lại trang chủ

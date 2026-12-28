@@ -333,7 +333,7 @@ export function ProfileForm({
               <div
                 role="group"
                 aria-label="Năm học hiện tại"
-                className="grid grid-cols-4 rounded-lg border border-border bg-white divide-x divide-border"
+                className="grid grid-cols-4 rounded-lg border border-border bg-surface divide-x divide-border"
               >
                 {ACADEMIC_YEAR_OPTIONS.map((option) => {
                   const selected = academicYear === option.value;
@@ -345,8 +345,8 @@ export function ProfileForm({
                       aria-pressed={selected}
                       className={`min-h-10 px-1 py-2 text-xs font-medium first:rounded-l-lg last:rounded-r-lg sm:text-sm transition-colors duration-150 cursor-pointer motion-safe:active:scale-[0.98] focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         selected
-                          ? "bg-primary text-white"
-                          : "bg-white text-text-primary hover:bg-bg"
+                          ? "bg-primary text-on-primary"
+                          : "bg-surface text-text-primary hover:bg-bg"
                       }`}
                     >
                       {option.label}
@@ -376,7 +376,7 @@ export function ProfileForm({
                       className={`flex flex-col items-start gap-0.5 rounded-lg border p-3 text-left transition-colors duration-150 cursor-pointer motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         selected
                           ? "border-primary bg-primary-container text-primary-hover"
-                          : "border-border bg-white text-text-primary hover:border-border-strong hover:bg-bg"
+                          : "border-border bg-surface text-text-primary hover:border-border-strong hover:bg-bg"
                       }`}
                     >
                       <span className="text-sm font-semibold">{role.label}</span>
@@ -406,7 +406,7 @@ export function ProfileForm({
                       className={`flex flex-col items-start gap-0.5 rounded-lg border p-3 text-left transition-colors duration-150 cursor-pointer motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
                         selected
                           ? "border-primary bg-primary-container text-primary-hover"
-                          : "border-border bg-white text-text-primary hover:border-border-strong hover:bg-bg"
+                          : "border-border bg-surface text-text-primary hover:border-border-strong hover:bg-bg"
                       }`}
                     >
                       <span className="text-sm font-semibold">{option.label}</span>
@@ -498,7 +498,7 @@ export function ProfileForm({
                     className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-all duration-150 cursor-pointer motion-safe:active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-45 ${
                       selected
                         ? "border-primary bg-primary-container text-primary-hover"
-                        : "border-border bg-white text-text-primary hover:border-border-strong hover:bg-bg"
+                        : "border-border bg-surface text-text-primary hover:border-border-strong hover:bg-bg"
                     }`}
                   >
                     {selected ? (
@@ -515,7 +515,7 @@ export function ProfileForm({
               })}
             </div>
             {fieldErrors.skillIds?.[0] ? (
-              <p className="text-sm text-[#DC2626]">{fieldErrors.skillIds[0]}</p>
+              <p className="text-sm text-error">{fieldErrors.skillIds[0]}</p>
             ) : null}
           </CardContent>
         </Card>

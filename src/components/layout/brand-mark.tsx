@@ -19,8 +19,8 @@ export function BrandMark({
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <Image
         src="/icon.svg"
-        width={28}
-        height={28}
+        width={34}
+        height={34}
         alt=""
         loading="eager"
         unoptimized
@@ -28,7 +28,7 @@ export function BrandMark({
       />
       {!compact && (
         <span className="flex flex-col">
-          <span className="text-[16px] font-bold tracking-tight text-text-primary leading-none">
+          <span className="text-xl font-bold tracking-tight text-primary leading-none">
             UniMate
           </span>
           {subtitle && (

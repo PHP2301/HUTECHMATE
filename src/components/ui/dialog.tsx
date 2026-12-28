@@ -17,7 +17,7 @@ export const DialogOverlay = React.forwardRef<
   <RadixDialog.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-text-primary/40 motion-safe:fade-in",
+      "fixed inset-0 z-50 bg-black/75 motion-safe:fade-in",
       className,
     )}
     {...props}

@@ -27,13 +27,13 @@ export default async function SettingsPage() {
     <PageTransition className="space-y-5">
       <PageHeader title="Cài đặt tài khoản" />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-        <section aria-label="Tài khoản" className="flex min-w-0 items-center gap-3 rounded-2xl bg-campus p-4 text-white">
+        <section aria-label="Tài khoản" className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface p-4 text-text-primary">
           <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary-hover">
             <UserRound className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <p className="wrap-anywhere text-sm font-semibold">{email}</p>
-            <p className="text-xs text-campus-muted">{user.role === "admin" ? "Quản trị viên" : "Sinh viên"}</p>
+            <p className="text-xs text-text-secondary">{user.role === "admin" ? "Quản trị viên" : "Sinh viên"}</p>
           </div>
         </section>
 

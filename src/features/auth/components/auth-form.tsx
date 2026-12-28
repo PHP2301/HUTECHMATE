@@ -3,15 +3,13 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, Mail, UserRoundPlus } from "lucide-react";
-import { BrandMark } from "@/components/layout/brand-mark";
+import { ArrowLeft, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ErrorSummary, Field, FieldError, FieldHint, FieldLabel } from "@/components/ui/field";
 import { Input, type InputProps } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils/cn";
 import {
   forgotPasswordAction,
   loginAction,
@@ -157,34 +155,16 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
     reset: "Đặt lại mật khẩu",
   };
   const isRegister = mode === "register";
-  const HeaderIcon = isRegister ? UserRoundPlus : mode === "forgot" ? Mail : KeyRound;
-
   return (
-    <main className="min-h-screen bg-bg">
-      <header className="bg-campus px-4 pt-4 pb-14 text-white sm:px-6 sm:pb-20">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
-          <div className="rounded-lg bg-surface px-2 text-text-primary">
-            <BrandMark href="/" />
-          </div>
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded px-1 text-sm font-medium text-campus-muted hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Trang chủ
-          </Link>
-        </div>
+    <main className="campus-grid min-h-screen">
+      <header className="grid h-16 place-items-center border-b border-white/10 bg-[#0a0a0a] sm:h-20">
+        <Link href="/" aria-label="UniMate Trang chủ" className="inline-flex min-h-11 items-center text-xl font-medium tracking-[-.055em] text-primary hover:text-primary-hover sm:text-[22px]">UniMate</Link>
       </header>
-      <div className="relative mx-auto -mt-9 max-w-md px-4 pb-8 sm:-mt-12">
-        <Card className="shadow-sm sm:p-3">
-          <CardHeader className={cn(mode !== "login" && "flex-row items-center gap-3 pb-4")}>
-            {mode !== "login" && (
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-container text-primary">
-                <HeaderIcon className="size-5" aria-hidden="true" />
-              </span>
-            )}
+      <div className="mx-auto max-w-md px-4 py-6 sm:py-12">
+        <Card className="rounded-3xl border-border shadow-lg sm:p-3">
+          <CardHeader className="text-center">
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-text-primary">{titleMap[mode]}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{titleMap[mode]}</h1>
               {mode === "forgot" && (
                 <p className="text-sm text-text-secondary">Nhận liên kết đặt lại qua email.</p>
               )}
@@ -194,7 +174,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
             {reasonBanner ? (
               <div
                 role="status"
-                className="rounded-lg border border-[#F59E0B]/40 bg-[#FFFBEB] px-3.5 py-2.5 text-sm text-[#92400E]"
+                className="rounded-lg border border-[#F59E0B]/40 bg-warning/10 px-3.5 py-2.5 text-sm text-warning"
               >
                 {reasonBanner}
               </div>
@@ -203,7 +183,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
             {successMessage ? (
               <div
                 role="status"
-                className="flex items-start gap-2.5 rounded-lg border border-[#15803D]/30 bg-[#F0FDF4] px-3.5 py-3 text-sm text-[#15803D]"
+                className="flex items-start gap-2.5 rounded-lg border border-[#15803D]/30 bg-success/10 px-3.5 py-3 text-sm text-success"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{successMessage}</span>
@@ -311,12 +291,12 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                     </label>
                   </div>
                   {fieldErrors.acceptTerms?.[0] ? (
-                    <p className="text-xs text-[#DC2626]">{fieldErrors.acceptTerms[0]}</p>
+                    <p className="text-xs text-error">{fieldErrors.acceptTerms[0]}</p>
                   ) : null}
                 </div>
               ) : null}
 
-              <Button type="submit" className="w-full" loading={isSubmitting || isRedirecting}>
+              <Button type="submit" className="w-full rounded-full" loading={isSubmitting || isRedirecting}>
                 {mode === "login"
                   ? isRedirecting
                     ? "Đang chuyển trang…"

@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   BookOpen,
-  ClipboardList,
+  CalendarDays,
+  LibraryBig,
+  Radio,
   FolderKanban,
   LayoutDashboard,
   LogOut,
@@ -41,15 +43,17 @@ interface NavItem {
 
 const PRIMARY_NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/recruitment", label: "Bảng tin", icon: Radio },
   { href: "/courses", label: "Học vượt", icon: BookOpen },
   { href: "/projects", label: "Đồ án", icon: FolderKanban },
   { href: "/my-groups", label: "Nhóm của tôi", icon: Users },
+  { href: "/resources", label: "Tài liệu", icon: LibraryBig },
+  { href: "/events", label: "Sự kiện", icon: CalendarDays },
   { href: "/messages", label: "Tin nhắn", icon: MessageSquare },
   { href: "/profile", label: "Hồ sơ", icon: User },
 ];
 
 const SECONDARY_NAV_ITEMS: NavItem[] = [
-  { href: "/recruitment", label: "Tuyển thành viên", icon: ClipboardList },
   { href: "/notifications", label: "Thông báo", icon: Bell },
   { href: "/settings", label: "Cài đặt", icon: Settings },
 ];
@@ -89,16 +93,16 @@ function SidebarNavContent({
                 title={collapsed ? item.label : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-[44px] sm:min-h-[40px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex min-h-[44px] sm:min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                   collapsed && "justify-center px-2",
                   active
-                    ? "bg-primary-container text-primary"
+                    ? "bg-primary-container font-semibold text-primary"
                     : "text-text-primary hover:bg-surface-subtle",
                 )}
               >
                 <Icon
                   className={cn(
-                    "h-4 w-4 shrink-0",
+                    "h-[18px] w-[18px] shrink-0",
                     active ? "text-primary" : "text-text-secondary",
                   )}
                   strokeWidth={1.75}
@@ -181,7 +185,7 @@ function SidebarNavContent({
               <div className="flex items-center gap-2.5 px-2">
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-container text-xs font-semibold text-primary-hover"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-semibold text-primary-hover"
                 >
                   {(user.displayName || user.email || "U")
                     .trim()
@@ -205,7 +209,7 @@ function SidebarNavContent({
                 size="md"
                 title={collapsed ? "Đăng xuất" : undefined}
                 className={cn(
-                  "w-full justify-start text-text-secondary hover:text-[#DC2626] hover:bg-[#FFEDEA]",
+                  "w-full justify-start text-text-secondary hover:text-error hover:bg-error/10",
                   collapsed && "justify-center px-2",
                 )}
               >

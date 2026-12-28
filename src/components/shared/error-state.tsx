@@ -25,15 +25,15 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-[#FCA5A5] bg-[#FFEDEA] px-6 py-8 text-center",
+        "flex flex-col items-center justify-center rounded-xl border border-error/30 bg-error/10 px-6 py-8 text-center",
         className,
       )}
     >
-      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-[#DC2626] border border-[#FCA5A5]">
+      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-error border border-error/30">
         <AlertCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
       </div>
-      <h3 className="text-sm font-semibold text-[#991B1B]">{title}</h3>
-      <p className="mt-1 max-w-md text-sm leading-relaxed text-[#B91C1C]">
+      <h3 className="text-sm font-semibold text-error">{title}</h3>
+      <p className="mt-1 max-w-md text-sm leading-relaxed text-error">
         {description}
       </p>
       {onRetry && (

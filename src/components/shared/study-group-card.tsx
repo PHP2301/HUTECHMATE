@@ -87,7 +87,7 @@ export function StudyGroupCard({
             aria-label={`Sĩ số hiện tại ${group.memberCount} trên ${group.targetSize}`}
           />
           {targetReached && (
-            <p className="text-xs font-medium text-[#15803D]">
+            <p className="text-xs font-medium text-success">
               Đã đạt sĩ số đề xuất
             </p>
           )}

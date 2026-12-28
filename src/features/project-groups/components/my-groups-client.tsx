@@ -207,7 +207,7 @@ export function MyGroupsClient({
                     </p>
                     {group.moderationStatus === "rejected" &&
                       group.rejectionReason && (
-                        <p className="rounded border border-[#FCA5A5] bg-[#FFEDEA] px-2.5 py-1.5 text-xs text-[#991B1B]">
+                        <p className="rounded border border-error/30 bg-error/10 px-2.5 py-1.5 text-xs text-error">
                           Lý do từ chối: {group.rejectionReason}
                         </p>
                       )}
@@ -298,13 +298,13 @@ export function MyGroupsClient({
                       variant={targetReached ? "success" : "primary"}
                     />
                     {targetReached && (
-                      <p className="text-xs font-medium text-[#15803D]">
+                      <p className="text-xs font-medium text-success">
                         Đã đạt sĩ số đề xuất
                       </p>
                     )}
                     {group.moderationStatus === "rejected" &&
                       group.rejectionReason && (
-                        <p className="rounded border border-[#FCA5A5] bg-[#FFEDEA] px-2.5 py-1.5 text-xs text-[#991B1B]">
+                        <p className="rounded border border-error/30 bg-error/10 px-2.5 py-1.5 text-xs text-error">
                           Lý do từ chối: {group.rejectionReason}
                         </p>
                       )}
@@ -490,7 +490,7 @@ export function MyGroupsClient({
                   </p>
                   {post.moderationStatus === "rejected" &&
                     post.rejectionReason && (
-                      <p className="rounded border border-[#FCA5A5] bg-[#FFEDEA] px-2.5 py-1.5 text-xs text-[#991B1B]">
+                      <p className="rounded border border-error/30 bg-error/10 px-2.5 py-1.5 text-xs text-error">
                         Lý do từ chối: {post.rejectionReason}
                       </p>
                     )}

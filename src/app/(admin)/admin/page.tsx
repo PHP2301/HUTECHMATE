@@ -30,14 +30,14 @@ export default async function AdminOverviewPage() {
       value: stats.pendingApprovalsCount,
       href: "/admin/approvals",
       icon: CheckSquare,
-      tone: "text-[#B45309]",
+      tone: "text-warning",
     },
     {
       title: "Báo cáo chờ xử lý",
       value: stats.pendingReportsCount,
       href: "/admin/reports",
       icon: Flag,
-      tone: "text-[#DC2626]",
+      tone: "text-error",
     },
     {
       title: "Học phần đang mở",
@@ -51,7 +51,7 @@ export default async function AdminOverviewPage() {
       value: stats.activeUsersCount,
       href: "/admin/users",
       icon: Users,
-      tone: "text-[#15803D]",
+      tone: "text-success",
     },
   ];
 

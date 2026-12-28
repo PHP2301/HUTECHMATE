@@ -13,8 +13,8 @@ export interface ProgressProps
 
 const indicatorVariantClasses: Record<NonNullable<ProgressProps["variant"]>, string> = {
   primary: "bg-primary",
-  success: "bg-[#15803D]",
-  warning: "bg-[#B45309]",
+  success: "bg-success",
+  warning: "bg-warning",
 };
 
 export const Progress = React.forwardRef<

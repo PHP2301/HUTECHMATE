@@ -1,5 +1,6 @@
 import { PageTransition } from "@/components/motion/page-transition";
-import { PageHeader } from "@/components/shared/page-header";
+import { Radio } from "lucide-react";
+import { CampusHeader } from "@/components/shared/campus-header";
 import { getProfileReferenceData } from "@/features/profile/queries";
 import { listMyProjectGroups } from "@/features/project-groups/queries";
 import { RecruitmentBoard } from "@/features/recruitment/components/recruitment-board";
@@ -31,7 +32,7 @@ export default async function RecruitmentPage({
   const majorIdParam = readSingleParam(params.majorId) || "all";
   const onlyOpen = readSingleParam(params.open) !== "0";
   const page = Math.max(1, Number(readSingleParam(params.page)) || 1);
-  const pageSize = 12;
+  const pageSize = 5;
 
   const user = await getVerifiedUser();
 
@@ -63,13 +64,7 @@ export default async function RecruitmentPage({
 
   return (
     <PageTransition className="space-y-6">
-      <PageHeader
-        title="Bảng tin Tuyển thành viên & Tìm nhóm"
-        breadcrumbs={[
-          { label: "Trang chủ", href: "/dashboard" },
-          { label: "Tuyển thành viên" },
-        ]}
-      />
+      <CampusHeader icon={Radio} title="Bảng tin sinh viên" detail="Tìm nhóm, tuyển thành viên và kết nối với bạn cùng ngành." />
 
       <RecruitmentBoard
         posts={postsResult.items}

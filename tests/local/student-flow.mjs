@@ -85,7 +85,7 @@ export async function exercise(local, getMail, sql) {
   }
 
   try {
-    for (const run of [mobile, notificationsAndRecovery, offline, lifecycle, catalog, guest, review]) {
+    for (const run of [mobile, notificationsAndRecovery, offline, lifecycle, catalog, guest, campus, review]) {
       console.log("Local browser suite", run.name);
       await run();
       await Promise.all(pages.splice(0).map((p) => p.context().close()));
@@ -606,6 +606,8 @@ export async function exercise(local, getMail, sql) {
       ["/courses?tab=groups", "Lập trình Web học kỳ hè"],
       ["/courses/" + local.course, "Lập trình Web học kỳ hè"],
       ["/recruitment", "Tìm đồng đội cùng làm dự án"],
+      ["/resources", "Nền tảng phát triển web"],
+      ["/events", "UniMate Mobile QA"],
     ]) {
       await go(p, url);
       await expect(txt(p, name).first()).toBeVisible();
@@ -623,7 +625,97 @@ export async function exercise(local, getMail, sql) {
       }
     }
   }
+  async function campus() {
+    const student = await page(360, 800);
+    const admin = await page(1440, 900);
+    const peer = await page(390);
+    await login(student, local.student);
+    await login(admin, local.admin);
+    await login(peer, local.leader);
+    await go(student, "/");
+    await student.getByRole("link", {name: "Kỹ thuật phần mềm", exact: true}).click();
+    await student.waitForURL(/projects\?majorId=/);
+    assert.equal(await student.getByLabel("Lọc theo ngành học").inputValue(), new URL(student.url()).searchParams.get("majorId"));
+    await go(student, "/projects");
+    const doc = await student.evaluateHandle(() => document);
+    await btn(student, "Gợi ý cho tôi").click();
+    await student.waitForURL(/sort=match/);
+    const group = student.getByRole("article").filter({ hasText: "UniMate Mobile QA" });
+    await group.locator("summary").click();
+    await expect(group.locator("p").filter({ hasText: "Còn thiếu" })).toContainText("TypeScript");
+    await btn(student, "Bộ lọc").click();
+    await student.getByLabel("Lọc theo vai trò cần tuyển").fill("Backend");
+    await student.waitForURL(/role=Backend/);
+    await expect(group).toBeVisible();
+    assert.ok(await doc.evaluate(old => old === document));
+    await go(student, "/courses/" + local.course);
+    await student.locator("main").getByRole("link", { name: "Tài liệu", exact: true }).click();
+    await student.waitForURL(/resources\?course=CMP175/);
+    await expect(student.getByLabel("Chọn học phần")).toHaveValue(local.course);
+    const privateTitle = "Ôn tập lập trình web tuần 2";
+    await btn(student, "Thêm tài liệu").click();
+    const form = student.getByRole("dialog");
+    await form.locator('[name="title"]').fill(privateTitle);
+    await form.locator('[name="url"]').fill("http://example.test/lesson");
+    await btn(form, "Lưu").click();
+    await expect(form.getByRole("alert")).toBeVisible();
+    await form.locator('[name="url"]').fill("https://example.test/lesson");
+    await btn(form, "Lưu").click();
+    await expect(txt(student, privateTitle)).toBeVisible();
+    await student.reload();
+    await expect(txt(student, privateTitle)).toBeVisible();
+    await go(peer, "/resources");
+    await expect(txt(peer, privateTitle)).toHaveCount(0);
+    await go(admin, "/resources");
+    await expect(txt(admin, privateTitle)).toHaveCount(0);
+    await student.getByLabel("Tìm tài liệu").fill("on tap");
+    await expect(student.getByRole("article")).toHaveCount(1);
+    student.once("dialog", dialog => dialog.accept());
+    await btn(student, "Xóa " + privateTitle).click();
+    await expect(txt(student, privateTitle)).toHaveCount(0);
+    await student.reload();
+    await expect(txt(student, privateTitle)).toHaveCount(0);
+    const event = "Workshop thiết kế giao diện";
+    await go(student, "/events");
+    await btn(student, "Thêm sự kiện").click();
+    await form.locator('[name="title"]').fill(event);
+    await form.locator('[name="url"]').fill("https://example.test/workshop");
+    await form.locator('[name="date"]').fill(new Date(Date.now() + 86400000 * 5).toISOString().slice(0, 10));
+    await form.locator('[name="share"]').check();
+    await btn(form, "Lưu").click();
+    await expect(txt(student, event)).toBeVisible();
+    await go(peer, "/events");
+    await expect(txt(peer, event)).toHaveCount(0);
+    await go(admin, "/admin/approvals");
+    await admin.getByRole("link", { name: "Duyệt sự kiện" }).click();
+    await expect(btn(admin, "Chờ duyệt")).toHaveAttribute("aria-pressed", "true");
+    await expect(txt(admin, event)).toBeVisible();
+    await btn(admin, "Duyệt").click();
+    await expect(txt(admin, event)).toHaveCount(0);
+    await peer.reload();
+    const entry = peer.getByRole("article").filter({ hasText: event });
+    await expect(entry).toBeVisible();
+    const [download] = await Promise.all([peer.waitForEvent("download"), btn(entry, "Tải lịch").click()]);
+    assert.ok(download.suggestedFilename().endsWith(".ics"));
+    assert.equal(await download.failure(), null);
+    console.log("Campus: matching, private links, review, calendar + reload PASS");
+  }
+
   async function review() {
+    // Additional examples for the small and large layout checks, only in the disposable DB.
+    sql(`insert into campus_items(owner_id, title, event_date, url, visibility)
+        select leader_id, 'Ngày hội lập trình sinh viên', current_date+15, 'https://example.test/hackathon', 'published'
+        from project_groups where id='${local.project}';
+      insert into project_groups(university_id,major_id,term_id,leader_id,title,project_type,summary,recruiting_roles,max_members,moderation_status,recruitment_deadline)
+        select university_id,major_id,term_id,leader_id,'Bản đồ góc học tập',project_type,'Cùng xây bản đồ các không gian tự học quanh trường.',array['UI/UX','Frontend'],5,'approved',current_date+3
+        from project_groups where id='${local.project}';
+      insert into project_group_members(project_group_id,user_id,member_role)
+        select id,leader_id,'leader' from project_groups where title='Bản đồ góc học tập';
+      insert into project_required_skills(project_group_id,skill_id,requirement_level)
+        select p.id,s.id,'required' from project_groups p cross join skills s where p.title='Bản đồ góc học tập' and s.slug='react';
+      insert into recruitment_posts(author_id,title,content,post_type,project_group_id,desired_roles,moderation_status)
+        select leader_id, 'Cần bạn thiết kế giao diện bản đồ', 'Nhóm mình đang tìm bạn cùng thiết kế trải nghiệm tìm chỗ tự học.', 'recruiting_members',id,array['UI/UX','Frontend'],'approved'
+        from project_groups where title='Bản đồ góc học tập';`);
     const results = [],
       errors = [];
     const routes = [
@@ -632,6 +724,8 @@ export async function exercise(local, getMail, sql) {
         "student",
         [
           "dashboard",
+          "resources",
+          "events",
           "courses",
           "courses/" + local.course,
           "study-groups",
@@ -665,6 +759,13 @@ export async function exercise(local, getMail, sql) {
           try {
             await p.setViewportSize({ width: 360, height: 800 });
             await go(p, route);
+            if (name === "home") {
+              for (const [width, height] of [[1648,1080], [390,844]]) {
+                await p.setViewportSize({ width, height });
+                await p.evaluate(() => document.fonts.ready);
+                await p.screenshot({ path: path.join(output, "hero-" + width + ".png"), animations: "disabled" });
+              }
+            }
             const target = new URL(p.url());
             assert.equal(target.pathname, name === "study-groups" ? "/courses" : route.split("?")[0]);
             if (name === "study-groups") assert.equal(target.searchParams.get("tab"), "groups");
@@ -678,6 +779,10 @@ export async function exercise(local, getMail, sql) {
             ]) {
               await p.setViewportSize({ width, height });
               await p.waitForTimeout(145);
+              if (name === "home") {
+                const title = p.locator("h1");
+                expect(await title.evaluate(h => Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)))).toBe(2);
+              }
               if (name === "courses") await expect(courseRows(p)).toHaveCount(5);
               if (name === "notifications") await expect(notices(p)).toHaveCount(6);
               if (name === "admin-courses") {
@@ -701,7 +806,7 @@ export async function exercise(local, getMail, sql) {
               });
               results.push({ role, name, width, ...result });
               if (result.bad || result.overflow || !result.h1) errors.push({ role, name, width, ...result });
-              if ([360, 1440].includes(width) && name !== "study-groups")
+              if ([360, 1440].includes(width))
                 await shot(p, "review/" + width + "/" + name);
             }
           } catch (e) {
@@ -711,7 +816,7 @@ export async function exercise(local, getMail, sql) {
       }),
     );
     writeFileSync(path.join(output, "..", "layouts.json"), JSON.stringify({ results, errors }, null, 2));
-    assert.equal(results.length, 168);
+    assert.equal(results.length, routes.reduce((n, [, urls]) => n + urls.length * 6, 0));
     console.log("REVIEW", results.length, errors.slice(0, 10));
     assert.deepEqual(errors, []);
   }

@@ -27,7 +27,7 @@ export const SelectTrigger = React.forwardRef<
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       "data-[placeholder]:text-text-secondary",
       error
-        ? "border-[#DC2626] focus-visible:outline-[#DC2626]"
+        ? "border-error focus-visible:outline-[#DC2626]"
         : "border-border hover:border-border-strong",
       className,
     )}
@@ -143,7 +143,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProp
           "disabled:cursor-not-allowed disabled:bg-bg disabled:text-text-secondary",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
           error
-            ? "border-[#DC2626] focus-visible:outline-[#DC2626]"
+            ? "border-error focus-visible:outline-[#DC2626]"
             : "border-border hover:border-border-strong",
           className,
         )}

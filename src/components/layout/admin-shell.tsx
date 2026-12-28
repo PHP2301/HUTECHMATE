@@ -113,7 +113,7 @@ function AdminNavList({
             type="submit"
             variant="ghost"
             size="md"
-            className="w-full justify-start text-text-secondary hover:bg-[#FFEDEA] hover:text-[#DC2626]"
+            className="w-full justify-start text-text-secondary hover:bg-error/10 hover:text-error"
           >
             <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>Đăng xuất</span>
@@ -136,7 +136,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
     <>
       <a
         href="#admin-main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-primary"
       >
         Chuyển đến nội dung quản trị
       </a>

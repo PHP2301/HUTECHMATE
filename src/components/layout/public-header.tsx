@@ -18,7 +18,9 @@ import { BrandMark } from "./brand-mark";
 const PUBLIC_NAV_ITEMS = [
   { href: "/courses", label: "Học vượt" },
   { href: "/projects", label: "Đồ án" },
-  { href: "/recruitment", label: "Tuyển thành viên" },
+  { href: "/recruitment", label: "Bảng tin" },
+  { href: "/resources", label: "Tài liệu" },
+  { href: "/events", label: "Sự kiện" },
 ] as const;
 
 export interface PublicHeaderProps {
@@ -40,12 +42,12 @@ export function PublicHeader({
         className,
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
-        <div className="flex items-center gap-8">
+      <div className="mx-auto flex h-16 max-w-[1248px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
+        <div className="flex items-center gap-12">
           <BrandMark href="/" />
           <nav
             aria-label="Điều hướng chính"
-            className="hidden items-center gap-1 md:flex"
+            className="hidden items-center gap-1 lg:flex"
           >
             {PUBLIC_NAV_ITEMS.map((item) => {
               const active =
@@ -69,7 +71,7 @@ export function PublicHeader({
           </nav>
         </div>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           {isAuthenticated ? (
             <Button asChild size="md">
               <Link href="/dashboard">Vào bảng điều khiển</Link>
@@ -86,7 +88,8 @@ export function PublicHeader({
           )}
         </div>
 
-        <div className="flex items-center md:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
+          <Link href={isAuthenticated ? "/dashboard" : "/login"} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">{isAuthenticated ? "Tổng quan" : "Đăng nhập"}</Link>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button

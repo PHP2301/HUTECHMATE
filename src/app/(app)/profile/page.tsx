@@ -32,7 +32,7 @@ export default async function ProfilePage() {
   return (
     <PageTransition className="mx-auto max-w-4xl space-y-5">
       <header className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-campus px-4 py-4 text-white sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 campus-grid px-4 py-4 text-white sm:px-6">
           <h1 className="text-2xl font-bold tracking-tight">Hồ sơ cá nhân</h1>
           <div className="flex min-w-0 items-center gap-2.5">
             <div aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-primary-container text-lg font-bold text-primary-hover">
@@ -51,7 +51,7 @@ export default async function ProfilePage() {
             <a
               key={id}
               href={`#${id}`}
-              className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-campus hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary"
+              className="flex min-h-11 items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-text-primary hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-primary"
             >
               <Icon aria-hidden="true" className="size-4 shrink-0 text-primary-hover" />
               <span>{label}</span>

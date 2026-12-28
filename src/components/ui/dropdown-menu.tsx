@@ -79,7 +79,7 @@ export const DropdownMenuItem = React.forwardRef<
     className={cn(
       "relative flex min-h-[44px] sm:min-h-[38px] cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm outline-none transition-colors",
       destructive
-        ? "text-[#DC2626] focus:bg-[#FFEDEA] focus:text-[#B91C1C]"
+        ? "text-error focus:bg-error/10 focus:text-error"
         : "text-text-primary focus:bg-surface-subtle",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       inset && "pl-8",

@@ -14,7 +14,7 @@ import type {
   ProjectGroupListItem,
   ProjectGroupSkillTag,
 } from "@/types/domain";
-import { computeSkillMatchScore } from "@/features/recommendations/engine";
+import { computeSkillMatchScore, rankRecommendedGroups } from "@/features/recommendations/engine";
 import {
   projectGroupFilterSchema,
   vietnamDate,
@@ -239,6 +239,7 @@ export async function listProjectGroups(
         majorId: undefined,
         skillId: undefined,
         role: "",
+        recommended: false,
         onlyMissingSlots: false,
         onlyRecruiting: false,
         page: 1,
@@ -284,12 +285,15 @@ export async function listProjectGroups(
     return { items: [], total: 0, page: filter.page, pageSize: filter.pageSize };
   }
 
-  const mapped = (data as unknown as RawProjectGroupRow[]).map((row) =>
-    mapProjectGroupRow(row, userSkillIds),
-  );
+  const rows = data as unknown as RawProjectGroupRow[];
+  const mapped = rows.map((row) => mapProjectGroupRow(row, userSkillIds));
 
   const normalizedRole = normalizeVietnameseText(filter.role);
-  const filtered = mapped.filter((item) => {
+  const filtered = mapped.filter((item, index) => {
+    if (filter.recommended && currentUserId) {
+      if (item.operationalStatus !== "recruiting" || item.currentMemberCount >= item.maxMembers || item.leaderId === currentUserId) return false;
+      if (rows[index]?.project_group_members?.some((m) => m.user_id === currentUserId && !m.left_at && !m.removed_at)) return false;
+    }
     if (filter.skillId && !item.skills.some((s) => s.skillId === filter.skillId)) {
       return false;
     }
@@ -308,7 +312,8 @@ export async function listProjectGroups(
   });
 
   const start = (filter.page - 1) * filter.pageSize;
-  const paged = filtered.slice(start, start + filter.pageSize);
+  const sorted = filter.recommended && currentUserId ? rankRecommendedGroups(filtered) : filtered;
+  const paged = sorted.slice(start, start + filter.pageSize);
 
   return {
     items: paged,

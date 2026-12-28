@@ -122,6 +122,7 @@ export const projectGroupFilterSchema = z.object({
     .optional()
     .transform((val) => (val && val !== "all" ? val : undefined)),
   role: z.string().trim().max(60).optional().default(""),
+  recommended: z.boolean().optional().default(false),
   onlyMissingSlots: z.coerce.boolean().optional().default(false),
   onlyRecruiting: z.coerce.boolean().optional().default(false),
   page: z.coerce.number().int().min(1).default(1),

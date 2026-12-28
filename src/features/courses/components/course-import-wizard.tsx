@@ -250,7 +250,7 @@ export function CourseImportWizard({
                 isCurrent
                   ? "border-primary bg-primary-container text-primary-hover"
                   : isDone
-                    ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D]"
+                    ? "border-success/30 bg-success/10 text-success"
                     : "border-border bg-surface text-text-secondary"
               }`}
             >
@@ -395,10 +395,10 @@ export function CourseImportWizard({
               </div>
 
               {preview.rejectedGradeColumns.length > 0 && (
-                <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-4 text-sm text-[#92400E]">
+                <div className="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-warning"
                       aria-hidden="true"
                     />
                     <div className="space-y-1">
@@ -434,22 +434,22 @@ export function CourseImportWizard({
                 </div>
                 <div className="rounded-lg border border-border bg-surface p-3">
                   <p className="text-xs text-text-secondary">Dòng lỗi / Trùng mã</p>
-                  <p className="mt-1 text-xl font-semibold text-[#DC2626]">
+                  <p className="mt-1 text-xl font-semibold text-error">
                     {preview.invalidRows.length} / {preview.duplicateCodes.length}
                   </p>
                 </div>
               </div>
 
               {preview.invalidRows.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-[#FCA5A5] bg-[#FFEDEA] p-4">
-                  <p className="text-sm font-semibold text-[#991B1B]">
+                <div className="space-y-2 rounded-xl border border-error/30 bg-error/10 p-4">
+                  <p className="text-sm font-semibold text-error">
                     Danh sách dòng không hợp lệ ({preview.invalidRows.length})
                   </p>
-                  <div className="max-h-52 overflow-y-auto space-y-1.5 text-xs text-[#991B1B]">
+                  <div className="max-h-52 overflow-y-auto space-y-1.5 text-xs text-error">
                     {preview.invalidRows.map((inv) => (
                       <div
                         key={`${inv.rowNumber}-${inv.rawCode}`}
-                        className="rounded border border-[#FCA5A5] bg-surface px-3 py-2"
+                        className="rounded border border-error/30 bg-surface px-3 py-2"
                       >
                         <span className="font-semibold">
                           Dòng {inv.rowNumber} ({inv.rawCode || "Thiếu mã"}):
@@ -506,10 +506,10 @@ export function CourseImportWizard({
           )}
 
           {commitResult && (
-            <div className="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] p-4 text-sm text-[#166534]">
+            <div className="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success">
               <div className="flex items-start gap-2.5">
                 <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-success"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">

@@ -28,9 +28,9 @@ const ToastContext = React.createContext<ToastContextValue | null>(null);
 
 const variantStyles: Record<ToastVariant, string> = {
   default: "border-border bg-surface text-text-primary",
-  success: "border-[#BBF7D0] bg-[#F0FDF4] text-[#14532D]",
-  warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#78350F]",
-  error: "border-[#FCA5A5] bg-[#FFEDEA] text-[#991B1B]",
+  success: "border-success/30 bg-[#15271f] text-success",
+  warning: "border-warning/30 bg-[#322818] text-warning",
+  error: "border-error/30 bg-[#331b22] text-error",
 };
 
 function ToastIcon({ variant }: { variant: ToastVariant }) {
@@ -38,7 +38,7 @@ function ToastIcon({ variant }: { variant: ToastVariant }) {
     case "success":
       return (
         <CheckCircle2
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-success"
           strokeWidth={1.75}
           aria-hidden="true"
         />
@@ -46,7 +46,7 @@ function ToastIcon({ variant }: { variant: ToastVariant }) {
     case "warning":
       return (
         <AlertCircle
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-warning"
           strokeWidth={1.75}
           aria-hidden="true"
         />
@@ -54,7 +54,7 @@ function ToastIcon({ variant }: { variant: ToastVariant }) {
     case "error":
       return (
         <AlertCircle
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-error"
           strokeWidth={1.75}
           aria-hidden="true"
         />

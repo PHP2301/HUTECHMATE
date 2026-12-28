@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ArrowRight } from "lucide-react";
+import { AlertTriangle, ArrowRight, BookOpen, LibraryBig } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
-import { PageHeader } from "@/components/shared/page-header";
+import { CampusHeader } from "@/components/shared/campus-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,9 +16,7 @@ interface CourseDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function CourseDetailPage({
-  params,
-}: CourseDetailPageProps) {
+export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
   const { id } = await params;
   const user = await getVerifiedUser();
   const detail = await getCourseById(id, user?.userId);
@@ -33,34 +31,37 @@ export default async function CourseDetailPage({
   return (
     <PageTransition>
       <div className="space-y-6">
-        <PageHeader
+        <CampusHeader
+          icon={BookOpen}
           title={course.name}
-          breadcrumbs={[
-            { label: "Học phần", href: "/courses" },
-            { label: course.code },
-          ]}
-          actions={
-            isProjectCourse ? (
-              <Button asChild size="sm">
-                <Link href={`/projects/new?type=${course.linkedProjectType}`}>
-                  <span>Tạo nhóm đồ án</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : course.allowStudyGroup ? (
-              <Button asChild size="sm">
-                <Link href={`/study-groups/new?courseId=${course.id}`}>
-                  <span>Mở nhóm học vượt</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </Button>
-            ) : undefined
-          }
-        />
+          detail={course.code + " · " + course.credits + " tín chỉ"}
+        >
+          <Button asChild variant="outline" size="sm">
+            <Link href={"/resources?course=" + encodeURIComponent(course.code)}>
+              <LibraryBig className="size-4" aria-hidden />
+              Tài liệu
+            </Link>
+          </Button>
+          {isProjectCourse ? (
+            <Button asChild size="sm">
+              <Link href={`/projects/new?type=${course.linkedProjectType}`}>
+                <span>Tạo nhóm đồ án</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : course.allowStudyGroup ? (
+            <Button asChild size="sm">
+              <Link href={`/study-groups/new?courseId=${course.id}`}>
+                <span>Mở nhóm học vượt</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : null}
+        </CampusHeader>
 
         {(isProjectCourse || !course.allowStudyGroup) && (
-          <Card className="border-[#FDE68A] bg-[#FFFBEB]">
-            <CardContent className="flex flex-col gap-3 p-4 text-sm text-[#92400E] sm:flex-row sm:items-center sm:justify-between">
+          <Card className="border-warning/30 bg-warning/10">
+            <CardContent className="flex flex-col gap-3 p-4 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -71,9 +72,7 @@ export default async function CourseDetailPage({
               </div>
               {isProjectCourse && (
                 <Button asChild variant="outline" size="sm">
-                  <Link href={`/projects?type=${course.linkedProjectType}`}>
-                    Xem nhóm đồ án
-                  </Link>
+                  <Link href={`/projects?type=${course.linkedProjectType}`}>Xem nhóm đồ án</Link>
                 </Button>
               )}
             </CardContent>
@@ -81,9 +80,17 @@ export default async function CourseDetailPage({
         )}
 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-          <aside aria-label="Thông tin học phần" className="rounded-2xl border border-border bg-surface p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary" className="font-mono">{course.code}</Badge>
+          <aside
+            aria-label="Thông tin học phần"
+            className="rounded-2xl border border-border bg-surface p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Link href="/courses" className="text-sm font-medium text-primary hover:underline">
+                Học phần
+              </Link>
+              <Badge variant="primary" className="font-mono">
+                {course.code}
+              </Badge>
               {course.isDemo && <Badge variant="warning">Dữ liệu mẫu</Badge>}
             </div>
             <dl className="mt-3 divide-y divide-border text-sm">
@@ -93,7 +100,9 @@ export default async function CourseDetailPage({
               </div>
               <div className="flex items-start justify-between gap-2 py-2">
                 <dt className="text-text-secondary">Chương trình</dt>
-                <dd className="min-w-0 wrap-anywhere text-right font-semibold">{course.curriculumVersion}</dd>
+                <dd className="min-w-0 wrap-anywhere text-right font-semibold">
+                  {course.curriculumVersion}
+                </dd>
               </div>
               {course.recommendedSemester !== null && (
                 <div className="flex items-start justify-between gap-2 py-2">
