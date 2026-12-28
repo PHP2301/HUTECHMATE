@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabasePublicEnv } from "./env";
 
-const PUBLIC_EXACT_PATHS = new Set(["/", "/login", "/register", "/forgot-password", "/reset-password", "/privacy", "/terms", "/resources", "/events", "/help"]);
+const PUBLIC_EXACT_PATHS = new Set(["/", "/login", "/register", "/forgot-password", "/reset-password", "/payment-demo", "/privacy", "/terms", "/resources", "/events", "/help"]);
 const PUBLIC_PREFIXES = ["/auth/callback", "/courses", "/projects", "/recruitment"];
 const ADMIN_PREFIX = "/admin";
 

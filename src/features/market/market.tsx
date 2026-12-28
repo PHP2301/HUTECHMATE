@@ -1,6 +1,10 @@
 "use client";
 import { useState, useTransition, type ReactNode } from "react";
-import { BookOpen, Heart, Package, ShoppingBag, RefreshCw } from "lucide-react";
+import Link from "next/link";
+import { Gallery, Cover, compress } from "./media";
+import { Payment, Receipt } from "./payment";
+import { Extra } from "./extra";
+import { Heart, ShoppingBag, RefreshCw } from "lucide-react";
 import { change, readBoard } from "./actions";
 import { money, fold, status, type Board, type Product, type Run } from "./model";
 import { Comments } from "./feedback";
@@ -33,16 +37,30 @@ function Pages({ items }: { items: ReactNode[] }) {
   );
 }
 const shopTabs = ["Khám phá", "Yêu thích", "Của tôi", "Giỏ hàng", "Đơn mua", "Đơn bán"];
-const adminTabs = ["Thống kê", "Danh mục", "Sản phẩm", "Đơn hàng", "Bình luận & đánh giá"];
-export function Market({ admin, me, initial }: { admin: boolean; me: string; initial: Board }) {
+const adminTabs = ["Thống kê", "Danh mục", "Sản phẩm", "Đơn hàng", "Bình luận & đánh giá", "Nhật ký"];
+export function Market({
+  admin,
+  me,
+  initial,
+  first,
+}: {
+  first?: string;
+  admin: boolean;
+  me: string;
+  initial: Board;
+}) {
   const [data, set] = useState(initial),
     [busy, start] = useTransition();
-  const [tab, select] = useState(admin ? "Thống kê" : "Khám phá");
+  const [tab, select] = useState(admin ? "Thống kê" : first || "Khám phá");
   const [edit, editProduct] = useState<Product | null | undefined>();
   const [query, search] = useState(""),
     [category, filter] = useState(""),
     [state, choose] = useState("");
+  const [price, range] = useState(""),
+    [sort, sortBy] = useState(""),
+    [loading, upload] = useState(false);
   const [notice, say] = useState("");
+  const [result, setResult] = useState("");
   const { products, orders, categories, feedback, unavailable } = data;
   const cart = products.filter((p) => p.qty);
   const demo = cart.some((p) => p.is_demo);
@@ -52,18 +70,25 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
     select(t);
     editProduct(undefined);
     filter("");
+    range("");
+    sortBy("");
     search("");
     choose("");
     say("");
+    setResult("");
   }
   const run: Run = (op, args, done) => {
     if (busy) return;
+    setResult("");
     start(async () => {
       try {
         const error = op ? await change(op, args) : "";
         const board = await readBoard(admin ? "admin" : "shop");
         if (board) set(board);
         if (!error) done?.();
+        if (!error && op === "checkout") {
+          setResult(args.method === "demo" ? "Mô phỏng thành công · Không thu tiền" : "Thanh toán khi nhận hàng");
+        }
         say(
           error ||
             (!board
@@ -83,9 +108,16 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
     (p) =>
       (admin || (tab === "Của tôi" ? p.seller === me : tab === "Yêu thích" ? p.liked : p.available)) &&
       (!state || p.state === state) &&
+      (!price ||
+        (price === "low"
+          ? p.price < 100000
+          : price === "mid"
+            ? p.price >= 100000 && p.price <= 130000
+            : p.price > 130000)) &&
       (!category || category === p.category) &&
       fold(p.title + " " + p.author + " " + p.description).includes(fold(query.trim())),
   );
+  if (sort) rows.sort((a, b) => (sort === "asc" ? a.price - b.price : b.price - a.price));
   const canBuy = !unavailable.length && cart.length > 0 && cart.every((p) => p.available && p.qty <= p.stock);
   return (
     <div className={s.market}>
@@ -115,13 +147,28 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
           </button>
         ))}
       </nav>
-      {(busy || notice) && (
+      {!busy && notice && result ? (
+        <section
+          role="status"
+          className={s.note}
+          ref={(el) => { el?.scrollIntoView({ block: "nearest" }); }}
+        >
+          <h2>{result}</h2>
+          <p>{notice}</p>
+          <button onClick={() => { say(""); setResult(""); }}>Đóng</button>
+        </section>
+      ) : (busy || notice) && (
         <p className={s.note} role="status">
           {busy ? "Đang cập nhật…" : notice}
         </p>
       )}
-      <fieldset disabled={busy} key={tab}>
-        {tab === "Thống kê" && <Report stats={data.stats ?? []} />}
+      <fieldset disabled={busy || loading} key={tab}>
+        {tab === "Thống kê" && (
+          <>
+            <Report stats={data.stats ?? []} />
+            <Extra data={data} />
+          </>
+        )}
         {tab === "Danh mục" && (
           <>
             <form
@@ -161,21 +208,50 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
             </div>
           </>
         )}
+        {tab === "Nhật ký" && (
+          <section>
+            <h2>Thao tác quản trị chợ gần đây</h2>
+            {data.activity?.length ? (
+              data.activity.map((h) => (
+                <p key={h.id}>
+                  {h.display_name} · {h.label} · {h.subject}
+                  <br />
+                  <small>{new Date(h.happened).toLocaleString("vi-VN")}</small>
+                </p>
+              ))
+            ) : (
+              <small>Chưa có thay đổi.</small>
+            )}
+          </section>
+        )}
         {tab === "Bình luận & đánh giá" && <Comments entries={feedback} me={me} run={run} admin />}
         {edit !== undefined ? (
           <form
             key={edit?.id ?? "new"}
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              run(
-                "list",
-                {
-                  ...Object.fromEntries(new FormData(e.currentTarget)),
-                  id: edit?.id ?? null,
-                  previous: edit?.stock,
-                },
-                () => editProduct(undefined),
-              );
+              const fields = new FormData(e.currentTarget);
+              const files = fields.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
+              fields.delete("photos");
+              if (files.length > 4) return say("Chọn tối đa 4 ảnh.");
+              upload(true);
+              try {
+                const images = files.length ? await Promise.all(files.map(compress)) : undefined;
+                run(
+                  "list",
+                  {
+                    ...Object.fromEntries(fields),
+                    ...(images ? { images } : {}),
+                    id: edit?.id ?? null,
+                    previous: edit?.stock,
+                  },
+                  () => editProduct(undefined),
+                );
+              } catch {
+                say("Chọn ảnh JPG, PNG hoặc WebP tối đa 8 MB mỗi ảnh.");
+              } finally {
+                upload(false);
+              }
             }}
           >
             <h2>{edit ? "Sửa sản phẩm" : "Đăng bán"}</h2>
@@ -223,6 +299,11 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                 defaultValue={edit?.description}
               />
             </label>
+            <label>
+              Ảnh sản phẩm · tối đa 4 ảnh
+              <input type="file" name="photos" accept="image/png,image/jpeg,image/webp" multiple />
+            </label>
+            {edit && <small>Chọn ảnh mới sẽ thay toàn bộ ảnh cũ.</small>}
             <small>Chỉ đăng nội dung bạn có quyền bán. Tin mới và tin sửa đều cần được duyệt.</small>
             <div className={s.row}>
               <button className={s.primary}>Gửi duyệt</button>
@@ -256,6 +337,21 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                       ))}
                   </select>
                 </label>
+                <label>
+                  <select aria-label="Khoảng giá" value={price} onChange={(e) => range(e.target.value)}>
+                    <option value="">Mọi mức giá</option>
+                    <option value="low">Dưới 100.000 ₫</option>
+                    <option value="mid">100.000 – 130.000 ₫</option>
+                    <option value="high">Trên 130.000 ₫</option>
+                  </select>
+                </label>
+                <label>
+                  <select aria-label="Sắp xếp" value={sort} onChange={(e) => sortBy(e.target.value)}>
+                    <option value="">Mới đăng</option>
+                    <option value="asc">Giá tăng dần</option>
+                    <option value="desc">Giá giảm dần</option>
+                  </select>
+                </label>
                 {admin && (
                   <label>
                     <select aria-label="Trạng thái tin" onChange={(e) => choose(e.target.value)}>
@@ -269,17 +365,33 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                 )}
               </div>
               <Pages
-                key={query + category + state}
+                key={query + category + state + price + sort}
                 items={rows.map((p) => {
                   const reviews = feedback.filter((f) => f.product === p.id && !f.hidden);
-                  const seller = feedback.filter((f) => f.seller === p.seller && !f.hidden);
+                  const seller = p.is_demo ? [] : feedback.filter((f) => f.seller === p.seller && !f.hidden);
                   return (
                     <article key={p.id}>
-                      <div className={s.art}>
-                        <span>{categories.find((c) => c.id === p.category)?.name}</span>
-                        {/sách|giáo trình/i.test(p.title) ? <BookOpen /> : <Package />}
-                      </div>
-                      <h2>{p.title}</h2>
+                      {admin ? (
+                        <>
+                          <Gallery p={p} />
+                          <h2>{p.title}</h2>
+                          {p.photo_count > 0 && (
+                            <button
+                              onClick={() => {
+                                if (confirm("Gỡ toàn bộ ảnh và ẩn tin này?"))
+                                  run("clearPhotos", { id: p.id });
+                              }}
+                            >
+                              Gỡ ảnh vi phạm
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <Link className="grid gap-3 hover:text-primary" href={"/market/" + p.id}>
+                          <Cover p={p} />
+                          <h2>{p.title}</h2>
+                        </Link>
+                      )}
                       <span className={s.price}>{money(p.price)}</span>
                       <small>
                         {p.author}{" "}
@@ -424,6 +536,7 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
                   if (f.get("method") === "fail") {
+                    setResult("Chưa tạo đơn");
                     say("Thanh toán mô phỏng thất bại. Giỏ hàng vẫn được giữ.");
                     return;
                   }
@@ -458,15 +571,7 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                     </small>
                   </>
                 )}
-                <label>
-                  Thanh toán
-                  <select name="method" onChange={() => say("")}>
-                    {!demo && <option value="cod">Tiền mặt khi nhận hàng</option>}
-                    <option value="demo">Ví thử · Thành công</option>
-                    <option value="fail">Ví thử · Thất bại</option>
-                  </select>
-                </label>
-                <small>Ví mô phỏng chỉ dùng để thử nghiệm. Không chuyển tiền thật.</small>
+                <Payment key={demo ? "test" : "sale"} demo={demo} total={total} clear={() => say("")} />
                 <button className={s.primary}>Xác nhận đặt hàng</button>
               </form>
             )}
@@ -524,6 +629,7 @@ export function Market({ admin, me, initial }: { admin: boolean; me: string; ini
                       Mua · {o.buyerName} / Bán · {o.sellerName}
                     </small>
                     <p>{o.meeting}</p>
+                    <Receipt o={o} />
                     <div className={s.row}>
                       {["pending", "accepted"].includes(o.state) && (
                         <>

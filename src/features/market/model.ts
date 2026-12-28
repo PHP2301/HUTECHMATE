@@ -1,4 +1,8 @@
 export type Product = {
+  photo_count: number;
+  photo_version: string;
+  illustration: number | null;
+  source_url: string | null;
   is_demo: boolean;
   id: string;
   title: string;
@@ -14,6 +18,8 @@ export type Product = {
   available: boolean;
 };
 export type Order = {
+  completed_at: string | null;
+  timeline?: { at: string; label: string }[];
   id: string;
   title: string;
   product: string;
@@ -45,6 +51,7 @@ export type Feedback = {
 };
 export type Stats = { day: string; kind: string; amount: number; revenue: number };
 export type Board = {
+  activity?: { id: number; happened: string; label: string; subject: string; display_name: string }[];
   categories: { id: string; name: string; active: boolean }[];
   products: Product[];
   orders: Order[];

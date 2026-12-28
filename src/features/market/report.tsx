@@ -22,7 +22,8 @@ export function Report({ stats }: { stats: Stats[] }) {
     const key = r.day.slice(0, period === "day" || period === "month" ? 10 : 7);
     grouped.set(
       key,
-      (grouped.get(key) ?? 0) + (metric === "revenue" ? (r.kind === "done" ? r.revenue : 0) : r.kind === metric ? r.amount : 0),
+      (grouped.get(key) ?? 0) +
+        (metric === "revenue" ? (r.kind === "done" ? r.revenue : 0) : r.kind === metric ? r.amount : 0),
     );
   }
   const series = [...grouped].filter(([, n]) => n > 0).slice(-12),
@@ -102,7 +103,10 @@ export function Report({ stats }: { stats: Stats[] }) {
         <button aria-pressed={metric === "revenue"} onClick={() => select("revenue")}>
           Tiền mặt · {money(rows.reduce((a, r) => a + (r.kind === "done" ? r.revenue : 0), 0))}
         </button>
-        <small>Ví mô phỏng · {money(rows.reduce((a, r) => a + (r.kind === "demo" ? r.revenue : 0), 0))}. Tính theo ngày nhận hàng, giờ Việt Nam.</small>
+        <small>
+          Ví mô phỏng · {money(rows.reduce((a, r) => a + (r.kind === "demo" ? r.revenue : 0), 0))}. Tính theo
+          ngày nhận hàng, giờ Việt Nam.
+        </small>
         <h2>{labels[metric] ?? "Giá trị tiền mặt"} · 12 mốc có dữ liệu gần nhất</h2>
         {series.length === 0 && <small>Chưa có dữ liệu.</small>}
         {series.map(([day, n]) => (

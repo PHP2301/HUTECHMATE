@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { deliverRecovery, emailJsConfig } from "./recovery-email";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAppBaseUrl } from "@/lib/supabase/env";
 import { sanitizePlainText, sanitizeRedirectPath } from "@/lib/security/sanitize";
@@ -181,13 +183,27 @@ export async function forgotPasswordAction(rawInput: unknown): Promise<ActionRes
     );
   }
 
-  await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${getAppBaseUrl()}/auth/callback?next=/reset-password`,
-  });
+  if (process.env.RECOVERY_PROVIDER === "emailjs") {
+    if (!emailJsConfig() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return errResult("CONFIGURATION_ERROR", "Dịch vụ khôi phục chưa được cấu hình đầy đủ.");
+    }
+    after(async () => {
+      try {
+        await deliverRecovery(email);
+      } catch {
+        console.warn("Recovery provider unavailable");
+      }
+    });
+  } else {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${getAppBaseUrl()}/auth/callback?next=/reset-password`,
+    });
+    if (error) console.warn("Supabase recovery unavailable", error.status);
+  }
 
   // Always return neutral confirmation to avoid email enumeration
   return okResult({
-    message: "Nếu email tồn tại trong hệ thống, liên kết đặt lại mật khẩu đã được gửi.",
+    message: "Nếu email tồn tại trong hệ thống, hãy kiểm tra hộp thư và thư rác để tìm liên kết đặt lại mật khẩu.",
   });
 }
 

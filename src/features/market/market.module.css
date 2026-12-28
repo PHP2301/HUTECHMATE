@@ -1,3 +1,68 @@
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 202px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, #fff1, transparent 55%, #0004);
+}
+.book {
+  width: 120px;
+  background: #fff9ed;
+  color: #201c21;
+  border-radius: 2px 5px 5px 2px;
+  transform: rotate(-6deg);
+  box-shadow:
+    2px 3px #d7cabb,
+    6px 8px 16px #0006;
+  transition: transform 0.22s ease;
+}
+.book::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #13102036, transparent 4%, #0001 6%, transparent 9%);
+}
+.spine {
+  height: 60px;
+  padding: 6px 7px 4px 11px;
+  display: grid;
+  align-content: center;
+  line-height: 1.19;
+}
+.spine b {
+  font-size: 11px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.spine span {
+  font-size: 8px;
+  margin-top: 3px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.picture {
+  height: 120px;
+  background: url("/books/illustrations.png") no-repeat;
+  background-size: 400% 400%;
+}
+.caption {
+  position: absolute;
+  bottom: 5px;
+  right: 9px;
+  font-size: 10px;
+  color: white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  a:hover .book {
+    transform: rotate(0) scale(1.025);
+  }
+}
 .market {
   display: grid;
   gap: 1rem;
@@ -129,9 +194,15 @@
   width: 100%;
   height: 0.65rem;
 }
-.market progress::-webkit-progress-bar { background: #32222a; }
-.market progress::-webkit-progress-value { background: #ffb6d5; }
-.market progress::-moz-progress-bar { background: #ffb6d5; }
+.market progress::-webkit-progress-bar {
+  background: #32222a;
+}
+.market progress::-webkit-progress-value {
+  background: #ffb6d5;
+}
+.market progress::-moz-progress-bar {
+  background: #ffb6d5;
+}
 .market fieldset {
   display: grid;
   min-width: 0;

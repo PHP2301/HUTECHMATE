@@ -1,7 +1,7 @@
 // Local integration tests. Only the private, disposable fixture supplies identities and an inbox.
 import { chromium, expect } from "@playwright/test";
 import path from "node:path";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 const baseURL = "http://127.0.0.1:3037";
 const output = path.resolve("outputs/unimate-qa/screens");
@@ -714,12 +714,17 @@ export async function exercise(local, getMail, sql) {
     await seller.locator('input[name=price]').fill("55000");
     await seller.locator('input[name=qty]').fill("4");
     await seller.locator('textarea[name=body]').fill("Sách còn mới, giao tại thư viện.");
+    await seller.locator("input[type=file]").setInputFiles(["src/app/apple-icon.png","public/books/illustrations.png"]);
     await btn(seller,"Gửi duyệt").click();
     await expect(txt(seller,"Chờ duyệt")).toBeVisible();
     await go(admin,"/admin/market");
     await btn(admin,"Sản phẩm").click();
     await btn(admin,"Duyệt bán").click();
     await expect(txt(admin,"Đã lưu thay đổi")).toBeVisible();
+    await go(buyer,"/market");
+    await buyer.locator("main article a").first().click();
+    await btn(buyer,"Ảnh 2").click();
+    await buyer.locator("main img").first().evaluate(img=>img.decode());
     await go(buyer,"/market");
     await btn(buyer,"Thêm vào giỏ").click();
     await btn(buyer,"Xem giỏ hàng").click();
@@ -731,17 +736,19 @@ export async function exercise(local, getMail, sql) {
     await expect(txt(buyer,"mô phỏng thất bại")).toBeVisible();
     await buyer.locator('[name=method]').selectOption("demo");
     await buyer.evaluate(()=>window.scrollTo(0,0));
+    await buyer.waitForFunction(()=>document.querySelector("canvas")?.width===208);
     await shot(buyer,"market-cart");
     await btn(buyer,"Xác nhận đặt hàng").click();
     await expect(txt(buyer,"Đã đặt hàng")).toBeVisible();
     await go(seller,"/market");
     await btn(seller,"Đơn bán").click();
     await btn(seller,"Xác nhận đơn").click();
-    await expect(txt(seller,"Đã xác nhận ·")).toBeVisible();
+    await expect(txt(seller,"Đã xác nhận · Đã thanh toán mô phỏng")).toBeVisible();
     await go(buyer,"/market");
     await btn(buyer,"Đơn mua").click();
     buyer.once("dialog",d=>d.accept());
     await btn(buyer,"Đã nhận hàng").click();
+    const file=buyer.waitForEvent("download");await btn(buyer,"Tải phiếu PDF").click();assert.ok((await file).suggestedFilename().endsWith(".pdf"));
     await buyer.getByLabel("Nhận xét").fill("Sách đúng mô tả.");
     await btn(buyer,"Gửi đánh giá").click();
     await expect(txt(buyer,"Đã lưu thay đổi")).toBeVisible();
@@ -762,6 +769,12 @@ export async function exercise(local, getMail, sql) {
     await seller.getByLabel("Viết trả lời").fill("Chào bạn!");
     await btn(seller,"Gửi bình luận").last().click();
     await expect(txt(seller,"Chào bạn!")).toBeVisible();
+    sql(readFileSync("scripts/seed_market_books.sql","utf8"));
+    await go(buyer,"/market");await expect(buyer.locator("main article")).toHaveCount(6);
+    await buyer.locator("main article").first().getByRole("button",{name:"Thêm vào giỏ"}).click();
+    await btn(buyer,"Xem giỏ hàng").click();await expect(buyer.locator("textarea[name=meeting]")).toHaveCount(0);
+    await btn(buyer,"Xác nhận đặt hàng").click();await expect(txt(buyer,"Đã đặt hàng")).toBeVisible();
+    await go(buyer,"/notifications");await expect(txt(buyer,"Đơn #").first()).toBeVisible();
     console.log("Marketplace, Excel, reviews and discussions PASS");
   }
   async function review() {

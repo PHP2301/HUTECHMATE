@@ -24,6 +24,7 @@ export type NotificationType =
   | "contact_request_received"
   | "contact_request_accepted"
   | "new_message"
+  | "market_order"
   | "report_resolved";
 export type ReportStatus = "pending" | "reviewing" | "resolved" | "dismissed";
 export type ReportTargetType =
