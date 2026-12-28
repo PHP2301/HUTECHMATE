@@ -45,7 +45,7 @@ export async function CampusCatalog({
     client && user
       ? client
           .from("campus_items")
-          .select("id, title, url, course_id, event_date, owner_id, visibility")
+          .select("id, title, url, course_id, event_date, venue, owner_id, visibility")
           .not(resources ? "course_id" : "event_date", "is", null)
           .order("created_at", { ascending: false })
       : null,
@@ -60,6 +60,7 @@ export async function CampusCatalog({
       title: row.title,
       url: row.url,
       date: row.event_date,
+      venue: row.venue,
       course: courses.find((c) => c.id === row.course_id) ?? null,
       mine: user?.userId === row.owner_id,
       visibility: row.visibility,

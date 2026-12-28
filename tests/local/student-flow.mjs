@@ -85,7 +85,7 @@ export async function exercise(local, getMail, sql) {
   }
 
   try {
-    for (const run of [mobile, notificationsAndRecovery, offline, lifecycle, catalog, guest, campus, review]) {
+    for (const run of [mobile, notificationsAndRecovery, offline, lifecycle, catalog, guest, campus, exchange, review]) {
       console.log("Local browser suite", run.name);
       await run();
       await Promise.all(pages.splice(0).map((p) => p.context().close()));
@@ -702,6 +702,68 @@ export async function exercise(local, getMail, sql) {
     console.log("Campus: matching, private links, review, calendar + reload PASS");
   }
 
+  async function exchange() {
+    const seller = await page(390), buyer = await page(360,800), admin = await page(1440,900);
+    await login(seller,local.leader);
+    await login(buyer,local.student);
+    await login(admin,local.admin);
+    await go(seller,"/market");
+    await btn(seller,"+ Đăng bán").click();
+    await seller.locator('input[name=title]').fill("Giáo trình Cơ sở dữ liệu");
+    await seller.locator('select[name=category]').selectOption({label:"Giáo trình"});
+    await seller.locator('input[name=price]').fill("55000");
+    await seller.locator('input[name=qty]').fill("4");
+    await seller.locator('textarea[name=body]').fill("Sách còn mới, giao tại thư viện.");
+    await btn(seller,"Gửi duyệt").click();
+    await expect(txt(seller,"Chờ duyệt")).toBeVisible();
+    await go(admin,"/admin/market");
+    await btn(admin,"Sản phẩm").click();
+    await btn(admin,"Duyệt bán").click();
+    await expect(txt(admin,"Đã lưu thay đổi")).toBeVisible();
+    await go(buyer,"/market");
+    await btn(buyer,"Thêm vào giỏ").click();
+    await btn(buyer,"Xem giỏ hàng").click();
+    await btn(buyer,"Tăng số lượng").click();
+    await expect(txt(buyer,"Tổng cộng · 110.000")).toBeVisible();
+    await buyer.locator('[name=meeting]').fill("Thư viện lúc 16h");
+    await buyer.locator('[name=method]').selectOption("fail");
+    await btn(buyer,"Xác nhận đặt hàng").click();
+    await expect(txt(buyer,"mô phỏng thất bại")).toBeVisible();
+    await buyer.locator('[name=method]').selectOption("demo");
+    await buyer.evaluate(()=>window.scrollTo(0,0));
+    await shot(buyer,"market-cart");
+    await btn(buyer,"Xác nhận đặt hàng").click();
+    await expect(txt(buyer,"Đã đặt hàng")).toBeVisible();
+    await go(seller,"/market");
+    await btn(seller,"Đơn bán").click();
+    await btn(seller,"Xác nhận đơn").click();
+    await expect(txt(seller,"Đã xác nhận ·")).toBeVisible();
+    await go(buyer,"/market");
+    await btn(buyer,"Đơn mua").click();
+    buyer.once("dialog",d=>d.accept());
+    await btn(buyer,"Đã nhận hàng").click();
+    await buyer.getByLabel("Nhận xét").fill("Sách đúng mô tả.");
+    await btn(buyer,"Gửi đánh giá").click();
+    await expect(txt(buyer,"Đã lưu thay đổi")).toBeVisible();
+    await go(admin,"/admin/market");
+    await expect(txt(admin,"110.000")).toBeVisible();
+    await shot(admin,"market-report");
+    const download=admin.waitForEvent("download");
+    await btn(admin,"Xuất Excel").click();
+    assert.ok((await download).suggestedFilename().endsWith(".xlsx"));
+    await go(buyer,"/recruitment");
+    await buyer.getByRole("link",{name:"Xem bài đăng"}).first().click();
+    await buyer.waitForURL(/recruitment\//);
+    await buyer.getByLabel("Viết bình luận").fill("Mình quan tâm dự án.");
+    await btn(buyer,"Gửi bình luận").click();
+    await expect(txt(buyer,"Mình quan tâm dự án.")).toBeVisible();
+    await go(seller,buyer.url());
+    await btn(seller,"Trả lời").click();
+    await seller.getByLabel("Viết trả lời").fill("Chào bạn!");
+    await btn(seller,"Gửi bình luận").last().click();
+    await expect(txt(seller,"Chào bạn!")).toBeVisible();
+    console.log("Marketplace, Excel, reviews and discussions PASS");
+  }
   async function review() {
     // Additional examples for the small and large layout checks, only in the disposable DB.
     sql(`insert into campus_items(owner_id, title, event_date, url, visibility)
@@ -725,6 +787,7 @@ export async function exercise(local, getMail, sql) {
         "student",
         [
           "dashboard",
+          "market",
           "help",
           "resources",
           "events",
@@ -745,7 +808,7 @@ export async function exercise(local, getMail, sql) {
           "profile",
         ],
       ],
-      ["admin", ["admin", "admin/courses", "admin/approvals", "admin/reports", "admin/users"]],
+      ["admin", ["admin", "admin/market", "admin/courses", "admin/approvals", "admin/reports", "admin/users"]],
     ];
     await Promise.all(
       routes.map(async ([role, urls]) => {

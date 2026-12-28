@@ -1,0 +1,151 @@
+.market {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.market h1 {
+  font-weight: 700;
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  letter-spacing: -0.04em;
+}
+.market h2 {
+  font-weight: 600;
+  font-size: 1.04rem;
+}
+.row,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.tabs {
+  border-bottom: 1px solid var(--color-border);
+  gap: 0.25rem;
+  padding-bottom: 0.55rem;
+}
+.market :is(input, textarea, select, button),
+.action {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 0.86rem;
+}
+.market :is(input, textarea, select) {
+  width: 100%;
+}
+.market label {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 145px;
+  min-width: 0;
+}
+.market button,
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  font-weight: 500;
+}
+.market button:hover,
+.action:hover {
+  border-color: var(--color-primary);
+}
+.market button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.market button[aria-pressed="true"],
+.market button.primary {
+  background: #ffb6d5;
+  color: #160f14;
+  border-color: #ffb6d5;
+  font-weight: 600;
+}
+.market small {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+.market :is(section, article, form, details[open]) {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  border: 1px solid var(--color-border);
+  padding: 1rem;
+  border-radius: 16px;
+  min-width: 0;
+  background: var(--color-surface);
+}
+.market summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  padding: 0.4rem 0;
+}
+.market form {
+  max-width: 680px;
+  width: 100%;
+}
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
+  align-items: start;
+}
+.price {
+  color: #ffb6d5;
+  font-size: 1.22rem;
+  font-weight: 700;
+}
+.market .art {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #311e28, #1b1519);
+  padding: 1rem;
+  color: #ffc4de;
+}
+.market .note {
+  border-left: 3px solid #ffb6d5;
+  padding: 0.55rem 0.85rem;
+  background: #251920;
+  color: #ffdbea;
+}
+.market progress {
+  appearance: none;
+  overflow: hidden;
+  border-radius: 8px;
+  accent-color: #ffb6d5;
+  width: 100%;
+  height: 0.65rem;
+}
+.market progress::-webkit-progress-bar { background: #32222a; }
+.market progress::-webkit-progress-value { background: #ffb6d5; }
+.market progress::-moz-progress-bar { background: #ffb6d5; }
+.market fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+}
+@media (max-width: 540px) {
+  .tabs button {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.58rem;
+  }
+  .market :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .market :is(section, article, form) {
+    padding: 0.8rem;
+  }
+}

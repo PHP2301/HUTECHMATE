@@ -8,6 +8,7 @@ export type CampusItem = {
   url: string;
   course: CourseOption | null;
   date: string | null;
+  venue?: string | null;
   mine: boolean;
   visibility: "private" | "pending" | "published" | "rejected" | "reference" | "deadline";
 };
@@ -35,7 +36,7 @@ const fields = z.object({
 
 export const submission = z.discriminatedUnion("kind", [
   fields.extend({ kind: z.literal("resources"), courseId: z.uuid() }),
-  fields.extend({ kind: z.literal("events"), date: z.iso.date() }),
+  fields.extend({ kind: z.literal("events"), date: z.iso.date(), venue: z.string().trim().max(160).optional() }),
 ]);
 
 // Fold calendar lines by UTF-8 bytes, including the leading space on continuations.
@@ -71,6 +72,7 @@ export function calendarFile(item: CampusItem, origin: string) {
     "DTSTART;VALUE=DATE:" + item.date.replaceAll("-", ""),
     "DTEND;VALUE=DATE:" + next.toISOString().slice(0, 10).replaceAll("-", ""),
     "SUMMARY:" + summary,
+    ...(item.venue ? ["LOCATION:" + item.venue.replace(/[\r\n]+/g, " ").replace(/[\\;,]/g, "\\$&")] : []),
     "URL:" + url,
     "END:VEVENT",
     "END:VCALENDAR",

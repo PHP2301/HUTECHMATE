@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ShoppingBag,
   Bell,
   CircleHelp,
   BookOpen,
@@ -49,6 +50,7 @@ const PRIMARY_NAV_ITEMS: NavItem[] = [
   { href: "/projects", label: "Đồ án", icon: FolderKanban },
   { href: "/my-groups", label: "Nhóm của tôi", icon: Users },
   { href: "/resources", label: "Tài liệu", icon: LibraryBig },
+  { href: "/market", label: "Chợ sinh viên", icon: ShoppingBag },
   { href: "/events", label: "Sự kiện", icon: CalendarDays },
   { href: "/messages", label: "Tin nhắn", icon: MessageSquare },
   { href: "/profile", label: "Hồ sơ", icon: User },

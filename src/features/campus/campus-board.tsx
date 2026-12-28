@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
+import { CampusMap } from "@/features/market/social";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -158,6 +159,7 @@ export function CampusBoard({
         url: values.get("url"),
         courseId: values.get("courseId"),
         date: values.get("date"),
+        venue: values.get("venue") || undefined,
       },
       share ? "Đã gửi duyệt" : "Đã lưu riêng tư",
       true,
@@ -197,6 +199,7 @@ export function CampusBoard({
           </Button>
         )}
       </CampusHeader>
+      {!resources && <CampusMap/>}
       {!ready && (
         <p role="status" className="text-sm text-warning">
           Chưa tải đủ dữ liệu. Vui lòng thử lại sau.
@@ -324,6 +327,7 @@ export function CampusBoard({
                   {item.course && item.course.name + " · "}
                   {internal ? <strong>{host}</strong> : host}
                 </p>
+                {item.venue && <CampusMap venue={item.venue}/>}
               </div>
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
                 {role === "admin" && item.visibility === "pending" && (
@@ -452,6 +456,7 @@ export function CampusBoard({
                 <Input name="date" type="date" min={today} required />
               </label>
             )}
+            {!resources && <label className="grid gap-2 font-medium">Địa điểm (tùy chọn)<Input name="venue" maxLength={160}/></label>}
             <label className="grid gap-2 font-medium">
               Liên kết HTTPS
               <Input type="url" name="url" required maxLength={1000} placeholder="https://…" />

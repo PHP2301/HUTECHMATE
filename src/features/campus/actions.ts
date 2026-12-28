@@ -27,6 +27,7 @@ export async function changeCampusItem(input: unknown) {
       url: item.url,
       visibility: item.share ? "pending" : "private",
       course_id: item.kind === "resources" ? item.courseId : null,
+      venue: item.kind === "events" ? item.venue || null : null,
       event_date: item.kind === "events" ? item.date : null,
     });
     if (error) return "Chưa lưu được. Hãy kiểm tra thông tin và thử lại.";

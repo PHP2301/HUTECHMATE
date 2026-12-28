@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ShoppingBag,
   ArrowLeft,
   BookOpen,
   CheckSquare,
@@ -39,6 +40,7 @@ const ADMIN_NAV_ITEMS: AdminNavItem[] = [
   { href: "/admin/approvals", label: "Duyệt nội dung", icon: CheckSquare },
   { href: "/admin/courses", label: "Học phần", icon: BookOpen },
   { href: "/admin/users", label: "Người dùng", icon: Users },
+  { href: "/admin/market", label: "Chợ & thống kê", icon: ShoppingBag },
   { href: "/admin/reports", label: "Báo cáo vi phạm", icon: Flag },
 ];
 

@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Thread } from "@/features/market/feedback";
+import { Share } from "@/features/market/social";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FilterPanel } from "@/components/shared/filter-panel";
@@ -443,6 +445,11 @@ export function RecruitmentBoard({
             )}
           </div>
         </CardFooter>
+        {post.moderationStatus === "approved" && <div className="grid gap-2 px-5 pb-3">
+          <Link className="text-sm text-primary" href={"/recruitment/"+post.id}>Xem bài đăng</Link>
+          <Share id={post.id} title={post.title}/>
+          {currentUserId && <Thread me={currentUserId} post={post.id}/>}
+        </div>}
       </Card>
     );
   };
