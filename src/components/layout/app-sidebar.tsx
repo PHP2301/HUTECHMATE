@@ -270,7 +270,7 @@ export function AppSidebar({
           collapsed ? "justify-center" : "justify-between",
         )}
       >
-        <BrandMark href={user ? "/dashboard" : "/"} compact={collapsed} />
+        <BrandMark compact={collapsed} />
         {!collapsed && (
           <button
             type="button"
@@ -327,7 +327,7 @@ export function MobileSidebarDrawer({ user }: MobileSidebarDrawerProps) {
           Danh sách các phân hệ chức năng của UniMate
         </SheetDescription>
         <div className="flex h-16 items-center border-b border-border px-4">
-          <BrandMark href={user ? "/dashboard" : "/"} />
+          <BrandMark />
         </div>
         <div className="flex-1 overflow-y-auto p-3">
           <SidebarNavContent

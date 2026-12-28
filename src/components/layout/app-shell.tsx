@@ -38,7 +38,7 @@ export function AppShell({ user, children }: AppShellProps) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-bg/95 px-4 backdrop-blur lg:px-7">
             <div className="lg:hidden">
-              <BrandMark href={user ? "/dashboard" : "/"} />
+              <BrandMark />
             </div>
             <span className="hidden text-lg font-semibold tracking-tight lg:block">
               {sectionTitle(pathname)}
