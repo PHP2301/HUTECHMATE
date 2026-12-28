@@ -36,7 +36,9 @@ export async function loginAction(
     );
   }
 
-  const email = parsed.data.email.toLowerCase();
+  const adminLogin = parsed.data.email === "admin";
+  const email = adminLogin ? process.env.UNIMATE_ADMIN_LOGIN_EMAIL?.trim().toLowerCase() : parsed.data.email;
+  if (!email) return errResult("UNAUTHENTICATED", "Email hoặc mật khẩu không chính xác.");
   if (!checkMemoryRateLimit(`login:${email}`, 60_000, 10)) {
     return errResult("RATE_LIMITED", "Bạn đã thử đăng nhập quá nhiều lần. Vui lòng đợi 1 phút.");
   }
@@ -77,6 +79,14 @@ export async function loginAction(
     return errResult("FORBIDDEN", "Chưa thể truy cập tài khoản. Kiểm tra trạng thái hồ sơ hoặc liên hệ quản trị viên.");
   }
 
+  if (adminLogin) {
+    const { data: role } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle();
+    if (role?.role !== "admin") {
+      await supabase.auth.signOut();
+      return errResult("FORBIDDEN", "Tài khoản không có quyền quản trị.");
+    }
+    return okResult({ redirectTo: "/admin" });
+  }
   const safeNext = sanitizeRedirectPath(nextPath, "/dashboard");
   const redirectTo = profile?.onboarding_completed ? safeNext : "/onboarding";
   return okResult({ redirectTo });

@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  email: z.string().trim().email("Email không hợp lệ.").max(255),
+  email: z.string().trim().toLowerCase().max(255).refine(
+    (value) => value === "admin" || z.email().safeParse(value).success,
+    "Email hoặc tên đăng nhập không hợp lệ.",
+  ),
   password: z.string().min(6, "Mật khẩu phải có ít nhất 6 ký tự.").max(128),
 });
 

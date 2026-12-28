@@ -220,12 +220,13 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
 
               {mode !== "reset" ? (
                 <Field id="email">
-                  <FieldLabel required>{isRegister ? "Email sinh viên" : "Email"}</FieldLabel>
+                  <FieldLabel required>{isRegister ? "Email sinh viên" : mode === "login" ? "Email hoặc tên đăng nhập" : "Email"}</FieldLabel>
                   <Input
                     id="email"
                     name="email"
-                    type="email"
-                    autoComplete="email"
+                    type={mode === "login" ? "text" : "email"}
+                    autoComplete={mode === "login" ? "username" : "email"}
+                    autoCapitalize="none"
                     placeholder="sinhvien@example.edu.vn"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
