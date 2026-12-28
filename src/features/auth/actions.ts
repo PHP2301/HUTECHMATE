@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { deliverRecovery, emailJsConfig } from "./recovery-email";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getAppBaseUrl } from "@/lib/supabase/env";
+import { getAppBaseUrl, getSupabaseServiceRoleKey } from "@/lib/supabase/env";
 import { sanitizePlainText, sanitizeRedirectPath } from "@/lib/security/sanitize";
 import { checkMemoryRateLimit } from "@/lib/security/rate-limit";
 import { errResult, okResult, type ActionResult } from "@/types/actions";
@@ -183,15 +183,15 @@ export async function forgotPasswordAction(rawInput: unknown): Promise<ActionRes
     );
   }
 
-  if (process.env.RECOVERY_PROVIDER === "emailjs") {
-    if (!emailJsConfig() || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (process.env.RECOVERY_PROVIDER?.trim().toLowerCase() === "emailjs") {
+    if (!emailJsConfig() || !getSupabaseServiceRoleKey()) {
       return errResult("CONFIGURATION_ERROR", "Dịch vụ khôi phục chưa được cấu hình đầy đủ.");
     }
     after(async () => {
       try {
         await deliverRecovery(email);
-      } catch {
-        console.warn("Recovery provider unavailable");
+      } catch (err) {
+        console.warn("Recovery provider unavailable", err instanceof Error ? err.name : "unknown");
       }
     });
   } else {
