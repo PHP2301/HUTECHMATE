@@ -799,6 +799,9 @@ export async function exercise(local, getMail, sql) {
                 const h = document.querySelector("h1");
                 return {
                   h1: h?.innerText,
+                  icons: ["icon.svg", "favicon.ico", "apple-icon.png"].every((file) =>
+                    document.querySelector('link[rel$="icon"][href^="/' + file + '"]'),
+                  ),
                   overflow: Math.max(0, el.scrollWidth - el.clientWidth),
                   load: Math.round(performance.getEntriesByType("navigation")[0].loadEventEnd),
                   bad: /Application error|This page could not be found|Internal Server Error/.test(
@@ -807,7 +810,7 @@ export async function exercise(local, getMail, sql) {
                 };
               });
               results.push({ role, name, width, ...result });
-              if (result.bad || result.overflow || !result.h1) errors.push({ role, name, width, ...result });
+              if (result.bad || result.overflow || !result.h1 || !result.icons) errors.push({ role, name, width, ...result });
               if ([360, 1440].includes(width))
                 await shot(p, "review/" + width + "/" + name);
             }

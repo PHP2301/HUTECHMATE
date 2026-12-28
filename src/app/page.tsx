@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { ArrowRight, ArrowUpRight, CodeXml, LibraryBig } from "lucide-react";
 import { getVerifiedUser } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -140,9 +141,7 @@ export default async function HomePage() {
   return (
     <div className={styles.landing}>
       <header className={styles.top}>
-        <Link href="/" aria-label="UniMate Trang chủ">
-          UniMate
-        </Link>
+        <BrandMark />
       </header>
       <main>
         <section className={styles.intro} aria-labelledby="welcome">
@@ -170,7 +169,7 @@ export default async function HomePage() {
         </section>
         <section className={styles.features} aria-labelledby="discover">
           <h2 id="discover">Cùng nhau làm đồ án</h2>
-          <p>Từ lúc tìm đồng đội đến khi chốt nhóm, bạn có thể theo dõi mọi thứ ngay trên UniMate.</p>
+          <p>Từ lúc tìm đồng đội đến khi chốt nhóm, bạn có thể theo dõi mọi thứ ngay trên <strong>UniMate</strong>.</p>
           <nav className={styles.showcase} aria-label="Khám phá UniMate">
             {destinations.slice(0, 4).map(({ href, label, detail }, index) => (
               <Link key={href} href={href}>

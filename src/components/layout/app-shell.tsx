@@ -40,7 +40,7 @@ export function AppShell({ user, children }: AppShellProps) {
             <div className="lg:hidden">
               <BrandMark />
             </div>
-            <span className="hidden text-lg font-semibold tracking-tight lg:block">
+            <span className="hidden text-lg font-bold tracking-tight lg:block">
               {sectionTitle(pathname)}
             </span>
             <div className="flex items-center gap-1">

@@ -322,7 +322,7 @@ export function CampusBoard({
                 </h2>
                 <p className="text-xs text-text-secondary">
                   {item.course && item.course.name + " · "}
-                  {host}
+                  {internal ? <strong>{host}</strong> : host}
                 </p>
               </div>
               <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
@@ -458,7 +458,7 @@ export function CampusBoard({
             </label>
             <label className="flex min-h-11 items-center gap-2">
               <input name="share" type="checkbox" className="size-4 accent-primary" />
-              Chia sẻ với cộng đồng UniMate
+              <span>Chia sẻ với cộng đồng <strong>UniMate</strong></span>
             </label>
             {error && (
               <p role="alert" className="text-error">

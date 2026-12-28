@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { ArrowLeft } from "lucide-react";
 
 interface LegalSection {
@@ -16,10 +17,13 @@ export function LegalDocument({ title, sections }: LegalDocumentProps) {
   return (
     <main className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6 sm:py-8">
       <header className="rounded-2xl campus-grid px-5 pt-3 pb-6 text-white sm:px-8 sm:pb-8">
-        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-campus-muted hover:text-white">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Quay lại trang chủ
-        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link href="/" aria-label="Quay lại trang chủ" className="inline-flex min-h-11 items-center gap-2 rounded text-sm font-medium text-campus-muted hover:text-white">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Quay lại
+          </Link>
+          <BrandMark />
+        </div>
         <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-2 text-xs text-campus-muted sm:text-sm">
           Cập nhật lần cuối: <time dateTime="2026-12-03">03/12/2026</time>
@@ -45,7 +49,9 @@ export function LegalDocument({ title, sections }: LegalDocumentProps) {
             <section key={id} id={id} tabIndex={-1} className="scroll-mt-5 py-5 sm:py-6">
               <h2 className="text-base font-semibold text-text-primary sm:text-lg">{title}</h2>
               <p className="mt-2 max-w-prose text-sm leading-relaxed text-text-secondary sm:text-base sm:leading-relaxed">
-                {body}
+                {body.split(/(UniMate)/g).map((part, index) =>
+                  part === "UniMate" ? <strong key={index}>{part}</strong> : part
+                )}
               </p>
             </section>
           ))}

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -149,7 +150,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
   }
 
   const titleMap = {
-    login: "Đăng nhập UniMate",
+    login: <>Đăng nhập <strong className="font-bold">UniMate</strong></>,
     register: "Đăng ký",
     forgot: "Quên mật khẩu",
     reset: "Đặt lại mật khẩu",
@@ -159,10 +160,10 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
     <main className="min-h-screen bg-bg">
       <header className="flex h-16 items-center justify-between px-5 sm:px-7">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-text-secondary hover:text-primary"><ArrowLeft size={16} aria-hidden /> Quay lại</Link>
-        <Link href="/" aria-label="UniMate Trang chủ" className="inline-flex min-h-11 items-center text-xl font-medium tracking-[-.055em] text-primary hover:text-primary-hover sm:text-[22px]">UniMate</Link>
+        <BrandMark />
       </header>
       <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-[480px] flex-col justify-center px-4 py-6">
-        <p className="mb-3 text-center text-3xl font-semibold tracking-[-.05em] text-primary">UniMate</p>
+        <p className="mb-3 text-center text-3xl font-bold tracking-[-.05em] text-primary">UniMate</p>
           <div className="mb-6 text-center">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{titleMap[mode]}</h1>
@@ -249,7 +250,7 @@ export function AuthForm({ mode, nextPath, reason }: AuthFormProps) {
                     required
                   />
                   {isRegister || mode === "reset" ? (
-                    <FieldHint>Từ 8 ký tự. Dùng mật khẩu riêng cho UniMate.</FieldHint>
+                    <FieldHint>Từ 8 ký tự. Dùng mật khẩu riêng cho <strong>UniMate</strong>.</FieldHint>
                   ) : null}
                   <FieldError>{fieldErrors.password?.[0]}</FieldError>
                 </Field>

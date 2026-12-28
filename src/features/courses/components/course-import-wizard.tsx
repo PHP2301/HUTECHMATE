@@ -406,7 +406,7 @@ export function CourseImportWizard({
                         Bước 5: Phát hiện cột dữ liệu điểm/cá nhân ({preview.rejectedGradeColumns.join(", ")})
                       </p>
                       <p className="text-xs leading-relaxed">
-                        UniMate không lưu bảng điểm hay GPA cá nhân vào danh mục học phần công khai. Hãy gỡ bỏ cột này khỏi tệp hoặc bật tùy chọn tự động loại bỏ cột điểm rồi bấm &quot;Áp dụng lại ánh xạ&quot;.
+                        <strong>UniMate</strong> không lưu bảng điểm hay GPA cá nhân vào danh mục học phần công khai. Hãy gỡ bỏ cột này khỏi tệp hoặc bật tùy chọn tự động loại bỏ cột điểm rồi bấm &quot;Áp dụng lại ánh xạ&quot;.
                       </p>
                     </div>
                   </div>

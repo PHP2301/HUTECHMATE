@@ -41,7 +41,7 @@ export default async function ProfilePage() {
             <div className="min-w-0">
               <p className="wrap-break-word text-sm font-semibold">{name}</p>
               <p className="text-xs leading-relaxed text-campus-muted">
-                {major?.name ?? university?.name ?? "Sinh viên UniMate"}
+                {major?.name ?? university?.name ?? <>Sinh viên <strong>UniMate</strong></>}
               </p>
             </div>
           </div>

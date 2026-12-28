@@ -17,9 +17,6 @@
   background: #0a0a0af5;
   height: var(--header);
   border-bottom: 1px solid var(--hairline);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.055em;
   color: var(--color-primary);
 }
 
@@ -372,6 +369,7 @@
 }
 .footer strong {
   display: block;
+  font-weight: 700;
   font-size: 26px;
   letter-spacing: -0.05em;
   color: #eceaec;
@@ -444,9 +442,6 @@
 @media (max-width: 639px) {
   .landing {
     --header: 64px;
-  }
-  .top {
-    font-size: 20px;
   }
   .intro {
     padding: clamp(66px, 12svh, 108px) 16px 72px;
