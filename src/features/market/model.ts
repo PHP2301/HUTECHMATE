@@ -18,6 +18,7 @@ export type Product = {
   available: boolean;
 };
 export type Order = {
+  sandbox_invoice?: string;
   payment_code?: string | null;
   payment_target?: string;
   expires_at?: string | null;
@@ -113,7 +114,15 @@ export function orderLabel(label: string) {
   return label.replace(/ · Ví thử, không thu tiền$/, "");
 }
 export const sepayConfirmed = "SePay · Xác nhận thành công";
-export function paymentText(o: Order) {
+export function paymentText(o: Order, locale: "vi" | "en" = "vi") {
+  if (o.method === "sandbox") return "SePay";
+  if (locale === "en") {
+    if (o.method === "demo") return o.seller ? "No charge" : "UniMate wallet";
+    if (o.method !== "sepay") return "Cash";
+    if (o.paid_at) return "Paid via SePay";
+    if (o.payment_issue) return "SePay · " + paymentLabels[o.payment_issue];
+    return o.state === "cancelled" ? "SePay · Cancelled" : "SePay · Awaiting payment";
+  }
   if (o.method === "demo") return o.seller ? "Không thu tiền" : "Ví UniMate";
   if (o.method !== "sepay") return "Tiền mặt";
   if (o.paid_at) return "Đã thanh toán SePay";

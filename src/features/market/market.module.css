@@ -132,9 +132,9 @@
 }
 .market button[aria-pressed="true"],
 .market button.primary {
-  background: #ffb6d5;
-  color: #160f14;
-  border-color: #ffb6d5;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
   font-weight: 600;
 }
 .market small {
@@ -167,7 +167,7 @@
   align-items: start;
 }
 .price {
-  color: #ffb6d5;
+  color: var(--color-primary);
   font-size: 1.22rem;
   font-weight: 700;
 }
@@ -176,32 +176,32 @@
   justify-content: space-between;
   align-items: center;
   border-radius: 12px;
-  background: linear-gradient(115deg, #311e28, #1b1519);
+  background: var(--color-primary-container);
   padding: 1rem;
-  color: #ffc4de;
+  color: var(--color-on-primary-container);
 }
 .market .note {
-  border-left: 3px solid #ffb6d5;
+  border-left: 3px solid var(--color-primary);
   padding: 0.55rem 0.85rem;
-  background: #251920;
-  color: #ffdbea;
+  background: var(--color-primary-container);
+  color: var(--color-on-primary-container);
 }
 .market progress {
   appearance: none;
   overflow: hidden;
   border-radius: 8px;
-  accent-color: #ffb6d5;
+  accent-color: var(--color-primary);
   width: 100%;
   height: 0.65rem;
 }
 .market progress::-webkit-progress-bar {
-  background: #32222a;
+  background: var(--color-primary-container);
 }
 .market progress::-webkit-progress-value {
-  background: #ffb6d5;
+  background: var(--color-primary);
 }
 .market progress::-moz-progress-bar {
-  background: #ffb6d5;
+  background: var(--color-primary);
 }
 .market fieldset {
   display: grid;

@@ -711,6 +711,12 @@ export async function exercise(local, getMail, sql) {
     await login(seller,local.leader);
     await login(buyer,local.student);
     await login(admin,local.admin);
+    for (const width of [320,1440]) {
+      await admin.setViewportSize({width,height:840});
+      await go(admin,"/admin");
+      await expect(admin.locator('[data-testid="theme-toggle"]:visible')).toBeInViewport({ratio:1});
+      await expect(admin.locator('[data-testid="locale-toggle"]:visible')).toBeInViewport({ratio:1});
+    }
     await go(seller,"/market");
     await btn(seller,"+ Đăng bán").click();
     await seller.locator('input[name=title]').fill("Giáo trình Cơ sở dữ liệu");
@@ -889,20 +895,35 @@ export async function exercise(local, getMail, sql) {
     });
     assert.equal((await ipn(basketTotal,local.merchantSecret)).status,401);
     assert.equal((await ipn("1",local.sandboxIpn)).status,422);
+    const purchased = buyer.locator("main article").filter({hasText:invoice.slice(-8)});
+    await expect(purchased).toHaveCount(0);
+    await expect(btn(buyer,"Giỏ hàng (1)")).toBeVisible();
     for (let n=0;n<2;n++) assert.equal((await ipn(basketTotal,local.sandboxIpn)).status,200);
     await expect(txt(buyer,"SePay · Xác nhận thành công").first()).toBeVisible({timeout:15000});
+    await expect(btn(buyer,"Giỏ hàng (0)")).toBeVisible();
+    await expect(purchased).toHaveCount(1);
+    await expect(purchased).toContainText("Đã xác nhận · SePay");
+    await expect(purchased.getByRole("button",{name:/Hủy đơn|Đã nhận hàng/})).toHaveCount(0);
+    await buyer.screenshot({path:path.join(output,"sandbox-order-mobile.png"),animations:"disabled"});
     await buyer.reload();
+    await expect(btn(buyer,"Giỏ hàng (0)")).toBeVisible();
+    await expect(purchased).toHaveCount(1);
     await buyer.locator("section[role=status] summary").click();
     await expect(txt(buyer, invoice)).toBeVisible();
     await expect(buyer.locator("section").filter({hasText:invoice})).toContainText("SePay · Xác nhận thành công");
     await go(seller,fields.get("success_url"));
     await expect(txt(seller,"Không tìm thấy giao dịch của bạn.")).toBeVisible();
+    await expect(seller.locator("main article").filter({hasText:invoice.slice(-8)})).toHaveCount(0);
     await go(buyer,"/market?cart=1");
+    await expect(txt(buyer,"Giỏ hàng trống.")).toBeVisible();
+    await btn(buyer,"Xem sản phẩm").click();
+    await buyer.locator("main article").first().getByRole("button",{name:"Thêm vào giỏ"}).click();
+    await btn(buyer,"Xem giỏ hàng").click();
     await expect(txt(buyer,"QR mô phỏng")).toBeVisible();
     console.log("SePay sandbox form, IPN, redirects, isolation and persistence PASS");
     await btn(buyer,"Xác nhận đặt hàng").click();await expect(txt(buyer,"Đã đặt hàng")).toBeVisible();
     await go(buyer,"/market?orders=buy");
-    await expect(txt(buyer,"SePay · Xác nhận thành công")).toBeVisible();
+    await expect(buyer.getByRole("heading",{name:"SePay · Xác nhận thành công"})).toBeVisible();
     await expect(txt(buyer,"Đã xác nhận · Ví UniMate").first()).toBeVisible();
     await expect(buyer.locator("main")).not.toContainText(/Sandbox|Ví thử|\[Mẫu\]|UniMate Demo|mô phỏng|Đơn mẫu|thanh toán thử/i);
     await shot(buyer,"orders-mobile");
@@ -912,6 +933,37 @@ export async function exercise(local, getMail, sql) {
     await go(buyer,"/notifications");await expect(txt(buyer,"Đơn #").first()).toBeVisible();
     await expect(txt(buyer,"SePay · Xác nhận thành công")).toBeVisible();
     await expect(buyer.getByRole("tabpanel")).not.toContainText(/Sandbox|Ví thử|\[Mẫu\]|mô phỏng|thanh toán thử/i);
+    for (const width of [320,375,1440]) {
+      await buyer.setViewportSize({width,height:840});
+      await go(buyer,"/market?orders=buy");
+      const header = buyer.locator("header").filter({has:buyer.getByTestId("theme-toggle")}).first();
+      const theme = header.getByTestId("theme-toggle"), language = header.getByTestId("locale-toggle");
+      await expect(theme).toBeInViewport({ratio:1});
+      await expect(language).toBeInViewport({ratio:1});
+      await expect(header.getByRole("link",{name:"Thông báo"})).toBeInViewport({ratio:1});
+      if(width<600)await expect(header.getByRole("button",{name:"Mở menu điều hướng"})).toBeInViewport({ratio:1});
+      const bg=()=>buyer.locator("body").evaluate(el=>getComputedStyle(el).backgroundColor);
+      const dark=await bg();
+      await theme.click();
+      await expect.poll(bg).not.toBe(dark);
+      await language.click();
+      await expect(btn(buyer,"Purchases")).toBeVisible();
+      await buyer.reload();
+      await expect(buyer.locator("html")).toHaveAttribute("lang","en");
+      await expect(buyer.locator("html")).toHaveAttribute("data-theme","light");
+      await expect(purchased).toHaveCount(1);
+      await expect(purchased).toContainText("Payment code");
+      await expect(buyer.getByRole("heading",{name:"SePay · Confirmed"})).toBeVisible();
+      await expect(btn(buyer,"Cart (0)")).toBeVisible();
+      await buyer.screenshot({path:path.join(output,"preferences-"+width+".png"),animations:"disabled"});
+      await go(buyer,"/settings");
+      await expect(buyer.getByRole("heading",{name:"Appearance & Language"})).toBeVisible();
+      await btn(buyer,"Tiếng Việt").click();
+      await expect(buyer.getByRole("heading",{name:"Giao diện & Ngôn ngữ"})).toBeVisible();
+      await buyer.getByTestId("theme-toggle").first().click();
+      await expect.poll(bg).toBe(dark);
+    }
+    console.log("Preferences, header controls, language and theme persistence PASS");
     console.log("Marketplace, Excel, reviews and discussions PASS");
   }
   async function review() {

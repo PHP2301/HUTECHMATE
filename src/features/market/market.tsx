@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
 import { Gallery, Cover, compress } from "./media";
 import { Payment, Receipt } from "./payment";
 import { BankPayment, Transfers } from "./sepay";
@@ -14,24 +16,25 @@ import { Report } from "./report";
 import s from "./market.module.css";
 
 function Pages({ items }: { items: ReactNode[] }) {
+  const t = getMessages(usePreferences().locale).market;
   const [n, set] = useState(0);
   const end = Math.max(0, Math.ceil(items.length / 6) - 1),
     page = Math.min(n, end);
   return (
     <>
       {!items.length ? (
-        <section>Chưa có nội dung trong mục này.</section>
+        <section>{t.noData}</section>
       ) : (
         <div className={s.grid}>{items.slice(page * 6, page * 6 + 6)}</div>
       )}
       {end > 0 && (
         <div className={s.row}>
           <button disabled={!page} onClick={() => set(page - 1)}>
-            Trước
+            {t.previous}
           </button>
           {page + 1} / {end + 1}
           <button disabled={page === end} onClick={() => set(page + 1)}>
-            Sau
+            {t.next}
           </button>
         </div>
       )}
@@ -53,6 +56,15 @@ export function Market({
   me: string;
   initial: Board;
 }) {
+  const { locale } = usePreferences();
+  const messages = getMessages(locale);
+  const m = messages.market;
+  const orderState = (key: string) => {
+    switch (key) {
+      case "pending": case "accepted": case "done": case "cancelled": return m[key];
+      default: return status[key];
+    }
+  };
   const [data, set] = useState(initial),
     [busy, start] = useTransition();
   const [tab, select] = useState(admin ? "Thống kê" : first || "Khám phá");
@@ -137,7 +149,7 @@ export function Market({
         if (board) set(board);
         if (!error) done?.();
         if (!error && op === "checkout") {
-          setResult(args.method === "demo" ? "Ví UniMate" :
+          setResult(args.method === "demo" ? m.wallet :
             args.method === "sepay" ? "Đã tạo đơn SePay" : "Thanh toán khi nhận hàng");
         }
         say(
@@ -173,8 +185,8 @@ export function Market({
   return (
     <div className={s.market}>
       <div className={s.row}>
-        <h1 className="mr-auto">{admin ? "Quản lý chợ sinh viên" : "Chợ sinh viên"}</h1>
-        <button aria-label="Làm mới chợ" disabled={busy} onClick={() => run("", {})}>
+        <h1 className="mr-auto">{admin ? "Quản lý chợ sinh viên" : messages.nav.market}</h1>
+        <button aria-label={m.refresh} disabled={busy} onClick={() => run("", {})}>
           <RefreshCw size={16} />
         </button>
         {!admin && (
@@ -185,15 +197,15 @@ export function Market({
               editProduct(null);
             }}
           >
-            + Đăng bán
+            + {m.sell}
           </button>
         )}
       </div>
       <nav className={s.tabs}>
-        {(admin ? adminTabs : shopTabs).map((t) => (
+        {(admin ? adminTabs : shopTabs).map((t, index) => (
           <button key={t} onClick={() => go(t)} aria-pressed={tab === t}>
             {t === "Giỏ hàng" && <ShoppingBag size={16} />}
-            {t}
+            {admin ? t : m.tabs[index]}
             {t === "Giỏ hàng" ? " (" + (cart.length + unavailable.length) + ")" : ""}
           </button>
         ))}
@@ -372,15 +384,15 @@ export function Market({
                 <label>
                   <input
                     type="search"
-                    placeholder="Tìm sản phẩm, người bán"
-                    aria-label="Tìm sản phẩm"
+                    placeholder={m.search}
+                    aria-label={m.search}
                     value={query}
                     onChange={(e) => search(e.target.value)}
                   />
                 </label>
                 <label>
                   <select aria-label="Lọc danh mục" value={category} onChange={(e) => filter(e.target.value)}>
-                    <option value="">Mọi danh mục</option>
+                    <option value="">{m.categories}</option>
                     {categories
                       .filter((c) => admin || c.active)
                       .map((c) => (
@@ -392,17 +404,17 @@ export function Market({
                 </label>
                 <label>
                   <select aria-label="Khoảng giá" value={price} onChange={(e) => range(e.target.value)}>
-                    <option value="">Mọi mức giá</option>
-                    <option value="low">Dưới 100.000 ₫</option>
+                    <option value="">{m.prices}</option>
+                    <option value="low">{locale === "vi" ? "Dưới" : "Under"} 100.000 ₫</option>
                     <option value="mid">100.000 – 130.000 ₫</option>
-                    <option value="high">Trên 130.000 ₫</option>
+                    <option value="high">{locale === "vi" ? "Trên" : "Over"} 130.000 ₫</option>
                   </select>
                 </label>
                 <label>
                   <select aria-label="Sắp xếp" value={sort} onChange={(e) => sortBy(e.target.value)}>
-                    <option value="">Mới đăng</option>
-                    <option value="asc">Giá tăng dần</option>
-                    <option value="desc">Giá giảm dần</option>
+                    <option value="">{m.newest}</option>
+                    <option value="asc">{m.asc}</option>
+                    <option value="desc">{m.desc}</option>
                   </select>
                 </label>
                 {admin && (
@@ -451,7 +463,7 @@ export function Market({
                         {seller.length > 0 &&
                           " · ★ " +
                             (seller.reduce((n, r) => n + r.seller_stars, 0) / seller.length).toFixed(1)}{" "}
-                        · Còn {p.stock}
+                        · {m.stock} {p.stock}
                       </small>
                       <p className="whitespace-pre-wrap">{p.description}</p>
                       {!p.available && (
@@ -500,11 +512,11 @@ export function Market({
                                 className={s.primary}
                                 onClick={() => (p.qty ? go("Giỏ hàng") : run("cart", { id: p.id, qty: 1 }))}
                               >
-                                {p.qty ? "Xem giỏ hàng" : "Thêm vào giỏ"}
+                                {p.qty ? m.cart : m.add}
                               </button>
                             )}
                             <button
-                              aria-label="Yêu thích sản phẩm"
+                              aria-label={m.favorite}
                               aria-pressed={p.liked}
                               onClick={() => run("like", { id: p.id, liked: !p.liked })}
                             >
@@ -548,14 +560,14 @@ export function Market({
             ))}
             {!cart.length && !unavailable.length && (
               <section>
-                Giỏ hàng trống.<button onClick={() => go("Khám phá")}>Xem sản phẩm</button>
+                {m.empty}<button onClick={() => go("Khám phá")}>{m.browse}</button>
               </section>
             )}
             {cart.map((p) => (
               <article key={p.id}>
                 <h2>{productTitle(p)}</h2>
                 <small>
-                  {productAuthor(p)} · {money(p.price)} / sản phẩm
+                  {productAuthor(p)} · {money(p.price)} / {m.product}
                 </small>
                 {(!p.available || p.stock < p.qty) && <b>Tạm ngừng bán hoặc không đủ hàng</b>}
                 <div className={s.row}>
@@ -575,7 +587,7 @@ export function Market({
                     +
                   </button>
                   <b className="mr-auto">{money(p.qty * p.price)}</b>
-                  <button onClick={() => run("cart", { id: p.id, qty: 0 })}>Xóa</button>
+                  <button onClick={() => run("cart", { id: p.id, qty: 0 })}>{m.remove}</button>
                 </div>
               </article>
             ))}
@@ -613,7 +625,7 @@ export function Market({
                   );
                 }}
               >
-                <h2>Tổng cộng · {money(total)}</h2>
+                <h2>{m.total} · {money(total)}</h2>
                 <Payment key={demo ? "test" : "sale"} demo={demo} total={total} sepay={!!data.sepayEnabled}
                   sandbox={!!data.sandboxEnabled} clear={() => say("")}>
                 {!demo && (
@@ -642,21 +654,22 @@ export function Market({
         {tab.startsWith("Đơn") && (
           <>
             {tab === "Đơn mua" && (sandbox || data.sandboxEnabled) &&
-              <SandboxResult key={sandbox?.invoice} invoice={sandbox?.invoice} result={sandbox?.result} />}
+              <SandboxResult key={sandbox?.invoice} invoice={sandbox?.invoice} result={sandbox?.result}
+                board={data} onRefresh={set} />}
             <div className={s.row}>
               <label>
                 <input
                   aria-label="Tìm đơn"
-                  placeholder="Tên hoặc mã"
+                  placeholder={m.searchOrders}
                   onChange={(e) => search(e.target.value)}
                 />
               </label>
               <label>
                 <select aria-label="Lọc đơn" onChange={(e) => choose(e.target.value)}>
-                  <option value="">Tất cả đơn</option>
+                  <option value="">{m.orders}</option>
                   {["pending", "accepted", "done", "cancelled"].map((t) => (
                     <option key={t} value={t}>
-                      {status[t]}
+                      {orderState(t)}
                     </option>
                   ))}
                 </select>
@@ -669,7 +682,7 @@ export function Market({
                   (o) =>
                     (admin || (tab === "Đơn mua" ? o.buyer === me : o.seller === me)) &&
                     (!state || state === o.state) &&
-                    fold(o.title + o.id + (o.payment_code ?? "")).includes(fold(query)),
+                    fold(o.title + o.id + (o.payment_code ?? o.sandbox_invoice ?? "")).includes(fold(query)),
                 )
                 .map((o) => (
                   <article key={o.id}>
@@ -682,21 +695,20 @@ export function Market({
                     </h2>
                     <b className={s.price}>{money(o.qty * o.price)}</b>
                     <p>
-                      {status[o.state]} ·{" "}
-                      {paymentText(o)}
+                      {orderState(o.state)} ·{" "}
+                      {paymentText(o, locale)}
                     </p>
-                    {o.method === "sepay" && <>
-                      <small>Mã thanh toán · {o.payment_code}</small>
-                      {o.buyer === me && <BankPayment order={o} clockOffset={clockOffset} />}
-                    </>}
+                    {(o.payment_code || o.sandbox_invoice) && (
+                      <small>{m.paymentCode} · {o.payment_code ?? "#" + o.sandbox_invoice?.slice(-8)}</small>
+                    )}
+                    {o.method === "sepay" && o.buyer === me && <BankPayment order={o} clockOffset={clockOffset} />}
                     <small>
-                      Mua · {o.buyerName} / Bán · {!admin && !o.seller ? "UniMate" : o.sellerName}
+                      {m.buyer} · {o.buyerName} / {m.seller} · {!admin && !o.seller && !o.sandbox_invoice ? "UniMate" : o.sellerName}
                     </small>
                     {(admin || o.seller) && <p>{o.meeting}</p>}
                     <Receipt o={o} />
-                    <div className={s.row}>
-                      {["pending", "accepted"].includes(o.state) && (
-                        <>
+                    {o.method !== "sandbox" && ["pending", "accepted"].includes(o.state) && (
+                      <div className={s.row}>
                           {o.state === "pending" && (o.method !== "sepay" || o.paid_at) && (admin || o.seller === me) && (
                             <button onClick={() => run("order", { id: o.id, state: "accepted" })}>
                               Xác nhận đơn
@@ -709,7 +721,7 @@ export function Market({
                                   run("order", { id: o.id, state: "done" });
                               }}
                             >
-                              Đã nhận hàng
+                              {m.done}
                             </button>
                           )}
                           {!o.paid_at && <button
@@ -718,11 +730,10 @@ export function Market({
                                 run("order", { id: o.id, state: "cancelled" });
                             }}
                           >
-                            Hủy đơn
+                            {m.cancel}
                           </button>}
-                        </>
-                      )}
-                    </div>
+                      </div>
+                    )}
                     {o.state === "done" && o.buyer === me && !feedback.some((f) => f.purchase === o.id) && (
                       <form
                         onSubmit={(e) => {
@@ -730,13 +741,13 @@ export function Market({
                           run("review", { id: o.id, ...Object.fromEntries(new FormData(e.currentTarget)) });
                         }}
                       >
-                        {["stars", "sellerStars"].map((k) => (
+                          {["stars", "sellerStars"].map((k) => (
                           <label key={k}>
-                            {k === "stars" ? "Sản phẩm" : "Người bán"}
+                              {locale === "vi" ? (k === "stars" ? "Sản phẩm" : "Người bán") : (k === "stars" ? "Product" : "Seller")}
                             <select name={k}>
                               {[5, 4, 3, 2, 1].map((v) => (
                                 <option value={v} key={v}>
-                                  {v} sao
+                                    {v} {locale === "vi" ? "sao" : v === 1 ? "star" : "stars"}
                                 </option>
                               ))}
                             </select>
@@ -746,10 +757,10 @@ export function Market({
                           name="body"
                           required
                           maxLength={800}
-                          aria-label="Nhận xét"
+                          aria-label={m.reviewText}
                           placeholder="Nhận xét của bạn"
                         />
-                        <button>Gửi đánh giá</button>
+                        <button>{m.review}</button>
                       </form>
                     )}
                   </article>

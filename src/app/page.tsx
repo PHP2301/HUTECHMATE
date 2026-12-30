@@ -1,70 +1,46 @@
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { PreferenceControls } from "@/components/shared/preference-controls";
 import { ArrowRight, ArrowUpRight, CodeXml, LibraryBig } from "lucide-react";
 import { getVerifiedUser } from "@/lib/auth/session";
+import { getServerLocale } from "@/lib/preferences/server";
+import { getMessages } from "@/lib/preferences/dictionary";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import styles from "./landing.module.css";
 
-const subjects = [
-  ["KHMT", "Khoa học máy tính"],
-  ["KTPM", "Kỹ thuật phần mềm"],
-  ["CNTT", "Công nghệ thông tin"],
-  ["ATTT", "An toàn thông tin"],
+const subjectCodes = ["KHMT", "KTPM", "CNTT", "ATTT"] as const;
+
+const destinationHrefs = [
+  "/projects",
+  "/recruitment",
+  "/resources",
+  "/events",
+  "/courses",
+  "/my-groups",
+  "/help",
 ] as const;
 
-const destinations = [
-  {
-    href: "/projects",
-    label: "Tìm nhóm đồ án",
-    detail: "Xem nhóm còn chỗ và so sánh kỹ năng của bạn với từng vị trí.",
-  },
-  {
-    href: "/recruitment",
-    label: "Bảng tin sinh viên",
-    detail: "Đăng tin tìm nhóm, tuyển thành viên hoặc gửi lời mời kết nối.",
-  },
-  {
-    href: "/resources",
-    label: "Tài liệu học phần",
-    detail: "Tìm tài liệu, kho mã nguồn theo mã môn và lưu liên kết riêng.",
-  },
-  {
-    href: "/events",
-    label: "Sự kiện",
-    detail: "Theo dõi hội thảo, cuộc thi và tải lịch hạn tuyển về máy.",
-  },
-  {
-    href: "/courses",
-    label: "Tìm lớp học vượt",
-    detail: "Tra cứu học phần, tìm lớp có sẵn hoặc đề xuất mở nhóm mới.",
-  },
-  {
-    href: "/my-groups",
-    label: "Nhóm của tôi",
-    detail: "Xem các nhóm đã tham gia, theo dõi và duyệt đơn xin vào nhóm.",
-  },
-  {
-    href: "/help",
-    label: "Trung tâm trợ giúp",
-    detail: "Tìm hướng dẫn gửi đơn, chia sẻ tài liệu và tải lịch.",
-  },
-];
-
-function Illustration({ index }: { index: number }) {
+function Illustration({
+  index,
+  labels,
+}: {
+  index: number;
+  labels: ReturnType<typeof getMessages>["landing"];
+}) {
   return (
     <div className={styles.demo} aria-hidden>
       {index === 0 && (
         <div className={styles.sample}>
           <div>
-            <small>Ví dụ ghép nhóm</small>
-            <em>67% phù hợp</em>
+            <small>{labels.demoSampleLabel}</small>
+            <em>{labels.demoMatchScore}</em>
           </div>
           <div>
             <i>LT</i>
             <div>
-              <b>Lịch tự học</b>
+              <b>{labels.demoTeamTitle}</b>
               <br />
-              <small>Đang tìm bạn làm Frontend</small>
+              <small>{labels.demoTeamNeed}</small>
             </div>
           </div>
           <footer>
@@ -76,15 +52,15 @@ function Illustration({ index }: { index: number }) {
       )}
       {index === 1 && (
         <code>
-          <small>{"// Tin tìm nhóm mẫu"}</small>
+          <small>{labels.demoCodeComment}</small>
           <br />
           const <strong>team</strong> = {"{"}
-          <br /> &nbsp; môn: <span>&quot;CMP436&quot;</span>,<br /> &nbsp; cần:{" "}
+          <br /> &nbsp; course: <span>&quot;CMP436&quot;</span>,<br /> &nbsp; role:{" "}
           <span>&quot;UI/UX&quot;</span>
           <br />
           {"}"}
           <br />
-          <strong>kếtNối</strong>(team)
+          <strong>connect</strong>(team)
         </code>
       )}
       {index === 2 && (
@@ -101,17 +77,17 @@ function Illustration({ index }: { index: number }) {
         <>
           <div className={styles.event}>
             <div>
-              <em>Hội thảo</em>
-              <small>Ví dụ</small>
+              <em>{labels.demoEventWorkshop}</em>
+              <small>{labels.demoEventExample}</small>
             </div>
-            Thiết kế giao diện di động
+            {labels.demoEventTitle1}
           </div>
           <div className={styles.event}>
             <div>
-              <em>Hạn tuyển</em>
+              <em>{labels.demoEventDeadline}</em>
               <small>CMP436</small>
             </div>
-            Đồ án chuyên ngành
+            {labels.demoEventTitle2}
           </div>
         </>
       )}
@@ -120,21 +96,26 @@ function Illustration({ index }: { index: number }) {
 }
 
 export default async function HomePage() {
-  const [user, client] = await Promise.all([getVerifiedUser(), createSupabaseServerClient()]);
+  const [user, client, locale] = await Promise.all([
+    getVerifiedUser(),
+    createSupabaseServerClient(),
+    getServerLocale(),
+  ]);
+  const t = getMessages(locale);
   const majors = await client
     ?.from("majors")
     .select("id,code")
     .eq("is_active", true)
-    .in(
-      "code",
-      subjects.map(([code]) => code),
-    );
+    .in("code", [...subjectCodes]);
+
   const actions = (
     <div className={styles.actions}>
       <Link href={user ? "/dashboard" : "/login"}>
-        {user ? "Tổng quan" : "Đăng nhập"} <ArrowRight size={20} aria-hidden />
+        {user ? t.common.dashboard : t.common.signIn} <ArrowRight size={20} aria-hidden />
       </Link>
-      <Link href={user ? "/projects" : "/register"}>{user ? "Tìm nhóm" : "Tạo tài khoản"}</Link>
+      <Link href={user ? "/projects" : "/register"}>
+        {user ? t.landing.ctaFindGroups : t.landing.ctaCreateAccount}
+      </Link>
     </div>
   );
 
@@ -142,21 +123,23 @@ export default async function HomePage() {
     <div className={styles.landing}>
       <header className={styles.top}>
         <BrandMark />
+        <PreferenceControls compact />
       </header>
       <main>
         <section className={styles.intro} aria-labelledby="welcome">
           <h1 id="welcome">
-            Tìm đúng nhóm. <span>Học đúng kế hoạch.</span>
+            {t.landing.heroLine1} <span>{t.landing.heroLine2}</span>
           </h1>
           <p>
-            Nơi sinh viên HUTECH tìm đồng đội, chia sẻ tài liệu,
-            <br className="hidden sm:block" /> mở nhóm học vượt và cùng nhau làm đồ án.
+            {t.landing.heroDescLine1}
+            <br className="hidden sm:block" /> {t.landing.heroDescLine2}
           </p>
           {actions}
           <div className={styles.subjects}>
-            <p>Dành cho sinh viên các ngành</p>
+            <p>{t.landing.forMajors}</p>
             <ul>
-              {subjects.map(([code, title]) => {
+              {subjectCodes.map((code) => {
+                const title = t.landing.majors[code];
                 const major = majors?.data?.find((m) => m.code === code);
                 return (
                   <li key={code}>
@@ -168,48 +151,54 @@ export default async function HomePage() {
           </div>
         </section>
         <section className={styles.features} aria-labelledby="discover">
-          <h2 id="discover">Cùng nhau làm đồ án</h2>
-          <p>Từ lúc tìm đồng đội đến khi chốt nhóm, bạn có thể theo dõi mọi thứ ngay trên <strong>UniMate</strong>.</p>
+          <h2 id="discover">{t.landing.featuresHeading}</h2>
+          <p>
+            {t.landing.featuresDescBefore}
+            <strong>UniMate</strong>
+            {t.landing.featuresDescAfter}
+          </p>
           <nav className={styles.showcase} aria-label="Khám phá UniMate">
-            {destinations.slice(0, 4).map(({ href, label, detail }, index) => (
-              <Link key={href} href={href}>
-                <div>
-                  <h3>
-                    {label}
-                    <ArrowUpRight size={18} aria-hidden />
-                  </h3>
-                  <p>{detail}</p>
-                </div>
-                <Illustration index={index} />
-              </Link>
-            ))}
+            {destinationHrefs.slice(0, 4).map((href, index) => {
+              const dest = t.landing.destinations[index]!;
+              return (
+                <Link key={href} href={href}>
+                  <div>
+                    <h3>
+                      {dest.label}
+                      <ArrowUpRight size={18} aria-hidden />
+                    </h3>
+                    <p>{dest.detail}</p>
+                  </div>
+                  <Illustration index={index} labels={t.landing} />
+                </Link>
+              );
+            })}
           </nav>
           <nav className={styles.more} aria-label="Học tập và hỗ trợ">
-            {destinations.slice(4).map(({ href, label, detail }, index) => (
-              <Link href={href} key={href}>
-                <small>{["Học phần", "Cộng tác", "Hỗ trợ"][index]}</small>
-                <h3>{label}</h3>
-                <p>{detail}</p>
-              </Link>
-            ))}
+            {destinationHrefs.slice(4).map((href, index) => {
+              const dest = t.landing.destinations[index + 4]!;
+              return (
+                <Link href={href} key={href}>
+                  <small>{t.landing.moreTags[index]}</small>
+                  <h3>{dest.label}</h3>
+                  <p>{dest.detail}</p>
+                </Link>
+              );
+            })}
           </nav>
           <div className={styles.ready}>
-            <h2>Sẵn sàng tìm nhóm?</h2>
-            <p>
-              {user
-                ? "Khám phá các nhóm đang cần kỹ năng của bạn."
-                : "Đăng nhập để xem nhóm phù hợp với kỹ năng của bạn."}
-            </p>
+            <h2>{t.landing.readyTitle}</h2>
+            <p>{user ? t.landing.readyDescAuthed : t.landing.readyDescGuest}</p>
             {actions}
           </div>
         </section>
       </main>
       <footer className={styles.footer}>
         <strong>UniMate</strong>
-        <p>Nền tảng độc lập — không phải hệ thống chính thức của HUTECH</p>
+        <p>{t.landing.disclaimer}</p>
         <nav aria-label="Liên kết pháp lý">
-          <Link href="/privacy">Chính sách bảo mật</Link>
-          <Link href="/terms">Điều khoản sử dụng</Link>
+          <Link href="/privacy">{t.common.privacyShort}</Link>
+          <Link href="/terms">{t.common.termsOfUse}</Link>
         </nav>
       </footer>
     </div>

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Calendar, ChevronDown, Sparkles, Users } from "lucide-react";
 import type { ProjectGroupListItem } from "@/types/domain";
+import type { Locale } from "@/lib/preferences/constants";
+import { getMessages } from "@/lib/preferences/dictionary";
 import { formatDateVi } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "@/components/ui/button";
@@ -12,9 +14,19 @@ export interface ProjectGroupCardProps {
   href?: string;
   className?: string;
   compact?: boolean;
+  needsProfileForMatch?: boolean;
+  locale?: Locale;
 }
 
-export function ProjectGroupCard({ group, href, className, compact = false }: ProjectGroupCardProps) {
+export function ProjectGroupCard({
+  group,
+  href,
+  className,
+  compact = false,
+  needsProfileForMatch = false,
+  locale = "vi",
+}: ProjectGroupCardProps) {
+  const t = getMessages(locale);
   const detailHref = href ?? `/projects/${group.id}`;
   const visible = group.skills.slice(0, compact ? 2 : 4);
   const score = group.matchScore;
@@ -28,9 +40,9 @@ export function ProjectGroupCard({ group, href, className, compact = false }: Pr
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-text-secondary">
         <span>
-          {group.projectType === "graduation" ? "CMP497 · Tốt nghiệp" : "CMP436 · Chuyên ngành"}
+          {group.projectType === "graduation" ? t.cards.graduationCode : t.cards.specializedCode}
         </span>
-        <StatusPill status={group.operationalStatus} />
+        <StatusPill status={group.operationalStatus} locale={locale} />
       </div>
       <div>
         <h3 className="text-lg leading-snug font-bold tracking-tight">
@@ -45,7 +57,8 @@ export function ProjectGroupCard({ group, href, className, compact = false }: Pr
         )}
         {group.recruitingRoles.length > 0 && group.operationalStatus === "recruiting" && (
           <p className="mt-2 line-clamp-2 text-sm font-medium">
-            Cần {group.recruitingRoles.join(" · ")}
+            {t.cards.neededPrefix}
+            {group.recruitingRoles.join(" · ")}
           </p>
         )}
       </div>
@@ -64,51 +77,61 @@ export function ProjectGroupCard({ group, href, className, compact = false }: Pr
           )}
         </div>
       )}
-      {score !== null && (
-        <details className="group rounded-xl bg-surface-subtle text-xs">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 font-semibold text-primary-hover">
-            <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
-            {score}% phù hợp
-            <span aria-hidden className="h-1.5 flex-1 rounded-full bg-border-strong">
-              <span className="block h-full rounded-full bg-primary" style={{ width: score + "%" }} />
+      {score !== null &&
+        (needsProfileForMatch && score === 0 && group.matchedSkills.length === 0 ? (
+          <Link
+            href="/onboarding"
+            className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border bg-surface-subtle/80 px-3 text-xs font-medium text-text-secondary transition-colors hover:border-primary/50 hover:text-primary"
+          >
+            <span className="flex items-center gap-2">
+              <Sparkles className="size-3.5 shrink-0 text-primary" aria-hidden />
+              <span>{t.cards.addSkillsToMatch}</span>
             </span>
-            <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
-          </summary>
-          <div className="space-y-1 px-3 pb-3 leading-relaxed">
-            <p>
-              <b>Đã có</b> · {group.matchedSkills.join(", ") || "Chưa có kỹ năng trùng khớp"}
-            </p>
-            {group.missingSkills.length > 0 && (
+            <ArrowUpRight className="size-3.5 shrink-0 text-primary" aria-hidden />
+          </Link>
+        ) : (
+          <details className="group rounded-xl bg-surface-subtle text-xs">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 font-semibold text-primary-hover">
+              <Sparkles className="size-4 shrink-0 text-primary" aria-hidden />
+              {t.cards.matchPercent(score)}
+              <span aria-hidden className="h-1.5 flex-1 rounded-full bg-border-strong">
+                <span className="block h-full rounded-full bg-primary" style={{ width: score + "%" }} />
+              </span>
+              <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="space-y-1 px-3 pb-3 leading-relaxed">
               <p>
-                <b>Còn thiếu</b> · {group.missingSkills.join(", ")}
+                <b>{t.cards.matchedLabel}</b> · {group.matchedSkills.join(", ") || t.cards.noMatchedSkills}
               </p>
-            )}
-            <p className="text-text-secondary">
-              Kỹ năng bắt buộc tính 2 điểm, kỹ năng ưu tiên tính 1 điểm. Tỉ lệ dựa trên tổng điểm kỹ năng
-              của nhóm.
-            </p>
-            <Link href="/profile" className="inline-block py-1 font-semibold text-primary underline">
-              Cập nhật kỹ năng
-            </Link>
-          </div>
-        </details>
-      )}
+              {group.missingSkills.length > 0 && (
+                <p>
+                  <b>{t.cards.missingLabel}</b> · {group.missingSkills.join(", ")}
+                </p>
+              )}
+              <p className="text-text-secondary">{t.cards.matchExplain}</p>
+              <Link href="/profile" className="inline-block py-1 font-semibold text-primary underline">
+                {t.cards.updateSkills}
+              </Link>
+            </div>
+          </details>
+        ))}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
         <div className="space-y-1 text-xs text-text-secondary">
           <p className="flex items-center gap-1.5">
             <Users className="size-4" aria-hidden />
-            {group.currentMemberCount}/{group.maxMembers} thành viên
+            {t.cards.membersCount(group.currentMemberCount, group.maxMembers)}
           </p>
           {group.recruitmentDeadline && (
             <p className="flex items-center gap-1.5">
               <Calendar className="size-4" aria-hidden />
-              Hạn {formatDateVi(group.recruitmentDeadline)}
+              {t.cards.deadlinePrefix}
+              {formatDateVi(group.recruitmentDeadline)}
             </p>
           )}
         </div>
         <Button asChild size="sm" variant="outline" className="rounded-xl text-primary">
           <Link href={detailHref}>
-            Xem nhóm
+            {t.cards.viewGroup}
             <ArrowUpRight className="size-4" aria-hidden />
           </Link>
         </Button>

@@ -12,11 +12,17 @@ export async function readBoard(mode: "thread" | "shop" | "admin", thread?: stri
   if (!client) return null;
   const config = mode === "thread" ? null : paymentConfig();
   const sweep = config ? await createSupabaseAdminClient()?.rpc("expire_shop_payments") : null;
-  const { data } = await client.rpc("shop_read", { mode, thread: thread ?? null });
+  const result = mode === "shop"
+    ? await client.rpc("shop_with_purchases")
+    : await client.rpc("shop_read", { mode, thread: thread ?? null });
+  // Older databases can still serve the catalog. Only offer new QR sessions once
+  // the server also knows how to create the buyer's order.
+  const missingPurchases = mode === "shop" && result.error?.code === "PGRST202";
+  const { data } = missingPurchases ? await client.rpc("shop_read", { mode }) : result;
   const board = data as Board | null;
   if (!board || mode === "thread") return board;
   board.sepayEnabled = !!sweep && !sweep.error && checkoutEnabled();
-  board.sandboxEnabled = mode === "shop" && sandboxEnabled();
+  board.sandboxEnabled = mode === "shop" && !missingPurchases && sandboxEnabled();
   board.serverTime = Date.now();
   for (const o of board.orders) {
     if (o.method !== "sepay") continue;

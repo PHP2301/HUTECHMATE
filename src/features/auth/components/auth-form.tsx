@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { PreferenceControls } from "@/components/shared/preference-controls";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, GraduationCap, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,8 @@ import { Input, type InputProps } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { sanitizeRedirectPath } from "@/lib/security/sanitize";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
 import {
   forgotPasswordAction,
   loginAction,
@@ -43,16 +46,19 @@ function GoogleMark() {
   );
 }
 
-function PasswordInput(props: InputProps) {
+function PasswordInput({
+  showLabel,
+  hideLabel,
+  ...props
+}: InputProps & { showLabel: string; hideLabel: string }) {
   const [visible, setVisible] = useState(false);
-  const label = props.id === "confirmPassword" ? "mật khẩu xác nhận" : "mật khẩu";
   return (
     <div className="relative">
       <Input {...props} type={visible ? "text" : "password"} className="pr-12" />
       <button
         type="button"
         className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-text-secondary hover:text-primary"
-        aria-label={(visible ? "Ẩn " : "Hiện ") + label}
+        aria-label={visible ? hideLabel : showLabel}
         aria-controls={props.id}
         onClick={() => setVisible(!visible)}
       >
@@ -72,6 +78,8 @@ interface AuthFormProps {
 export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
   const [isRedirecting, startRedirect] = useTransition();
   const supportsChooser = mode === "login" || mode === "register";
   const [authStep, setAuthStep] = useState<"chooser" | "email">(
@@ -90,18 +98,17 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [focusTrigger, setFocusTrigger] = useState(0);
-
   const reasonBanner =
-    reason === "unconfigured"
-      ? "Môi trường chưa cấu hình biến kết nối Supabase (.env.local). Các trang công khai vẫn xem được bình thường."
+    reason === "expired" ? t.auth.expired : reason === "unconfigured"
+      ? t.auth.reasons.unconfigured
       : reason === "suspended"
-        ? "Tài khoản của bạn hiện đang tạm khóa hoặc chờ xử lý."
+        ? t.auth.reasons.suspended
         : reason === "auth_callback_failed"
-          ? "Liên kết xác thực không hợp lệ hoặc đã hết hạn. Vui lòng thử lại."
+          ? t.auth.reasons.auth_callback_failed
           : reason === "oauth_cancelled"
-            ? "Bạn đã hủy đăng nhập Google. Bạn có thể thử lại hoặc dùng email và mật khẩu."
+            ? t.auth.reasons.oauth_cancelled
             : reason === "domain_not_allowed"
-              ? "Email Google này không thuộc tên miền được phép đăng ký trên hệ thống."
+              ? t.auth.reasons.domain_not_allowed
               : null;
 
   const summaryErrors = [
@@ -128,9 +135,7 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
     try {
       const supabase = createSupabaseBrowserClient();
       if (!supabase) {
-        setFormError(
-          "Chưa cấu hình biến môi trường Supabase. Vui lòng thiết lập .env.local để đăng nhập bằng Google.",
-        );
+        setFormError(t.auth.errorGoogleConfig);
         setFocusTrigger((n) => n + 1);
         setIsGoogleLoading(false);
         return;
@@ -152,12 +157,12 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
       });
 
       if (error) {
-        setFormError("Không thể kết nối đăng nhập Google lúc này. Vui lòng thử lại hoặc dùng email và mật khẩu.");
+        setFormError(t.auth.errorGoogleConnect);
         setFocusTrigger((n) => n + 1);
         setIsGoogleLoading(false);
       }
     } catch {
-      setFormError("Chưa kết nối được dịch vụ Google. Kiểm tra mạng rồi thử lại.");
+      setFormError(t.auth.errorGoogleNetwork);
       setFocusTrigger((n) => n + 1);
       setIsGoogleLoading(false);
     }
@@ -180,7 +185,7 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
           setFocusTrigger((n) => n + 1);
           return;
         }
-        toast({ title: "Đăng nhập thành công", variant: "success" });
+        toast({ title: t.auth.toastLoginSuccess, variant: "success" });
         startRedirect(() => router.replace(result.data.redirectTo));
         return;
       }
@@ -228,9 +233,10 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
         setFocusTrigger((n) => n + 1);
         return;
       }
-      router.push(result.data.redirectTo);
+      toast({ title: t.auth.resetDone, variant: "success" });
+      startRedirect(() => router.replace(result.data.redirectTo));
     } catch {
-      setFormError("Chưa kết nối được. Kiểm tra mạng rồi thử lại.");
+      setFormError(t.auth.errorNetwork);
       setFocusTrigger((n) => n + 1);
     } finally {
       setIsSubmitting(false);
@@ -239,35 +245,52 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
 
   const isRegister = mode === "register";
   const showChooser = supportsChooser && authStep === "chooser";
+  const terms = (
+    <div className="flex items-start gap-2.5">
+      <Checkbox id="acceptTerms" checked={acceptTerms} onCheckedChange={(checked) => setAcceptTerms(checked === true)} />
+      <label htmlFor="acceptTerms" className="text-sm leading-snug text-text-secondary">
+        {t.auth.acceptTermsPrefix}
+        <Link href="/terms" className="font-medium text-primary hover:underline">{t.common.termsOfUse}</Link>
+        {t.auth.legalAnd}
+        <Link href="/privacy" className="font-medium text-primary hover:underline">{t.common.privacyPolicy}</Link>.
+      </label>
+    </div>
+  );
 
   const titleMap = {
     login: showChooser ? (
       <>
-        Chào mừng đến với <strong className="font-bold">UniMate</strong>
+        {t.auth.welcomePrefix}
+        <strong className="font-bold">UniMate</strong>
       </>
     ) : (
       <>
-        Đăng nhập <strong className="font-bold">UniMate</strong>
+        {t.auth.loginPrefix}
+        <strong className="font-bold">UniMate</strong>
       </>
     ),
     register: showChooser ? (
       <>
-        Tham gia <strong className="font-bold">UniMate</strong>
+        {t.auth.joinPrefix}
+        <strong className="font-bold">UniMate</strong>
       </>
     ) : (
-      "Đăng ký"
+      t.auth.registerTitle
     ),
-    forgot: "Quên mật khẩu",
-    reset: "Đặt lại mật khẩu",
+    forgot: t.auth.forgotTitle,
+    reset: t.auth.resetTitle,
   };
 
   return (
     <main className="min-h-screen bg-bg">
-      <header className="flex h-16 items-center justify-between px-5 sm:px-7">
+      <header className="flex h-16 items-center justify-between gap-2 px-4 sm:px-7">
         <Link href="/" className="inline-flex min-h-11 items-center gap-2 text-sm text-text-secondary hover:text-primary">
-          <ArrowLeft size={16} aria-hidden /> Quay lại
+          <ArrowLeft size={16} aria-hidden /> {t.common.back}
         </Link>
-        <BrandMark />
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <PreferenceControls compact />
+          <BrandMark className="max-sm:[&>span]:hidden" />
+        </div>
       </header>
       <div className="mx-auto flex min-h-[calc(100svh-8rem)] max-w-[468px] flex-col justify-center px-4 py-6">
         <p className="mb-2.5 text-center text-3xl font-bold tracking-[-.05em] text-primary">UniMate</p>
@@ -275,21 +298,21 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-text-primary">{titleMap[mode]}</h1>
             {showChooser ? (
-              <p className="mt-1.5 text-sm text-text-secondary">Chọn loại tài khoản của bạn.</p>
+              <p className="mt-1.5 text-sm text-text-secondary">{t.auth.chooseAccountType}</p>
             ) : mode === "forgot" ? (
-              <p className="mt-1 text-sm text-text-secondary">Nhận liên kết đặt lại qua email.</p>
+              <p className="mt-1 text-sm text-text-secondary">{t.auth.forgotSubtitle}</p>
             ) : null}
           </div>
         </div>
 
         {showChooser ? (
           <>
-            <Card className="rounded-2xl border-border bg-surface shadow-2xl">
+            <Card className="rounded-2xl border-border bg-surface shadow-xl">
               <CardContent className="space-y-3.5 p-5 sm:p-6">
                 {reasonBanner ? (
                   <div
                     role="status"
-                    className="rounded-lg border border-[#F59E0B]/40 bg-warning/10 px-3.5 py-2.5 text-sm text-warning"
+                    className="rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm text-warning"
                   >
                     {reasonBanner}
                   </div>
@@ -300,9 +323,11 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                 <div className="rounded-xl border border-border bg-bg/75 p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="text-[15px] font-semibold leading-snug text-text-primary">Sinh viên</h2>
+                      <h2 className="text-[15px] font-semibold leading-snug text-text-primary">
+                        {t.auth.studentTitle}
+                      </h2>
                       <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                        Dành cho sinh viên UniMate dùng tài khoản Google.
+                        {t.auth.studentDesc}
                       </p>
                     </div>
                     <span className="inline-flex shrink-0 items-center rounded-full border border-border-strong/70 bg-surface-subtle/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-text-secondary">
@@ -324,10 +349,10 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                     )}
                     <span>
                       {isGoogleLoading
-                        ? "Đang kết nối Google…"
+                        ? t.auth.googleConnecting
                         : isRegister
-                          ? "Tiếp tục với tư cách Sinh viên"
-                          : "Đăng nhập Sinh viên"}
+                          ? t.auth.googleRegisterBtn
+                          : t.auth.googleLoginBtn}
                     </span>
                   </button>
                 </div>
@@ -345,12 +370,10 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                     </span>
                     <div className="min-w-0">
                       <span className="block text-[15px] font-semibold leading-snug text-text-primary">
-                        Tài khoản email · Giảng viên
+                        {t.auth.facultyTitle}
                       </span>
                       <span className="mt-0.5 block text-xs leading-relaxed text-text-secondary">
-                        {isRegister
-                          ? "Tạo tài khoản bằng email và mật khẩu."
-                          : "Đăng nhập bằng email, mật khẩu hoặc admin."}
+                        {isRegister ? t.auth.facultyRegisterDesc : t.auth.facultyLoginDesc}
                       </span>
                     </div>
                   </div>
@@ -363,31 +386,31 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
               </CardContent>
             </Card>
 
-            <p className="mt-5 text-center text-xs leading-relaxed text-text-secondary">
-              Khi tiếp tục, bạn đồng ý với{" "}
+            {!isRegister && <p className="mt-5 text-center text-xs leading-relaxed text-text-secondary">
+              {t.auth.legalPrefix}
               <Link href="/terms" className="text-text-primary underline-offset-4 hover:text-primary hover:underline">
-                Điều khoản sử dụng
-              </Link>{" "}
-              và{" "}
+                {t.common.termsOfUse}
+              </Link>
+              {t.auth.legalAnd}
               <Link href="/privacy" className="text-text-primary underline-offset-4 hover:text-primary hover:underline">
-                Chính sách quyền riêng tư
+                {t.common.privacyPolicy}
               </Link>
               .
-            </p>
+            </p>}
 
             <p className="mt-3 text-center text-sm text-text-secondary">
               {isRegister ? (
                 <>
-                  Đã có tài khoản?{" "}
+                  {t.auth.hasAccount}{" "}
                   <Link href="/login" className="font-medium text-primary hover:underline">
-                    Đăng nhập
+                    {t.common.signIn}
                   </Link>
                 </>
               ) : (
                 <>
-                  Chưa có tài khoản?{" "}
+                  {t.auth.noAccount}{" "}
                   <Link href="/register" className="font-medium text-primary hover:underline">
-                    Đăng ký
+                    {t.common.signUp}
                   </Link>
                 </>
               )}
@@ -403,14 +426,14 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                   className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md text-xs font-medium text-text-secondary transition-colors hover:text-primary"
                 >
                   <ArrowLeft size={14} aria-hidden="true" />
-                  Chọn loại tài khoản khác
+                  {t.auth.backToChooser}
                 </button>
               ) : null}
 
-              {reasonBanner ? (
+              {reasonBanner && !successMessage ? (
                 <div
                   role="status"
-                  className="rounded-lg border border-[#F59E0B]/40 bg-warning/10 px-3.5 py-2.5 text-sm text-warning"
+                  className="rounded-lg border border-warning/40 bg-warning/10 px-3.5 py-2.5 text-sm text-warning"
                 >
                   {reasonBanner}
                 </div>
@@ -419,7 +442,7 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
               {successMessage ? (
                 <div
                   role="status"
-                  className="flex items-start gap-2.5 rounded-lg border border-[#15803D]/30 bg-success/10 px-3.5 py-3 text-sm text-success"
+                  className="flex items-start gap-2.5 rounded-lg border border-success/30 bg-success/10 px-3.5 py-3 text-sm text-success"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{successMessage}</span>
@@ -431,13 +454,13 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
               <form onSubmit={handleSubmit} className="space-y-3" noValidate>
                 {isRegister ? (
                   <Field id="displayName">
-                    <FieldLabel required>Tên hiển thị</FieldLabel>
+                    <FieldLabel required>{t.auth.displayNameLabel}</FieldLabel>
                     <Input
                       id="displayName"
                       name="displayName"
                       type="text"
                       autoComplete="name"
-                      placeholder="Ví dụ: Nguyễn Minh Anh"
+                      placeholder={t.auth.displayNamePlaceholder}
                       value={displayName}
                       onChange={(e) => setDisplayName(e.target.value)}
                       error={Boolean(fieldErrors.displayName?.length)}
@@ -450,7 +473,11 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                 {mode !== "reset" ? (
                   <Field id="email">
                     <FieldLabel required>
-                      {isRegister ? "Email sinh viên" : mode === "login" ? "Email hoặc tên đăng nhập" : "Email"}
+                      {isRegister
+                        ? t.auth.emailRegisterLabel
+                        : mode === "login"
+                          ? t.auth.emailLoginLabel
+                          : t.auth.emailLabel}
                     </FieldLabel>
                     <Input
                       id="email"
@@ -460,7 +487,12 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                       autoCapitalize="none"
                       placeholder="sinhvien@example.edu.vn"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={isSubmitting}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setSuccessMessage(null);
+                        setFormError(null);
+                      }}
                       error={Boolean(fieldErrors.email?.length)}
                       required
                     />
@@ -470,7 +502,9 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
 
                 {mode !== "forgot" ? (
                   <Field id="password">
-                    <FieldLabel required>{mode === "reset" ? "Mật khẩu mới" : "Mật khẩu"}</FieldLabel>
+                    <FieldLabel required>
+                      {mode === "reset" ? t.auth.newPasswordLabel : t.auth.passwordLabel}
+                    </FieldLabel>
                     <PasswordInput
                       id="password"
                       name="password"
@@ -479,20 +513,24 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       error={Boolean(fieldErrors.password?.length)}
+                      showLabel={t.auth.showPassword}
+                      hideLabel={t.auth.hidePassword}
                       required
                     />
                     {isRegister || mode === "reset" ? (
                       <FieldHint>
-                        Từ 8 ký tự. Dùng mật khẩu riêng cho <strong>UniMate</strong>.
+                        {t.auth.passwordHintBefore}
+                        <strong>UniMate</strong>
+                        {t.auth.passwordHintAfter}
                       </FieldHint>
                     ) : null}
                     <FieldError>{fieldErrors.password?.[0]}</FieldError>
                   </Field>
                 ) : null}
 
-                {mode === "register" || mode === "reset" ? (
+                {isRegister || mode === "reset" ? (
                   <Field id="confirmPassword">
-                    <FieldLabel required>Xác nhận mật khẩu</FieldLabel>
+                    <FieldLabel required>{t.auth.confirmPasswordLabel}</FieldLabel>
                     <PasswordInput
                       id="confirmPassword"
                       name="confirmPassword"
@@ -501,6 +539,8 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       error={Boolean(fieldErrors.confirmPassword?.length)}
+                      showLabel={t.auth.showConfirmPassword}
+                      hideLabel={t.auth.hideConfirmPassword}
                       required
                     />
                     <FieldError>{fieldErrors.confirmPassword?.[0]}</FieldError>
@@ -509,24 +549,7 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
 
                 {isRegister ? (
                   <div className="space-y-1.5 rounded-lg bg-surface-subtle p-3">
-                    <div className="flex items-start gap-2.5">
-                      <Checkbox
-                        id="acceptTerms"
-                        checked={acceptTerms}
-                        onCheckedChange={(checked) => setAcceptTerms(checked === true)}
-                      />
-                      <label htmlFor="acceptTerms" className="text-sm leading-snug text-text-secondary">
-                        Tôi đồng ý với{" "}
-                        <Link href="/terms" className="font-medium text-primary hover:underline">
-                          Điều khoản sử dụng
-                        </Link>{" "}
-                        và{" "}
-                        <Link href="/privacy" className="font-medium text-primary hover:underline">
-                          Chính sách quyền riêng tư
-                        </Link>
-                        .
-                      </label>
-                    </div>
+                    {terms}
                     {fieldErrors.acceptTerms?.[0] ? (
                       <p className="text-xs text-error">{fieldErrors.acceptTerms[0]}</p>
                     ) : null}
@@ -536,15 +559,15 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                 <Button type="submit" className="w-full rounded-lg" loading={isSubmitting || isRedirecting}>
                   {mode === "login"
                     ? isRedirecting
-                      ? "Đang chuyển trang…"
+                      ? t.auth.submitRedirecting
                       : isSubmitting
-                        ? "Đang đăng nhập…"
-                        : "Đăng nhập"
+                        ? t.auth.submitLoggingIn
+                        : t.auth.submitLogin
                     : mode === "register"
-                      ? "Tạo tài khoản"
+                      ? t.auth.submitRegister
                       : mode === "forgot"
-                        ? "Gửi liên kết"
-                        : "Cập nhật mật khẩu"}
+                        ? t.auth.submitForgot
+                        : t.auth.submitReset}
                 </Button>
               </form>
 
@@ -552,20 +575,20 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                 {mode === "login" ? (
                   <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
                     <Link href="/forgot-password" className="font-medium text-primary hover:underline">
-                      Quên mật khẩu?
+                      {t.auth.forgotLink}
                     </Link>
                     <span>
-                      Chưa có tài khoản?{" "}
+                      {t.auth.noAccount}{" "}
                       <Link href="/register" className="font-medium text-primary hover:underline">
-                        Đăng ký
+                        {t.common.signUp}
                       </Link>
                     </span>
                   </div>
                 ) : isRegister ? (
                   <span>
-                    Đã có tài khoản?{" "}
+                    {t.auth.hasAccount}{" "}
                     <Link href="/login" className="font-medium text-primary hover:underline">
-                      Đăng nhập
+                      {t.common.signIn}
                     </Link>
                   </span>
                 ) : (
@@ -574,7 +597,7 @@ export function AuthForm({ mode, nextPath, reason, initialMethod }: AuthFormProp
                     className="inline-flex min-h-10 items-center gap-1.5 rounded font-medium text-primary hover:underline"
                   >
                     <ArrowLeft className="size-4" aria-hidden="true" />
-                    Quay lại trang đăng nhập
+                    {t.auth.backToLogin}
                   </Link>
                 )}
               </div>

@@ -1,11 +1,15 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
 import { money, orderLabel, paymentText, status, type Order } from "./model";
 import s from "./market.module.css";
 
 export function Payment({ demo, total, clear, sepay, sandbox, children }: {
   demo: boolean; total: number; clear: () => void; sepay: boolean; sandbox: boolean; children: ReactNode;
 }) {
+  const { locale } = usePreferences();
+  const t = getMessages(locale).market;
   const [method, set] = useState(demo ? "demo" : "cod");
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, fail] = useState(false);
@@ -28,7 +32,7 @@ export function Payment({ demo, total, clear, sepay, sandbox, children }: {
     <>
       {method !== "sandbox" && children}
       <label>
-        Thanh toán
+        {t.payment}
         <select
           name="method"
           value={method}
@@ -37,11 +41,11 @@ export function Payment({ demo, total, clear, sepay, sandbox, children }: {
             set(e.target.value);
           }}
         >
-          {!demo && <option value="cod">Tiền mặt khi nhận hàng</option>}
-          {!demo && sepay && <option value="sepay">SePay · Chuyển khoản QR</option>}
-          {sandbox && <option value="sandbox">SePay · Xem trước QR</option>}
-          <option value="demo">Ví UniMate · Thành công</option>
-          <option value="fail">Ví UniMate · Thất bại</option>
+          {!demo && <option value="cod">{locale === "vi" ? "Tiền mặt khi nhận hàng" : "Cash on delivery"}</option>}
+          {!demo && sepay && <option value="sepay">SePay · {locale === "vi" ? "Chuyển khoản QR" : "QR transfer"}</option>}
+          {sandbox && <option value="sandbox">SePay · {t.preview}</option>}
+          <option value="demo">{t.wallet} · {t.success}</option>
+          <option value="fail">{t.wallet} · {t.failure}</option>
         </select>
       </label>
       {method === "sepay" && (
@@ -49,22 +53,23 @@ export function Payment({ demo, total, clear, sepay, sandbox, children }: {
       )}
       {(method === "demo" || method === "fail") && (
         <div className="grid justify-items-center gap-2 text-center">
-          <b>QR mô phỏng · {money(total)}</b>
+          <b>{t.qr} · {money(total)}</b>
           {failed ? (
             <small>Chưa tạo được QR.</small>
           ) : (
-            <canvas ref={ref} className="max-w-full rounded-lg" aria-label="QR mô phỏng" />
+            <canvas ref={ref} className="max-w-full rounded-lg" aria-label={t.qr} />
           )}
           <small>
-            Quét mã để xem số tiền. Không chuyển tiền thật.
+            {t.scan}
           </small>
         </div>
       )}
-      <button className={s.primary}>{method === "sandbox" ? "Mở QR SePay" : "Xác nhận đặt hàng"}</button>
+      <button className={s.primary}>{method === "sandbox" ? t.openQR : t.submit}</button>
     </>
   );
 }
 export function Receipt({ o }: { o: Order }) {
+  const messages = getMessages(usePreferences().locale).market;
   const [error, set] = useState(false);
   async function save() {
     try {
@@ -87,6 +92,7 @@ export function Receipt({ o }: { o: Order }) {
       g.fillText("PHIẾU ĐƠN HÀNG", 80, 170);
       g.fillStyle = "#231921";
       const lines = [
+        o.method === "sandbox" ? "SEPAY SANDBOX · KHÔNG THU TIỀN" :
         o.method === "demo" ? "MÔ PHỎNG · KHÔNG THU TIỀN" : o.method === "sepay"
           ? paymentText(o) + " · " + o.payment_code : "THANH TOÁN KHI NHẬN",
         "Mã đơn  " + o.id,
@@ -117,15 +123,15 @@ export function Receipt({ o }: { o: Order }) {
   return (
     <>
       <details>
-        <summary>Lịch sử đơn</summary>
+        <summary>{messages.history}</summary>
         {o.timeline?.map((t) => (
           <p key={t.at}>
-            {orderLabel(t.label)} · {new Date(t.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+            {o.method === "sandbox" ? messages.sepayConfirmed : orderLabel(t.label)} · {new Date(t.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
           </p>
         )) ?? status[o.state]}
       </details>
       <button type="button" onClick={save}>
-        Tải phiếu PDF
+        {messages.download}
       </button>
       {error && <p className={s.note}>Không tạo được PDF. Vui lòng thử lại.</p>}
     </>

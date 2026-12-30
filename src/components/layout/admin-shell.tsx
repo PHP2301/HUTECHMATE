@@ -16,8 +16,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { AuthenticatedContext } from "@/types/domain";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils/cn";
+import { PreferenceControls } from "@/components/shared/preference-controls";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -28,20 +31,28 @@ import {
 } from "@/components/ui/sheet";
 import { BrandMark } from "./brand-mark";
 
+type AdminNavKey =
+  | "adminOverview"
+  | "adminApprovals"
+  | "adminCourses"
+  | "adminUsers"
+  | "adminMarket"
+  | "adminReports";
+
 interface AdminNavItem {
   href: string;
-  label: string;
+  key: AdminNavKey;
   icon: LucideIcon;
   exact?: boolean;
 }
 
 const ADMIN_NAV_ITEMS: AdminNavItem[] = [
-  { href: "/admin", label: "Tổng quan quản trị", icon: ShieldCheck, exact: true },
-  { href: "/admin/approvals", label: "Duyệt nội dung", icon: CheckSquare },
-  { href: "/admin/courses", label: "Học phần", icon: BookOpen },
-  { href: "/admin/users", label: "Người dùng", icon: Users },
-  { href: "/admin/market", label: "Chợ & thống kê", icon: ShoppingBag },
-  { href: "/admin/reports", label: "Báo cáo vi phạm", icon: Flag },
+  { href: "/admin", key: "adminOverview", icon: ShieldCheck, exact: true },
+  { href: "/admin/approvals", key: "adminApprovals", icon: CheckSquare },
+  { href: "/admin/courses", key: "adminCourses", icon: BookOpen },
+  { href: "/admin/users", key: "adminUsers", icon: Users },
+  { href: "/admin/market", key: "adminMarket", icon: ShoppingBag },
+  { href: "/admin/reports", key: "adminReports", icon: Flag },
 ];
 
 function AdminNavList({
@@ -52,6 +63,8 @@ function AdminNavList({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
 
   return (
     <div className="flex h-full flex-col justify-between gap-4">
@@ -83,7 +96,7 @@ function AdminNavList({
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t.nav[item.key]}</span>
               </Link>
             );
           })}
@@ -96,18 +109,22 @@ function AdminNavList({
             className="flex min-h-[44px] sm:min-h-[38px] items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>Quay lại bảng điều khiển</span>
+            <span>{t.common.backToDashboard}</span>
           </Link>
         </div>
       </div>
 
-      <div className="border-t border-border pt-4 space-y-2.5">
+      <div className="space-y-2.5 border-t border-border pt-4">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <span className="text-xs font-medium text-text-secondary">{t.settings.themeLabel}</span>
+          <PreferenceControls compact />
+        </div>
         {user && (
           <div className="px-3">
             <p className="truncate text-sm font-semibold text-text-primary">
               {user.displayName}
             </p>
-            <p className="truncate text-xs text-text-secondary">Quản trị viên</p>
+            <p className="truncate text-xs text-text-secondary">{t.common.admin}</p>
           </div>
         )}
         <form action={logoutAction}>
@@ -118,7 +135,7 @@ function AdminNavList({
             className="w-full justify-start text-text-secondary hover:bg-error/10 hover:text-error"
           >
             <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>Đăng xuất</span>
+            <span>{t.common.signOut}</span>
           </Button>
         </form>
       </div>
@@ -132,6 +149,8 @@ export interface AdminShellProps {
 }
 
 export function AdminShell({ user, children }: AdminShellProps) {
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -140,7 +159,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
         href="#admin-main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-primary"
       >
-        Chuyển đến nội dung quản trị
+        {t.common.skipToAdmin}
       </a>
 
       <div className="flex min-h-screen bg-bg text-text-primary">
@@ -149,7 +168,7 @@ export function AdminShell({ user, children }: AdminShellProps) {
           className="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col overflow-y-auto border-r border-border bg-surface lg:flex"
         >
           <div className="flex h-16 items-center border-b border-border px-4">
-            <BrandMark href="/admin" subtitle="Quản trị hệ thống" />
+            <BrandMark href="/admin" subtitle={t.common.adminSubtitle} />
           </div>
           <div className="flex-1 overflow-y-auto p-3">
             <AdminNavList user={user} />
@@ -158,30 +177,27 @@ export function AdminShell({ user, children }: AdminShellProps) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
-            <BrandMark href="/admin" subtitle="Quản trị" />
-            <Sheet open={open} onOpenChange={setOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label="Mở menu quản trị"
-                >
-                  <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="p-0">
-                <SheetTitle className="sr-only">Điều hướng quản trị</SheetTitle>
-                <SheetDescription className="sr-only">
-                  Các phân hệ quản trị UniMate
-                </SheetDescription>
-                <div className="flex h-16 items-center border-b border-border px-4">
-                  <BrandMark href="/admin" subtitle="Quản trị hệ thống" />
-                </div>
-                <div className="flex-1 overflow-y-auto p-3">
-                  <AdminNavList user={user} onNavigate={() => setOpen(false)} />
-                </div>
-              </SheetContent>
-            </Sheet>
+            <BrandMark href="/admin" subtitle={t.common.adminShort} className="max-[360px]:[&>span]:hidden" />
+            <div className="flex items-center gap-2">
+              <PreferenceControls compact />
+              <Sheet open={open} onOpenChange={setOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="icon" aria-label={t.common.openAdminNav}>
+                    <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="p-0">
+                  <SheetTitle className="sr-only">{t.common.adminSubtitle}</SheetTitle>
+                  <SheetDescription className="sr-only">{t.common.openAdminNav}</SheetDescription>
+                  <div className="flex h-16 items-center border-b border-border px-4">
+                    <BrandMark href="/admin" subtitle={t.common.adminSubtitle} />
+                  </div>
+                  <div className="flex-1 overflow-y-auto p-3">
+                    <AdminNavList user={user} onNavigate={() => setOpen(false)} />
+                  </div>
+                </SheetContent>
+              </Sheet>
+            </div>
           </header>
 
           <main

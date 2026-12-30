@@ -5,6 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
+import { PreferenceControls } from "@/components/shared/preference-controls";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -16,11 +19,11 @@ import {
 import { BrandMark } from "./brand-mark";
 
 const PUBLIC_NAV_ITEMS = [
-  { href: "/courses", label: "Học vượt" },
-  { href: "/projects", label: "Đồ án" },
-  { href: "/recruitment", label: "Bảng tin" },
-  { href: "/resources", label: "Tài liệu" },
-  { href: "/events", label: "Sự kiện" },
+  { href: "/courses", key: "courses" },
+  { href: "/projects", key: "projects" },
+  { href: "/recruitment", key: "recruitment" },
+  { href: "/resources", key: "resources" },
+  { href: "/events", key: "events" },
 ] as const;
 
 export interface PublicHeaderProps {
@@ -33,6 +36,8 @@ export function PublicHeader({
   className,
 }: PublicHeaderProps) {
   const pathname = usePathname();
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
   const [open, setOpen] = React.useState(false);
 
   return (
@@ -42,9 +47,9 @@ export function PublicHeader({
         className,
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1248px] items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
-        <div className="flex items-center gap-12">
-          <BrandMark href="/" />
+      <div className="mx-auto flex h-16 max-w-[1248px] items-center justify-between gap-2 px-3 sm:h-[72px] sm:px-6 lg:px-8">
+        <div className="flex items-center gap-10">
+          <BrandMark href="/" className="max-[440px]:[&>span]:hidden" />
           <nav
             aria-label="Điều hướng chính"
             className="hidden items-center gap-1 lg:flex"
@@ -64,7 +69,7 @@ export function PublicHeader({
                       : "text-text-secondary hover:bg-surface-subtle hover:text-text-primary",
                   )}
                 >
-                  {item.label}
+                  {t.nav[item.key]}
                 </Link>
               );
             })}
@@ -72,41 +77,43 @@ export function PublicHeader({
         </div>
 
         <div className="hidden items-center gap-2.5 lg:flex">
+          <PreferenceControls compact />
           {isAuthenticated ? (
             <Button asChild size="md">
-              <Link href="/dashboard">Vào bảng điều khiển</Link>
+              <Link href="/dashboard">{t.common.goToDashboard}</Link>
             </Button>
           ) : (
             <>
               <Button asChild variant="ghost" size="md">
-                <Link href="/login">Đăng nhập</Link>
+                <Link href="/login">{t.common.signIn}</Link>
               </Button>
               <Button asChild size="md">
-                <Link href="/register">Đăng ký</Link>
+                <Link href="/register">{t.common.signUp}</Link>
               </Button>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-3 lg:hidden">
-          <Link href={isAuthenticated ? "/dashboard" : "/login"} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">{isAuthenticated ? "Tổng quan" : "Đăng nhập"}</Link>
+        <div className="flex items-center gap-2 lg:hidden">
+          <PreferenceControls compact />
+          <Link
+            href={isAuthenticated ? "/dashboard" : "/login"}
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-primary"
+          >
+            {isAuthenticated ? t.common.dashboard : t.common.signIn}
+          </Link>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Mở menu điều hướng"
-              >
+              <Button variant="outline" size="icon" aria-label={t.common.openNav}>
                 <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="p-5">
-              <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
-              <SheetDescription className="sr-only">
-                Liên kết các trang công khai của UniMate
-              </SheetDescription>
-              <div className="mb-6">
+              <SheetTitle className="sr-only">UniMate</SheetTitle>
+              <SheetDescription className="sr-only">{t.common.openNav}</SheetDescription>
+              <div className="mb-4 flex items-center justify-between gap-2">
                 <BrandMark href="/" />
+                <PreferenceControls compact />
               </div>
               <nav aria-label="Điều hướng di động" className="flex flex-col gap-1">
                 {PUBLIC_NAV_ITEMS.map((item) => {
@@ -126,7 +133,7 @@ export function PublicHeader({
                           : "text-text-primary hover:bg-surface-subtle",
                       )}
                     >
-                      {item.label}
+                      {t.nav[item.key]}
                     </Link>
                   );
                 })}
@@ -135,19 +142,19 @@ export function PublicHeader({
                 {isAuthenticated ? (
                   <Button asChild size="md" className="w-full">
                     <Link href="/dashboard" onClick={() => setOpen(false)}>
-                      Vào bảng điều khiển
+                      {t.common.goToDashboard}
                     </Link>
                   </Button>
                 ) : (
                   <>
                     <Button asChild variant="outline" size="md" className="w-full">
                       <Link href="/login" onClick={() => setOpen(false)}>
-                        Đăng nhập
+                        {t.common.signIn}
                       </Link>
                     </Button>
                     <Button asChild size="md" className="w-full">
                       <Link href="/register" onClick={() => setOpen(false)}>
-                        Đăng ký
+                        {t.common.signUp}
                       </Link>
                     </Button>
                   </>

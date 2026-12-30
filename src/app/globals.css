@@ -24,8 +24,31 @@
   --color-error: #ffa1af;
 }
 
-:root {
+:root,
+:root[data-theme="dark"] {
   color-scheme: dark;
+  accent-color: var(--color-primary);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #faf8fa;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f3edf1;
+  --color-primary: #be185d;
+  --color-primary-hover: #9d174d;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #fce7f3;
+  --color-on-primary-container: #831843;
+  --color-text-primary: #181317;
+  --color-text-secondary: #5c5159;
+  --color-border: #e7dde3;
+  --color-border-strong: #c8b8c2;
+  --color-campus: #ffffff;
+  --color-campus-muted: #5c5159;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-error: #dc2626;
   accent-color: var(--color-primary);
 }
 
@@ -38,6 +61,15 @@
     radial-gradient(ellipse 54% 240px at 50% 16%, #ff91c329, transparent);
   background-size: 48px 48px, 48px 48px, auto;
   background-position: center top;
+}
+
+:root[data-theme="light"] .campus-grid {
+  background-color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(24, 19, 23, 0.06);
+  background-image:
+    linear-gradient(to right, rgba(24, 19, 23, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 19, 23, 0.045) 1px, transparent 1px),
+    radial-gradient(ellipse 58% 240px at 50% 8%, rgba(190, 24, 93, 0.085), transparent);
 }
 
 html,

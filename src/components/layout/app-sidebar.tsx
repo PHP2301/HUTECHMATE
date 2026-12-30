@@ -25,8 +25,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { AuthenticatedContext } from "@/types/domain";
+import type { Locale } from "@/lib/preferences/constants";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
 import { logoutAction } from "@/features/auth/actions";
 import { cn } from "@/lib/utils/cn";
+import { PreferenceControls } from "@/components/shared/preference-controls";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -37,33 +41,53 @@ import {
 } from "@/components/ui/sheet";
 import { BrandMark } from "./brand-mark";
 
+type NavKey =
+  | "dashboard"
+  | "recruitment"
+  | "courses"
+  | "projects"
+  | "myGroups"
+  | "resources"
+  | "market"
+  | "events"
+  | "messages"
+  | "profile"
+  | "help"
+  | "notifications"
+  | "settings";
+
 interface NavItem {
   href: string;
-  label: string;
+  key: NavKey;
   icon: LucideIcon;
 }
 
 const PRIMARY_NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/recruitment", label: "Bảng tin", icon: Radio },
-  { href: "/courses", label: "Học vượt", icon: BookOpen },
-  { href: "/projects", label: "Đồ án", icon: FolderKanban },
-  { href: "/my-groups", label: "Nhóm của tôi", icon: Users },
-  { href: "/resources", label: "Tài liệu", icon: LibraryBig },
-  { href: "/market", label: "Chợ sinh viên", icon: ShoppingBag },
-  { href: "/events", label: "Sự kiện", icon: CalendarDays },
-  { href: "/messages", label: "Tin nhắn", icon: MessageSquare },
-  { href: "/profile", label: "Hồ sơ", icon: User },
+  { href: "/dashboard", key: "dashboard", icon: LayoutDashboard },
+  { href: "/recruitment", key: "recruitment", icon: Radio },
+  { href: "/courses", key: "courses", icon: BookOpen },
+  { href: "/projects", key: "projects", icon: FolderKanban },
+  { href: "/my-groups", key: "myGroups", icon: Users },
+  { href: "/resources", key: "resources", icon: LibraryBig },
+  { href: "/market", key: "market", icon: ShoppingBag },
+  { href: "/events", key: "events", icon: CalendarDays },
+  { href: "/messages", key: "messages", icon: MessageSquare },
+  { href: "/profile", key: "profile", icon: User },
 ];
 
 const SECONDARY_NAV_ITEMS: NavItem[] = [
-  { href: "/help", label: "Trợ giúp", icon: CircleHelp },
-  { href: "/notifications", label: "Thông báo", icon: Bell },
-  { href: "/settings", label: "Cài đặt", icon: Settings },
+  { href: "/help", key: "help", icon: CircleHelp },
+  { href: "/notifications", key: "notifications", icon: Bell },
+  { href: "/settings", key: "settings", icon: Settings },
 ];
 
-export function sectionTitle(pathname: string) {
-  return [...PRIMARY_NAV_ITEMS, ...SECONDARY_NAV_ITEMS].find(item=>isNavActive(pathname,item.href))?.label ?? (pathname.startsWith("/study-groups") ? "Học vượt" : "UniMate");
+export function sectionTitle(pathname: string, locale: Locale = "vi") {
+  const t = getMessages(locale);
+  const found = [...PRIMARY_NAV_ITEMS, ...SECONDARY_NAV_ITEMS].find((item) =>
+    isNavActive(pathname, item.href),
+  );
+  if (found) return t.nav[found.key];
+  return pathname.startsWith("/study-groups") ? t.nav.courses : "UniMate";
 }
 
 function isNavActive(pathname: string, href: string): boolean {
@@ -76,29 +100,46 @@ function isNavActive(pathname: string, href: string): boolean {
 interface SidebarNavContentProps {
   user: AuthenticatedContext | null;
   collapsed?: boolean;
+  showPreferences?: boolean;
   onNavigate?: () => void;
 }
 
 function SidebarNavContent({
   user,
   collapsed = false,
+  showPreferences = false,
   onNavigate,
 }: SidebarNavContentProps) {
   const pathname = usePathname();
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
 
   return (
     <div className="flex h-full flex-col justify-between gap-4">
       <div className="space-y-5">
+        {showPreferences && (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-surface-subtle/60 px-3 py-2">
+            <span className="text-xs font-semibold text-text-secondary">
+              {t.settings.themeLabel} / {t.settings.languageLabel}
+            </span>
+            <PreferenceControls compact />
+          </div>
+        )}
+
         <nav aria-label="Điều hướng chính" className="space-y-1">
-          {PRIMARY_NAV_ITEMS.filter(item => user || ["/recruitment","/projects","/courses","/resources","/events"].includes(item.href)).map((item) => {
+          {PRIMARY_NAV_ITEMS.filter(
+            (item) =>
+              user || ["/recruitment", "/projects", "/courses", "/resources", "/events"].includes(item.href),
+          ).map((item) => {
             const Icon = item.icon;
+            const label = t.nav[item.key];
             const active = isNavActive(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                title={collapsed ? item.label : undefined}
+                title={collapsed ? label : undefined}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -116,7 +157,7 @@ function SidebarNavContent({
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                {!collapsed && <span className="truncate">{label}</span>}
               </Link>
             );
           })}
@@ -125,19 +166,20 @@ function SidebarNavContent({
         <div className="border-t border-border pt-4">
           {!collapsed && (
             <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-              Tiện ích
+              {t.common.utilities}
             </p>
           )}
           <nav aria-label="Điều hướng bổ sung" className="space-y-1">
-            {SECONDARY_NAV_ITEMS.filter(item=>user || item.href === "/help").map((item) => {
+            {SECONDARY_NAV_ITEMS.filter((item) => user || item.href === "/help").map((item) => {
               const Icon = item.icon;
+              const label = t.nav[item.key];
               const active = isNavActive(pathname, item.href);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={onNavigate}
-                  title={collapsed ? item.label : undefined}
+                  title={collapsed ? label : undefined}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
@@ -155,7 +197,7 @@ function SidebarNavContent({
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
+                  {!collapsed && <span className="truncate">{label}</span>}
                 </Link>
               );
             })}
@@ -164,7 +206,7 @@ function SidebarNavContent({
               <Link
                 href="/admin"
                 onClick={onNavigate}
-                title={collapsed ? "Quản trị" : undefined}
+                title={collapsed ? t.nav.admin : undefined}
                 aria-current={isNavActive(pathname, "/admin") ? "page" : undefined}
                 className={cn(
                   "flex min-h-[44px] sm:min-h-[38px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
@@ -179,7 +221,7 @@ function SidebarNavContent({
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-                {!collapsed && <span className="truncate">Quản trị</span>}
+                {!collapsed && <span className="truncate">{t.nav.admin}</span>}
               </Link>
             )}
           </nav>
@@ -193,7 +235,7 @@ function SidebarNavContent({
               <div className="flex items-center gap-2.5 px-2">
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-semibold text-primary-hover"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-semibold text-on-primary-container"
                 >
                   {(user.displayName || user.email || "U")
                     .trim()
@@ -215,14 +257,14 @@ function SidebarNavContent({
                 type="submit"
                 variant="ghost"
                 size="md"
-                title={collapsed ? "Đăng xuất" : undefined}
+                title={collapsed ? t.common.signOut : undefined}
                 className={cn(
                   "w-full justify-start text-text-secondary hover:text-error hover:bg-error/10",
                   collapsed && "justify-center px-2",
                 )}
               >
                 <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                {!collapsed && <span>Đăng xuất</span>}
+                {!collapsed && <span>{t.common.signOut}</span>}
               </Button>
             </form>
           </div>
@@ -230,13 +272,13 @@ function SidebarNavContent({
           <div className={cn("flex flex-col gap-2", collapsed && "items-center")}>
             <Button asChild variant="outline" size="sm" className="w-full">
               <Link href="/login" onClick={onNavigate}>
-                {collapsed ? "Vào" : "Đăng nhập"}
+                {collapsed ? "→" : t.common.signIn}
               </Link>
             </Button>
             {!collapsed && (
               <Button asChild size="sm" className="w-full">
                 <Link href="/register" onClick={onNavigate}>
-                  Đăng ký
+                  {t.common.signUp}
                 </Link>
               </Button>
             )}
@@ -258,6 +300,9 @@ export function AppSidebar({
   collapsed,
   onToggleCollapse,
 }: AppSidebarProps) {
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
+
   return (
     <aside
       aria-label="Thanh bên ứng dụng"
@@ -277,7 +322,7 @@ export function AppSidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label="Thu gọn thanh bên"
+            aria-label={t.common.collapseSidebar}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -290,7 +335,7 @@ export function AppSidebar({
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label="Mở rộng thanh bên"
+            aria-label={t.common.expandSidebar}
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -310,30 +355,27 @@ export interface MobileSidebarDrawerProps {
 }
 
 export function MobileSidebarDrawer({ user }: MobileSidebarDrawerProps) {
+  const { locale } = usePreferences();
+  const t = getMessages(locale);
   const [open, setOpen] = React.useState(false);
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Mở menu điều hướng"
-        >
+        <Button variant="outline" size="icon" aria-label={t.common.openNav}>
           <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent side="left" className="p-0">
-        <SheetTitle className="sr-only">Điều hướng UniMate</SheetTitle>
-        <SheetDescription className="sr-only">
-          Danh sách các phân hệ chức năng của UniMate
-        </SheetDescription>
+        <SheetTitle className="sr-only">UniMate</SheetTitle>
+        <SheetDescription className="sr-only">{t.common.openNav}</SheetDescription>
         <div className="flex h-16 items-center border-b border-border px-4">
           <BrandMark />
         </div>
         <div className="flex-1 overflow-y-auto p-3">
           <SidebarNavContent
             user={user}
+            showPreferences
             onNavigate={() => setOpen(false)}
           />
         </div>

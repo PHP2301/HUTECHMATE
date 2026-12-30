@@ -109,6 +109,28 @@ test.describe("Public Pages & Auth Guards", () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test("theme (Dark/Light) and language (VI/EN) toggles work and persist across reload", async ({
+    page,
+  }) => {
+    await page.goto("/register");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator("html")).toHaveAttribute("lang", "vi");
+    await expect(page.getByRole("heading", { level: 1, name: /Tham gia UniMate/i })).toBeVisible();
+
+    await page.getByTestId("theme-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+    await page.getByTestId("locale-toggle").click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1, name: /Join UniMate/i })).toBeVisible();
+    await expect(page.getByTestId("auth-google-button")).toContainText("Continue as Student");
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.getByRole("heading", { level: 1, name: /Join UniMate/i })).toBeVisible();
+  });
+
   test("protected student and admin routes redirect unauthenticated users to /login", async ({
     page,
   }) => {

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { beginSandbox, sandboxReceipt } from "./actions";
-import { money, sepayConfirmed, type SandboxReceipt } from "./model";
+import { useEffect, useEffectEvent, useState } from "react";
+import { beginSandbox, readBoard, sandboxReceipt } from "./actions";
+import { money, type Board, type SandboxReceipt } from "./model";
+import { usePreferences } from "@/lib/preferences/context";
+import { getMessages } from "@/lib/preferences/dictionary";
 import s from "./market.module.css";
 
 export async function submitSandbox(quote: Record<string, (string | number)[]>, onError: (error: string) => void) {
@@ -27,7 +29,14 @@ export async function submitSandbox(quote: Record<string, (string | number)[]>, 
   window.setTimeout(() => form.remove(), 1000);
 }
 
-export function SandboxResult({ invoice, result }: { invoice?: string; result?: string }) {
+export function SandboxResult({ invoice, result, board, onRefresh }: {
+  invoice?: string; result?: string; board: Board; onRefresh: (next: Board) => void;
+}) {
+  const { locale } = usePreferences();
+  const m = getMessages(locale).market;
+  const needsRefresh = useEffectEvent((id: string) =>
+    !board.orders.some(order => order.sandbox_invoice === id));
+  const updateBoard = useEffectEvent(onRefresh);
   const [receipt, show] = useState<SandboxReceipt | null>();
   const [offline, markOffline] = useState(false);
   const [attempt, retry] = useState(0);
@@ -40,11 +49,17 @@ export function SandboxResult({ invoice, result }: { invoice?: string; result?: 
       try {
         const row = await sandboxReceipt(target);
         if (!active) return;
+        if (row?.status === "paid" && needsRefresh(row.invoice)) {
+          const next = await readBoard("shop");
+          if (!active) return;
+          if (!next) throw new Error("board");
+          updateBoard(next);
+        }
         show(row);
         markOffline(false);
         if (row?.status !== "pending") return;
         target = row.invoice;
-        timer = window.setTimeout(refresh, 6000);
+        timer = window.setTimeout(refresh, 3000);
       } catch {
         if (active) markOffline(true);
       }
@@ -56,24 +71,24 @@ export function SandboxResult({ invoice, result }: { invoice?: string; result?: 
     };
   }, [invoice, attempt]);
 
-  if (offline) return <section role="status">Chưa kiểm tra được giao dịch.
-    <button onClick={() => retry(n => n+1)}>Kiểm tra lại</button>
+  if (offline) return <section role="status">{m.checkFailed}
+    <button onClick={() => retry(n => n+1)}>{m.checkAgain}</button>
   </section>;
   if (!receipt) return invoice ? <p role="status">{receipt === null
-    ? "Không tìm thấy giao dịch của bạn." : "Đang kiểm tra giao dịch SePay…"}</p> : null;
+    ? m.notFound : m.checking}</p> : null;
   // Redirect flags are display hints only. Only the authenticated IPN can set paid.
-  const message = receipt.status === "paid" ? sepayConfirmed
-    : receipt.status === "expired" ? "Giao dịch SePay đã hết hạn"
-    : result === "cancel" ? "Bạn đã rời trang thanh toán"
-    : result === "error" ? "SePay báo lỗi, chưa xác nhận thanh toán"
-    : "Đang chờ SePay xác nhận";
+  const message = receipt.status === "paid" ? m.sepayConfirmed
+    : receipt.status === "expired" ? (locale === "vi" ? "Giao dịch SePay đã hết hạn" : "SePay payment expired")
+    : result === "cancel" ? (locale === "vi" ? "Bạn đã rời trang thanh toán" : "You left checkout")
+    : result === "error" ? (locale === "vi" ? "SePay báo lỗi, chưa xác nhận thanh toán" : "SePay error, payment unconfirmed")
+    : m.waiting;
   return (
     <section role="status" className={s.note}>
       <h2>{message}</h2>
-      <b>{money(receipt.amount)} · {receipt.units} sản phẩm</b>
+      <b>{money(receipt.amount)} · {receipt.units} {locale === "vi" ? m.product : receipt.units === 1 ? "item" : "items"}</b>
       <details>
         <summary>#{receipt.invoice.slice(-8)} · {new Date(receipt.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</summary>
-        <small>Mã giao dịch · {receipt.invoice}</small>
+        <small>{m.code} · {receipt.invoice}</small>
       </details>
     </section>
   );

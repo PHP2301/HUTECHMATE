@@ -28,13 +28,13 @@ export function PageHeader({ title, description, actions, breadcrumbs, className
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav
             aria-label="Đường dẫn trang"
-            className="-mt-2 mb-1 flex flex-wrap items-center gap-x-1.5 text-xs text-pink-200 sm:mt-0 sm:mb-2"
+            className="-mt-2 mb-1 flex flex-wrap items-center gap-x-1.5 text-xs text-primary sm:mt-0 sm:mb-2"
           >
             {breadcrumbs.map((crumb, idx) => (
               <React.Fragment key={`${crumb.label}-${idx}`}>
                 {idx > 0 && (
                   <ChevronRight
-                    className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]"
+                    className="h-3.5 w-3.5 shrink-0 text-text-secondary"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -42,12 +42,12 @@ export function PageHeader({ title, description, actions, breadcrumbs, className
                 {crumb.href ? (
                   <Link
                     href={crumb.href}
-                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded hover:text-white transition-colors"
+                    className="inline-flex min-h-[44px] sm:min-h-0 items-center rounded hover:text-text-primary transition-colors"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="font-medium text-zinc-300">{crumb.label}</span>
+                  <span className="font-medium text-text-secondary">{crumb.label}</span>
                 )}
               </React.Fragment>
             ))}
@@ -56,10 +56,10 @@ export function PageHeader({ title, description, actions, breadcrumbs, className
         <h1 className="wrap-anywhere text-xl font-semibold tracking-[-.04em] text-balance sm:text-2xl sm:leading-snug">
           {title}
         </h1>
-        {description && <p className="max-w-2xl text-sm leading-relaxed text-zinc-300">{description}</p>}
+        {description && <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">{description}</p>}
       </div>
       {actions && (
-        <div className="flex max-w-full flex-wrap items-center gap-2 [&_a]:rounded-full [&_button]:rounded-full [&_.bg-transparent]:text-white [&_.bg-transparent:hover]:bg-white/10 max-sm:[&_a]:px-2.5 max-sm:[&_a]:text-xs">
+        <div className="flex max-w-full flex-wrap items-center gap-2 [&_a]:rounded-full [&_button]:rounded-full max-sm:[&_a]:px-2.5 max-sm:[&_a]:text-xs">
           {actions}
         </div>
       )}
