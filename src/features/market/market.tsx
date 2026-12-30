@@ -1,12 +1,14 @@
 "use client";
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Gallery, Cover, compress } from "./media";
 import { Payment, Receipt } from "./payment";
+import { BankPayment, Transfers } from "./sepay";
+import { SandboxResult, submitSandbox } from "./sandbox-checkout";
 import { Extra } from "./extra";
 import { Heart, ShoppingBag, RefreshCw } from "lucide-react";
-import { change, readBoard } from "./actions";
-import { money, fold, status, type Board, type Product, type Run } from "./model";
+import { change, paymentChanged, readBoard } from "./actions";
+import { money, fold, status, paymentText, type Board, type Product, type Run } from "./model";
 import { Comments } from "./feedback";
 import { Report } from "./report";
 import s from "./market.module.css";
@@ -37,14 +39,16 @@ function Pages({ items }: { items: ReactNode[] }) {
   );
 }
 const shopTabs = ["Khám phá", "Yêu thích", "Của tôi", "Giỏ hàng", "Đơn mua", "Đơn bán"];
-const adminTabs = ["Thống kê", "Danh mục", "Sản phẩm", "Đơn hàng", "Bình luận & đánh giá", "Nhật ký"];
+const adminTabs = ["Thống kê", "Danh mục", "Sản phẩm", "Đơn hàng", "Giao dịch SePay", "Bình luận & đánh giá", "Nhật ký"];
 export function Market({
   admin,
   me,
   initial,
   first,
+  sandbox,
 }: {
   first?: string;
+  sandbox?: { invoice: string; result?: string };
   admin: boolean;
   me: string;
   initial: Board;
@@ -62,6 +66,52 @@ export function Market({
   const [notice, say] = useState("");
   const [result, setResult] = useState("");
   const { products, orders, categories, feedback, unavailable } = data;
+  const [connectionLost, markLost] = useState(false);
+  // Capture the device clock difference when the board arrives, not on each tab or page change.
+  const [clockOffset, syncClock] = useState<number | null>(null);
+  useEffect(() => {
+    if (!data.serverTime) return;
+    const offset = Date.now() - data.serverTime;
+    const timer = window.setTimeout(() => syncClock(offset), 0);
+    return () => window.clearTimeout(timer);
+  }, [data.serverTime]);
+  const watching = tab.startsWith("Đơn") && orders.some(o => o.method === "sepay" && !o.paid_at && o.state === "pending");
+  useEffect(() => {
+    if (!watching || busy) return;
+    let active = true;
+    let inFlight = false;
+    const pending = Object.fromEntries(orders.filter(o => o.method === "sepay" && !o.paid_at && o.state === "pending")
+      .map(o => [o.id, o.payment_issue ?? null]));
+    async function refresh() {
+      if (document.hidden || inFlight) return;
+      inFlight = true;
+      try {
+        const changed = await paymentChanged(pending);
+        if (!active) return;
+        if (changed == null) throw Error("status");
+        if (changed) {
+          const board = await readBoard(admin ? "admin" : "shop");
+          if (!board) throw Error("board");
+          if (active) set(board);
+        }
+        if (active) markLost(false);
+      } catch {
+        if (active) markLost(true);
+      }
+      inFlight = false;
+    }
+    // Expired orders can remain pending while the stock sweep is unavailable.
+    // Keep polling on the normal interval in that case, without a reload loop.
+    if (!orders.some(o => o.expires_at && o.state === "pending" && !o.paid_at &&
+      Date.parse(o.expires_at) <= (data.serverTime ?? 0))) void refresh();
+    const timer = window.setInterval(refresh, 6000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [admin, watching, busy, orders, data.serverTime]);
   const cart = products.filter((p) => p.qty);
   const demo = cart.some((p) => p.is_demo);
   const mixed = demo && cart.some((p) => !p.is_demo);
@@ -87,7 +137,8 @@ export function Market({
         if (board) set(board);
         if (!error) done?.();
         if (!error && op === "checkout") {
-          setResult(args.method === "demo" ? "Mô phỏng thành công · Không thu tiền" : "Thanh toán khi nhận hàng");
+          setResult(args.method === "demo" ? "Mô phỏng thành công · Không thu tiền" :
+            args.method === "sepay" ? "Đã tạo đơn SePay" : "Thanh toán khi nhận hàng");
         }
         say(
           error ||
@@ -163,6 +214,8 @@ export function Market({
         </p>
       )}
       <fieldset disabled={busy || loading} key={tab}>
+        {watching && connectionLost && <p role="alert" className={s.note}>Chưa cập nhật được thanh toán. Đang kết nối lại, vui lòng không chuyển lần nữa.</p>}
+        {admin && tab === "Giao dịch SePay" && <Transfers />}
         {tab === "Thống kê" && (
           <>
             <Report stats={data.stats ?? []} />
@@ -540,17 +593,29 @@ export function Market({
                     say("Thanh toán mô phỏng thất bại. Giỏ hàng vẫn được giữ.");
                     return;
                   }
+                  const quote = Object.fromEntries(cart.map((p) => [p.id, [p.price, p.qty, p.title]]));
+                  if (f.get("method") === "sandbox") {
+                    setResult("");
+                    say("");
+                    start(async () => {
+                      try { await submitSandbox(quote, say); }
+                      catch { say("Không mở được SePay Sandbox. Giỏ hàng vẫn được giữ."); }
+                    });
+                    return;
+                  }
                   run(
                     "checkout",
                     {
                       ...Object.fromEntries(f),
-                      quote: Object.fromEntries(cart.map((p) => [p.id, [p.price, p.qty, p.title]])),
+                      quote,
                     },
                     () => go("Đơn mua"),
                   );
                 }}
               >
                 <h2>Tổng cộng · {money(total)}</h2>
+                <Payment key={demo ? "test" : "sale"} demo={demo} total={total} sepay={!!data.sepayEnabled}
+                  sandbox={!!data.sandboxEnabled} clear={() => say("")}>
                 {demo ? (
                   <p className={s.note}>Đơn mẫu được xác nhận tự động. Không thu tiền hay giao hàng.</p>
                 ) : (
@@ -571,14 +636,15 @@ export function Market({
                     </small>
                   </>
                 )}
-                <Payment key={demo ? "test" : "sale"} demo={demo} total={total} clear={() => say("")} />
-                <button className={s.primary}>Xác nhận đặt hàng</button>
+                </Payment>
               </form>
             )}
           </>
         )}
         {tab.startsWith("Đơn") && (
           <>
+            {tab === "Đơn mua" && (sandbox || data.sandboxEnabled) &&
+              <SandboxResult key={sandbox?.invoice} invoice={sandbox?.invoice} result={sandbox?.result} />}
             <div className={s.row}>
               <label>
                 <input
@@ -605,7 +671,7 @@ export function Market({
                   (o) =>
                     (admin || (tab === "Đơn mua" ? o.buyer === me : o.seller === me)) &&
                     (!state || state === o.state) &&
-                    fold(o.title + o.id).includes(fold(query)),
+                    fold(o.title + o.id + (o.payment_code ?? "")).includes(fold(query)),
                 )
                 .map((o) => (
                   <article key={o.id}>
@@ -619,12 +685,12 @@ export function Market({
                     <b className={s.price}>{money(o.qty * o.price)}</b>
                     <p>
                       {status[o.state]} ·{" "}
-                      {o.method === "demo"
-                        ? o.state === "cancelled"
-                          ? "Hoàn tiền mô phỏng"
-                          : "Đã thanh toán mô phỏng"
-                        : "Tiền mặt"}
+                      {paymentText(o)}
                     </p>
+                    {o.method === "sepay" && <>
+                      <small>Mã thanh toán · {o.payment_code}</small>
+                      {o.buyer === me && <BankPayment order={o} clockOffset={clockOffset} />}
+                    </>}
                     <small>
                       Mua · {o.buyerName} / Bán · {o.sellerName}
                     </small>
@@ -633,7 +699,7 @@ export function Market({
                     <div className={s.row}>
                       {["pending", "accepted"].includes(o.state) && (
                         <>
-                          {o.state === "pending" && (admin || o.seller === me) && (
+                          {o.state === "pending" && (o.method !== "sepay" || o.paid_at) && (admin || o.seller === me) && (
                             <button onClick={() => run("order", { id: o.id, state: "accepted" })}>
                               Xác nhận đơn
                             </button>
@@ -648,14 +714,14 @@ export function Market({
                               Đã nhận hàng
                             </button>
                           )}
-                          <button
+                          {!o.paid_at && <button
                             onClick={() => {
                               if (confirm("Hủy đơn và hoàn số lượng vào kho?"))
                                 run("order", { id: o.id, state: "cancelled" });
                             }}
                           >
                             Hủy đơn
-                          </button>
+                          </button>}
                         </>
                       )}
                     </div>

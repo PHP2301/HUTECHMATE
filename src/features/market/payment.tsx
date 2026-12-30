@@ -1,15 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { money, status, type Order } from "./model";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { money, paymentText, status, type Order } from "./model";
 import s from "./market.module.css";
 
-export function Payment({ demo, total, clear }: { demo: boolean; total: number; clear: () => void }) {
+export function Payment({ demo, total, clear, sepay, sandbox, children }: {
+  demo: boolean; total: number; clear: () => void; sepay: boolean; sandbox: boolean; children: ReactNode;
+}) {
   const [method, set] = useState(demo ? "demo" : "cod");
   const ref = useRef<HTMLCanvasElement>(null);
   const [failed, fail] = useState(false);
   useEffect(() => {
     let active = true;
-    if (method !== "cod")
+    if (method === "demo" || method === "fail")
       void import("qrcode")
         .then((q) => {
           if (!active || !ref.current) return;
@@ -24,6 +26,7 @@ export function Payment({ demo, total, clear }: { demo: boolean; total: number; 
   }, [method, total]);
   return (
     <>
+      {method !== "sandbox" && children}
       <label>
         Thanh toán
         <select
@@ -35,11 +38,19 @@ export function Payment({ demo, total, clear }: { demo: boolean; total: number; 
           }}
         >
           {!demo && <option value="cod">Tiền mặt khi nhận hàng</option>}
+          {!demo && sepay && <option value="sepay">SePay · Chuyển khoản QR</option>}
+          {sandbox && <option value="sandbox">SePay Sandbox · Thử chuyển khoản</option>}
           <option value="demo">Ví thử · Thành công</option>
           <option value="fail">Ví thử · Thất bại</option>
         </select>
       </label>
-      {method !== "cod" && (
+      {method === "sandbox" && (
+        <p className={s.note}>Thử thanh toán cả giỏ trên SePay. Không thu tiền, giữ hàng hay gửi đơn cho người bán.</p>
+      )}
+      {method === "sepay" && (
+        <p className={s.note}>Thanh toán thật qua tài khoản UniMate. Mỗi đơn có một QR riêng trong Đơn mua, có hiệu lực 15 phút.</p>
+      )}
+      {(method === "demo" || method === "fail") && (
         <div className="grid justify-items-center gap-2 text-center">
           <b>QR mô phỏng · {money(total)}</b>
           {failed ? (
@@ -52,6 +63,7 @@ export function Payment({ demo, total, clear }: { demo: boolean; total: number; 
           </small>
         </div>
       )}
+      <button className={s.primary}>{method === "sandbox" ? "Mở SePay Sandbox" : "Xác nhận đặt hàng"}</button>
     </>
   );
 }
@@ -78,7 +90,8 @@ export function Receipt({ o }: { o: Order }) {
       g.fillText("PHIẾU ĐƠN HÀNG", 80, 170);
       g.fillStyle = "#231921";
       const lines = [
-        o.method === "demo" ? "MÔ PHỎNG · KHÔNG THU TIỀN" : "THANH TOÁN KHI NHẬN",
+        o.method === "demo" ? "MÔ PHỎNG · KHÔNG THU TIỀN" : o.method === "sepay"
+          ? paymentText(o) + " · " + o.payment_code : "THANH TOÁN KHI NHẬN",
         "Mã đơn  " + o.id,
         "Ngày đặt  " + new Date(o.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
         "Trạng thái  " + status[o.state],

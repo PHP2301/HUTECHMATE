@@ -16,11 +16,11 @@ const school = "11111111-1111-4111-8111-111111111101",
   term = "44444444-4444-4444-8444-444444444401";
 const prefix = "http://127.0.0.1:3037";
 const enc = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
-const sign = (u) => {
+const sign = (u, role = "authenticated") => {
   const header = enc({ alg: "HS256", typ: "JWT" }),
     body = enc({
       sub: u.id,
-      role: "authenticated",
+      role,
       email: u.email,
       exp: Math.floor(Date.now() / 1000) + 5400,
       session_id: randomUUID(),
@@ -88,7 +88,7 @@ export async function runBrowserSuite({ sql, host, port }) {
     study = randomUUID(),
     course = sql("select id from courses where code='CMP175'");
   sql(`create role local_api login noinherit password '${apiPass}';
- grant anon,authenticated to local_api;
+ grant anon,authenticated,service_role to local_api;
  update user_roles set role='admin' where user_id='${admin.id}';
  update profiles set university_id='${school}',faculty_id='${faculty}',major_id='${major}',academic_year=3,
  preferred_role='Frontend',interested_project_type='specialized',onboarding_completed=true;
@@ -139,6 +139,10 @@ export async function runBrowserSuite({ sql, host, port }) {
     }
     if (bootError || !ready || rest.exitCode !== null)
       throw Error("PostgREST failed to start. Check POSTGREST_BIN and local ports.");
+    const serviceToken = sign({ id: randomUUID() }, "service_role");
+    const webhookKey = key();
+    const sandboxIpn = key();
+    const merchantSecret = key();
     server = createServer(async (req, res) => {
       const u = new URL(req.url, "http://127.0.0.1:55441");
       const token = req.headers.authorization?.split(" ")[1];
@@ -170,7 +174,7 @@ export async function runBrowserSuite({ sql, host, port }) {
         }
         if (req.url.includes("..")) return output(400, {});
         const headers = { ...req.headers, host: "127.0.0.1:55442" };
-        if (!identity) delete headers.authorization;
+        if (!identity && token !== serviceToken) delete headers.authorization;
         const r = request(
           { host, port: 55442, path: req.url.slice(8), method: req.method, headers },
           (pr) => {
@@ -248,6 +252,9 @@ export async function runBrowserSuite({ sql, host, port }) {
     await new Promise((ok, fail) => server.once("error", fail).listen(55441, host, ok));
 
     const local = {
+      webhookKey,
+      sandboxIpn,
+      merchantSecret,
       legacyProfile: false,
       password,
       project,
@@ -263,7 +270,22 @@ export async function runBrowserSuite({ sql, host, port }) {
       ...process.env,
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:55441",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "unimate-local-only",
-      SUPABASE_SERVICE_ROLE_KEY: "your-supabase-service-role-key",
+      SUPABASE_SERVICE_ROLE_KEY: serviceToken,
+      SEPAY_ENABLED: "true",
+      SEPAY_BANK: "TestBank",
+      SEPAY_ACCOUNT: "000000000",
+      SEPAY_QR_ACCOUNT: "000000000",
+      SEPAY_HOLDER: "TEST ONLY",
+      SEPAY_MEMO_PREFIX: "",
+      SEPAY_SUB_ACCOUNT: "",
+      SEPAY_WEBHOOK_SECRET: webhookKey,
+      SEPAY_PG_SANDBOX_ENABLED: "true",
+      SEPAY_PG_MERCHANT_ID: "local-test-merchant",
+      SEPAY_PG_SECRET_KEY: merchantSecret,
+      SEPAY_PG_IPN_SECRET: sandboxIpn,
+      SEPAY_PG_RETURN_ORIGIN: prefix,
+      RECOVERY_PROVIDER: "supabase",
+      AUTH_MAIL_LIMIT: "memory",
       NEXT_PUBLIC_APP_URL: prefix,
       NEXT_TELEMETRY_DISABLED: "1",
       ALLOWED_STUDENT_EMAIL_DOMAINS: "example.test",
@@ -292,6 +314,7 @@ export async function runBrowserSuite({ sql, host, port }) {
     }
     if (!online || app.exitCode !== null) throw Error("Local Next.js did not start");
     await exercise(local, () => outbox, sql);
+    if (process.env.UNIMATE_MARKET_ONLY === "1") return;
     // Keep credentials only in memory. Trace and screenshots on errors are disabled for signed-in flows.
     const cli = join("node_modules", "@playwright", "test", "cli.js");
     await run([cli, "test", "--workers=2", "--grep-invert", "Live Supabase"], {

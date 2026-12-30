@@ -3,6 +3,7 @@ import { chromium, expect } from "@playwright/test";
 import path from "node:path";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 const baseURL = "http://127.0.0.1:3037";
 const output = path.resolve("outputs/unimate-qa/screens");
 const btn = (p, name) => p.getByRole("button", { name, exact: true });
@@ -86,7 +87,7 @@ export async function exercise(local, getMail, sql) {
   }
 
   try {
-    for (const run of [mobile, notificationsAndRecovery, offline, lifecycle, catalog, guest, campus, exchange, review]) {
+    for (const run of process.env.UNIMATE_MARKET_ONLY === "1" ? [exchange] : [mobile, notificationsAndRecovery, offline, lifecycle, catalog, guest, campus, exchange, review]) {
       console.log("Local browser suite", run.name);
       await run();
       await Promise.all(pages.splice(0).map((p) => p.context().close()));
@@ -761,6 +762,79 @@ export async function exercise(local, getMail, sql) {
     const download=admin.waitForEvent("download");
     await btn(admin,"Xuất Excel").click();
     assert.ok((await download).suggestedFilename().endsWith(".xlsx"));
+    await buyer.route("https://vietqr.app/**", route => route.fulfill({
+      contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><text x="4" y="80">TEST ONLY</text></svg>',
+    }));
+    await go(buyer, "/market");
+    await btn(buyer, "Thêm vào giỏ").click();
+    await btn(buyer, "Xem giỏ hàng").click();
+    await buyer.locator('[name=meeting]').fill("Thư viện lúc 18h");
+    await buyer.locator('[name=method]').selectOption("sepay");
+    await btn(buyer, "Xác nhận đặt hàng").click();
+    const qr = buyer.getByRole("img",{name:/QR chuyển khoản/});
+    await expect(qr).toBeVisible();
+    const params = new URL(await qr.getAttribute("src")).searchParams;
+    assert.equal(params.get("amount"),"55000");
+    assert.match(params.get("des"),/^UM[A-F0-9]{12}$/);
+    await expect(buyer.getByRole("timer")).toContainText(/1[45]:/);
+    const remaining = async () => {
+      const [minutes, seconds] = (await buyer.getByRole("timer").innerText()).trim().split(":").map(Number);
+      return minutes * 60 + seconds;
+    };
+    const initialSeconds = await remaining();
+    await btn(buyer, "Khám phá").click();
+    await buyer.waitForTimeout(1600);
+    await btn(buyer, "Đơn mua").click();
+    await expect(qr).toBeVisible();
+    assert.ok(await remaining() < initialSeconds, "Changing tabs must not restart a QR countdown");
+    await go(buyer,"/market?orders=buy");
+    await expect(qr).toBeVisible();
+    assert.equal(new URL(await qr.getAttribute("src")).searchParams.get("des"), params.get("des"));
+    assert.ok(await buyer.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const body = JSON.stringify({id: 204, gateway:"TestBank", accountNumber:"000000000", transferType:"in",
+      transferAmount:55000, content:params.get("des"), referenceCode:"local-ref",
+      transactionDate:new Date(Date.now()+7*3600000).toISOString().slice(0,19).replace("T"," ")});
+    const ts = String(Math.floor(Date.now()/1000));
+    const signature = createHmac("sha256", local.webhookKey).update(ts+"."+body).digest("hex");
+    for (let i=0;i<2;i++) {
+      const response=await fetch(baseURL+"/api/sepay/webhook",{method:"POST",body,headers:{
+        "Content-Type":"application/json","X-SePay-Timestamp":ts,"X-SePay-Signature":"sha256="+signature}});
+      assert.equal(response.status,201);
+    }
+    await expect(txt(buyer,"Đã thanh toán SePay").first()).toBeVisible({timeout:15000});
+    await expect(qr).toHaveCount(0);
+    await go(admin,"/admin/market");
+    await expect(txt(admin,"SePay · 55.000")).toBeVisible();
+    await btn(admin,"Giao dịch SePay").click();
+    await expect(txt(admin,"local-ref")).toHaveCount(1);
+    await go(seller,"/market?orders=sell");
+    await btn(seller,"Xác nhận đơn").click();
+    await expect(txt(seller,"Đã xác nhận · Đã thanh toán SePay")).toBeVisible();
+    await go(buyer,"/market?orders=buy");
+    buyer.once("dialog",d=>d.accept());
+    await btn(buyer,"Đã nhận hàng").click();
+    await expect(txt(buyer,"Đã nhận hàng · Đã thanh toán SePay")).toBeVisible();
+    await admin.getByLabel("Lọc giao dịch").selectOption("due");
+    await admin.getByLabel("Mã giao dịch đã trả người bán").fill("BANK-OUT-001");
+    admin.once("dialog",d=>d.accept());
+    await btn(admin,"Ghi nhận đã trả").click();
+    await expect(txt(admin,"Đã ghi nhận trả người bán.")).toBeVisible();
+    await admin.getByLabel("Lọc giao dịch").selectOption("settled");
+    await expect(txt(admin,"Đã trả người bán · BANK-OUT-001")).toBeVisible();
+    const unknown = JSON.stringify({...JSON.parse(body), id:205, referenceCode:"unmatched", content:"Missing code"});
+    const secondSignature = createHmac("sha256", local.webhookKey).update(ts+"."+unknown).digest("hex");
+    const review = await fetch(baseURL+"/api/sepay/webhook",{method:"POST",body:unknown,headers:{
+      "Content-Type":"application/json","X-SePay-Timestamp":ts,"X-SePay-Signature":"sha256="+secondSignature}});
+    assert.equal(review.status,201);
+    await admin.getByLabel("Lọc giao dịch").selectOption("review");
+    await expect(txt(admin,"Sai hoặc thiếu mã đơn")).toBeVisible();
+    await admin.getByLabel("Mã xử lý hoặc hoàn tiền").fill("REFUND-205");
+    admin.once("dialog",d=>d.accept());
+    await btn(admin,"Đã đối soát").click();
+    await expect(txt(admin,"Đã lưu đối soát.")).toBeVisible();
+    await admin.getByLabel("Lọc giao dịch").selectOption("reviewed");
+    await expect(txt(admin,"Đã đối soát · REFUND-205")).toBeVisible();
+    console.log("SePay signed callback + replay + mobile refresh + admin PASS");
     await go(buyer,"/recruitment");
     await buyer.getByRole("link",{name:"Xem bài đăng"}).first().click();
     await buyer.waitForURL(/recruitment\//);
@@ -776,6 +850,53 @@ export async function exercise(local, getMail, sql) {
     await go(buyer,"/market");await expect(buyer.locator("main article")).toHaveCount(6);
     await buyer.locator("main article").first().getByRole("button",{name:"Thêm vào giỏ"}).click();
     await btn(buyer,"Xem giỏ hàng").click();await expect(buyer.locator("textarea[name=meeting]")).toHaveCount(0);
+    await expect(buyer.locator('option[value=sepay]')).toHaveCount(0);
+    const checkoutUrl = "https://pay-sandbox.sepay.vn/v1/checkout/init";
+    await buyer.route("https://*.sepay.vn/**", route => route.fulfill({
+      contentType: "text/html", body: "<p>Intercepted sandbox form</p>",
+    }));
+    const basketTotal = (await buyer.getByText(/Tổng cộng ·/).first().innerText()).replace(/\D/g, "");
+    await buyer.locator('[name=method]').selectOption("sandbox");
+    const post = buyer.waitForRequest(checkoutUrl);
+    await btn(buyer, "Mở SePay Sandbox").click();
+    const checkout = await post;
+    await buyer.waitForURL(checkoutUrl);
+    assert.equal(checkout.method(), "POST");
+    const fields = new URLSearchParams(checkout.postData());
+    assert.equal(fields.get("payment_method"), "BANK_TRANSFER");
+    assert.equal(fields.get("merchant"), "local-test-merchant");
+    assert.equal(fields.get("currency"), "VND");
+    assert.equal(fields.get("order_amount"), basketTotal);
+    const invoice = fields.get("order_invoice_number");
+    assert.match(invoice, /^UMTEST[A-F0-9]{20}$/);
+    assert.ok(!checkout.postData().includes(local.merchantSecret) && !checkout.postData().includes(local.sandboxIpn));
+    const signed = [...fields].filter(([k])=>k!=="signature").map(([k,v])=>k+"="+v).join(",");
+    assert.equal(fields.get("signature"), createHmac("sha256",local.merchantSecret).update(signed).digest("base64"));
+    for (const result of ["cancel","error","success"]) {
+      const back = fields.get(result+"_url");
+      assert.equal(back,baseURL+"/market?orders=buy&sandbox="+invoice+"&payment="+result);
+      await go(buyer,back);
+      await expect(txt(buyer,result==="cancel" ? "Bạn đã rời trang thanh toán" :
+        result==="error" ? "SePay báo lỗi" : "Đang chờ SePay xác nhận")).toBeVisible();
+    }
+    const ipn = (amount, secret) => fetch(baseURL+"/api/sepay/sandbox/ipn", {
+      method:"POST", headers:{"Content-Type":"application/json","X-Secret-Key":secret},
+      body:JSON.stringify({ notification_type:"ORDER_PAID", timestamp:Math.floor(Date.now()/1000),
+        order:{ order_id:"PG-01",order_status:"CAPTURED",order_currency:"VND",order_amount:amount+".00",order_invoice_number:invoice },
+        transaction:{ payment_method:"BANK_TRANSFER",transaction_id:"TX-01",transaction_type:"PAYMENT",
+          transaction_status:"APPROVED",transaction_amount:amount,transaction_currency:"VND" } }),
+    });
+    assert.equal((await ipn(basketTotal,local.merchantSecret)).status,401);
+    assert.equal((await ipn("1",local.sandboxIpn)).status,422);
+    for (let n=0;n<2;n++) assert.equal((await ipn(basketTotal,local.sandboxIpn)).status,200);
+    await expect(txt(buyer,"SePay Sandbox · Thanh toán thử thành công").first()).toBeVisible({timeout:15000});
+    await buyer.reload();
+    await expect(txt(buyer, invoice)).toBeVisible();
+    await expect(buyer.locator("section").filter({hasText:invoice})).toContainText("Thanh toán thử thành công");
+    await go(seller,fields.get("success_url"));
+    await expect(txt(seller,"Không tìm thấy giao dịch thử của bạn.")).toBeVisible();
+    await go(buyer,"/market?cart=1");
+    console.log("SePay sandbox form, IPN, redirects, isolation and persistence PASS");
     await btn(buyer,"Xác nhận đặt hàng").click();await expect(txt(buyer,"Đã đặt hàng")).toBeVisible();
     await go(buyer,"/notifications");await expect(txt(buyer,"Đơn #").first()).toBeVisible();
     console.log("Marketplace, Excel, reviews and discussions PASS");

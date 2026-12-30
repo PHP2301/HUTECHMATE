@@ -26,6 +26,9 @@ Nền tảng mã nguồn mở kết nối sinh viên **tìm nhóm đồ án (Chu
 4. **Admin Dashboard & Kiểm duyệt (`/admin`):**
    - Tách riêng layout `/admin/*`, bắt buộc nhập lý do khi từ chối hoặc ẩn nội dung, ghi nhận đầy đủ vào `moderation_logs`.
    - Admin không có quyền đọc đại trà tin nhắn riêng tư của sinh viên; chỉ xem `evidence_snapshot` giới hạn khi có báo cáo vi phạm (`reports`).
+5. **Chợ sinh viên (`/market`, `/admin/market`)**
+   - Giỏ hàng, đơn mua và đơn bán hỗ trợ tiền mặt, ví mô phỏng và chuyển khoản qua SePay.
+   - SePay mặc định tắt. Xem [Hướng dẫn cài đặt, thử giao dịch và đối soát](docs/sepay.md) để cấu hình một tài khoản nhận tiền chung và ghi nhận khoản đã trả người bán.
 
 ---
 

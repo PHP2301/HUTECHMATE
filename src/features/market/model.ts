@@ -18,6 +18,12 @@ export type Product = {
   available: boolean;
 };
 export type Order = {
+  payment_code?: string | null;
+  payment_target?: string;
+  expires_at?: string | null;
+  paid_at?: string | null;
+  payment_issue?: string | null;
+  payment?: { bank: string; account: string; holder: string; memo: string; qr: string };
   completed_at: string | null;
   timeline?: { at: string; label: string }[];
   id: string;
@@ -51,6 +57,9 @@ export type Feedback = {
 };
 export type Stats = { day: string; kind: string; amount: number; revenue: number };
 export type Board = {
+  sepayEnabled?: boolean;
+  sandboxEnabled?: boolean;
+  serverTime?: number;
   activity?: { id: number; happened: string; label: string; subject: string; display_name: string }[];
   categories: { id: string; name: string; active: boolean }[];
   products: Product[];
@@ -59,6 +68,44 @@ export type Board = {
   stats: Stats[];
   unavailable: string[];
 };
+export type SandboxReceipt = {
+  invoice: string;
+  amount: number;
+  units: number;
+  created_at: string;
+  status: "pending" | "expired" | "paid";
+};
+export type Transfer = {
+  reviewed_at: string | null;
+  review_ref: string | null;
+  seller_name: string | null;
+  seller: string | null;
+  state: string | null;
+  settlement_ref: string | null;
+  settled_at: string | null;
+  transaction_id: string;
+  reference: string | null;
+  amount: number;
+  expected: number | null;
+  purchase: string | null;
+  title: string | null;
+  code: string | null;
+  outcome: string;
+  transferred_at: string;
+};
+export const paymentLabels: Record<string, string> = {
+  paid: "Đã thanh toán", underpaid: "Chuyển thiếu", overpaid: "Chuyển thừa",
+  expired: "Quá hạn", cancelled: "Đơn đã hủy", unknown: "Sai hoặc thiếu mã đơn",
+  wrong_target: "Sai nơi nhận", already_paid: "Đơn đã trả tiền", time_mismatch: "Sai thời gian",
+  review: "Cần đối soát",
+};
+export function paymentText(o: Order) {
+  if (o.method === "demo") return o.state === "cancelled" ? "Hoàn tiền mô phỏng" : "Đã thanh toán mô phỏng";
+  if (o.method !== "sepay") return "Tiền mặt";
+  if (o.paid_at) return "Đã thanh toán SePay";
+  if (o.payment_issue) return "SePay · " + paymentLabels[o.payment_issue];
+  return o.state === "cancelled" ? "SePay · Đã hủy" : "SePay · Chờ chuyển khoản";
+}
 export type Run = (op: string, args: Record<string, unknown>, done?: () => void) => void;
 export const money = (n: number) => n.toLocaleString("vi-VN") + " ₫";
 export const fold = (s: string) =>

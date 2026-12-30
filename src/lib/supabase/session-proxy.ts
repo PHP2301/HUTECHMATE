@@ -14,6 +14,8 @@ function isPublicPath(pathname: string): boolean {
 }
 
 export async function updateSessionProxy(request: NextRequest) {
+  // SePay callbacks authenticate in their own route handlers, without a browser session.
+  if (["/api/sepay/webhook", "/api/sepay/sandbox/ipn"].includes(request.nextUrl.pathname)) return NextResponse.next();
   let response = NextResponse.next({
     request: {
       headers: request.headers,
