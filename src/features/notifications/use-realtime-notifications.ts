@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { markAllNotificationsReadAction, markNotificationReadAction } from "./actions";
 import { NOTIFICATION_PAGE_SIZE, readNotifications, type NotificationPage } from "./queries";
@@ -34,39 +35,68 @@ export function useRealtimeNotifications({
     setError("");
   }, [userId, unreadOnly, page]);
 
+  // Changing the filter or page should not tear down the user's live subscription.
+  const refreshCurrentPage = useEffectEvent(refresh);
+  useEffect(() => {
+    const timer = setTimeout(() => void refresh(), 0);
+    return () => {
+      clearTimeout(timer);
+      invalidate();
+    };
+  }, [refresh, invalidate]);
+
   useEffect(() => {
     const client = createSupabaseBrowserClient();
     if (!client) return;
     // Coalesce bursts of updates (e.g. mark all read). Keep exact counts beyond the visible page.
     let timer: ReturnType<typeof setTimeout>;
+    let channel: RealtimeChannel | undefined;
+    let disposed = false;
     let connected = false;
     const schedule = () => {
+      if (disposed) return;
       clearTimeout(timer);
-      timer = setTimeout(() => void refresh(), 100);
+      timer = setTimeout(() => void refreshCurrentPage(), 100);
     };
-    const channel = client.channel("notifications:" + userId)
-      .on("postgres_changes", {
-        event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + userId,
-      }, schedule)
-      .subscribe(status => {
-        connected = status === "SUBSCRIBED";
-        if (connected) schedule();
+    // The first join must already carry the session for the recipient's RLS policy.
+    // A socket join alone does not mean Postgres accepted the subscription.
+    void client.realtime.setAuth().then(() => {
+      if (disposed) return;
+      channel = client.channel("notifications:" + userId, {
+        config: { postgres_changes_options: { wait: true, timeout: 5000 } },
       });
-    schedule();
-    window.addEventListener("online", schedule);
-    window.addEventListener("focus", schedule);
+      channel
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "notifications", filter: "recipient_id=eq." + userId,
+        }, schedule)
+        .on("system", {}, ({ status }) => {
+          if (status === "error") connected = false;
+        })
+        .subscribe(status => {
+          connected = status === "SUBSCRIBED";
+          if (connected) schedule(); // Catch changes during initial join or reconnect.
+        });
+    }).catch(() => { connected = false; });
+
+    const catchUp = () => {
+      if (!document.hidden && navigator.onLine) schedule();
+    };
+    window.addEventListener("online", catchUp);
+    window.addEventListener("focus", catchUp);
+    document.addEventListener("visibilitychange", catchUp);
     const fallback = setInterval(() => {
-      if (!connected && !document.hidden && navigator.onLine) schedule();
-    }, 8000);
+      if (!connected) catchUp();
+    }, 5000);
     return () => {
-      invalidate();
+      disposed = true;
       clearTimeout(timer);
       clearInterval(fallback);
-      window.removeEventListener("online", schedule);
-      window.removeEventListener("focus", schedule);
-      void client.removeChannel(channel);
+      window.removeEventListener("online", catchUp);
+      window.removeEventListener("focus", catchUp);
+      document.removeEventListener("visibilitychange", catchUp);
+      if (channel) void client.removeChannel(channel);
     };
-  }, [userId, refresh, invalidate]);
+  }, [userId]);
 
   async function markAsRead(id?: string) {
     if (saving) return;
