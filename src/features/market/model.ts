@@ -8,7 +8,7 @@ export type Product = {
   title: string;
   category: string;
   description: string;
-  seller: string;
+  seller: string | null;
   author: string;
   price: number;
   stock: number;
@@ -35,7 +35,7 @@ export type Order = {
   method: string;
   state: string;
   buyer: string;
-  seller: string;
+  seller: string | null;
   buyerName: string;
   sellerName: string;
   created_at: string;
@@ -99,8 +99,22 @@ export const paymentLabels: Record<string, string> = {
   wrong_target: "Sai nơi nhận", already_paid: "Đơn đã trả tiền", time_mismatch: "Sai thời gian",
   review: "Cần đối soát",
 };
+// Keep the stored title intact: checkout compares it with the original quote.
+export function catalogTitle(title: string) {
+  return title.replace(/^\[Mẫu\]\s*/, "");
+}
+export function productTitle(p: Product) {
+  return p.is_demo ? catalogTitle(p.title) : p.title;
+}
+export function productAuthor(p: Product) {
+  return p.is_demo && !p.seller ? "UniMate" : p.author;
+}
+export function orderLabel(label: string) {
+  return label.replace(/ · Ví thử, không thu tiền$/, "");
+}
+export const sepayConfirmed = "SePay · Xác nhận thành công";
 export function paymentText(o: Order) {
-  if (o.method === "demo") return o.state === "cancelled" ? "Hoàn tiền mô phỏng" : "Đã thanh toán mô phỏng";
+  if (o.method === "demo") return o.seller ? "Không thu tiền" : "Ví UniMate";
   if (o.method !== "sepay") return "Tiền mặt";
   if (o.paid_at) return "Đã thanh toán SePay";
   if (o.payment_issue) return "SePay · " + paymentLabels[o.payment_issue];

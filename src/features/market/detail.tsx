@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { change } from "./actions";
 import { Gallery, Cover } from "./media";
-import { money, type Product, type Feedback } from "./model";
+import { money, productAuthor, productTitle, type Product, type Feedback } from "./model";
 import s from "./market.module.css";
 export function ProductPage({
   p,
@@ -28,15 +28,13 @@ export function ProductPage({
       <div className="grid items-start gap-6 md:grid-cols-2">
         <Gallery p={p} />
         <section>
-          <h1>{p.title}</h1>
+          <h1>{productTitle(p)}</h1>
           <b className={s.price}>{money(p.price)}</b>
           <small>
-            {p.author} · Còn {p.stock}
+            {productAuthor(p)} · Còn {p.stock}
           </small>
           <p className="whitespace-pre-wrap">{p.description}</p>
-          {p.is_demo && (
-            <p className={s.note}>Giá và hình minh họa dùng để thử đặt hàng. Không giao sách thật.</p>
-          )}
+          {p.is_demo && <small>Chỉ xem trước, không hỗ trợ giao hàng.</small>}
           {p.source_url?.startsWith("https://") && (
             <a className="text-primary" href={p.source_url} rel="noopener noreferrer" target="_blank">
               Đối chiếu tại {new URL(p.source_url).hostname} ↗
@@ -98,7 +96,7 @@ export function ProductPage({
             {similar.map((a) => (
               <Link key={a.id} href={"/market/" + a.id}>
                 <Cover p={a} />
-                <p className="mt-3 font-semibold">{a.title}</p>
+                <p className="mt-3 font-semibold">{productTitle(a)}</p>
                 <small>{money(a.price)}</small>
               </Link>
             ))}

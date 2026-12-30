@@ -38,13 +38,13 @@ export async function beginSandbox(quote: Record<string, (string | number)[]>) {
   const user = await requireActiveActionAuth();
   const config = sandboxEnabled() && sandboxConfig();
   const admin = config && createSupabaseAdminClient();
-  if (!user.ok || !config || !admin) return { error: "Chưa thể mở SePay Sandbox." } as const;
+  if (!user.ok || !config || !admin) return { error: "Chưa thể mở trang QR SePay." } as const;
   const { data, error } = await admin.rpc("open_sepay_sandbox", {
     p_buyer: user.data.userId, p_merchant: config.merchant, p_quote: quote,
   });
   if (error || !data) return { error: error?.message === "stale_cart"
     ? "Giỏ hàng đã thay đổi. Hãy làm mới chợ và kiểm tra lại."
-    : "Chưa tạo được giao dịch thử. Kiểm tra cấu hình SePay Sandbox." } as const;
+    : "Chưa tạo được giao dịch SePay." } as const;
   return { form: sandboxForm(config, data.invoice, data.amount) } as const;
 }
 

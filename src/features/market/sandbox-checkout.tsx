@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { beginSandbox, sandboxReceipt } from "./actions";
-import { money, type SandboxReceipt } from "./model";
+import { money, sepayConfirmed, type SandboxReceipt } from "./model";
 import s from "./market.module.css";
 
 export async function submitSandbox(quote: Record<string, (string | number)[]>, onError: (error: string) => void) {
@@ -56,23 +56,25 @@ export function SandboxResult({ invoice, result }: { invoice?: string; result?: 
     };
   }, [invoice, attempt]);
 
-  if (offline) return <section role="status">Chưa kiểm tra được giao dịch thử.
+  if (offline) return <section role="status">Chưa kiểm tra được giao dịch.
     <button onClick={() => retry(n => n+1)}>Kiểm tra lại</button>
   </section>;
   if (!receipt) return invoice ? <p role="status">{receipt === null
-    ? "Không tìm thấy giao dịch thử của bạn." : "Đang kiểm tra SePay Sandbox…"}</p> : null;
+    ? "Không tìm thấy giao dịch của bạn." : "Đang kiểm tra giao dịch SePay…"}</p> : null;
   // Redirect flags are display hints only. Only the authenticated IPN can set paid.
-  const message = receipt.status === "paid" ? "Thanh toán thử thành công"
-    : receipt.status === "expired" ? "Giao dịch thử đã hết hạn"
+  const message = receipt.status === "paid" ? sepayConfirmed
+    : receipt.status === "expired" ? "Giao dịch SePay đã hết hạn"
     : result === "cancel" ? "Bạn đã rời trang thanh toán"
     : result === "error" ? "SePay báo lỗi, chưa xác nhận thanh toán"
     : "Đang chờ SePay xác nhận";
   return (
     <section role="status" className={s.note}>
-      <h2>SePay Sandbox · {message}</h2>
+      <h2>{message}</h2>
       <b>{money(receipt.amount)} · {receipt.units} sản phẩm</b>
-      <small>{receipt.invoice} · {new Date(receipt.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</small>
-      <span>Không thu tiền hay giao hàng. Giỏ hàng vẫn được giữ.</span>
+      <details>
+        <summary>#{receipt.invoice.slice(-8)} · {new Date(receipt.created_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</summary>
+        <small>Mã giao dịch · {receipt.invoice}</small>
+      </details>
     </section>
   );
 }

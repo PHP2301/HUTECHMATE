@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { money, paymentText, status, type Order } from "./model";
+import { money, orderLabel, paymentText, status, type Order } from "./model";
 import s from "./market.module.css";
 
 export function Payment({ demo, total, clear, sepay, sandbox, children }: {
@@ -39,14 +39,11 @@ export function Payment({ demo, total, clear, sepay, sandbox, children }: {
         >
           {!demo && <option value="cod">Tiền mặt khi nhận hàng</option>}
           {!demo && sepay && <option value="sepay">SePay · Chuyển khoản QR</option>}
-          {sandbox && <option value="sandbox">SePay Sandbox · Thử chuyển khoản</option>}
-          <option value="demo">Ví thử · Thành công</option>
-          <option value="fail">Ví thử · Thất bại</option>
+          {sandbox && <option value="sandbox">SePay · Xem trước QR</option>}
+          <option value="demo">Ví UniMate · Thành công</option>
+          <option value="fail">Ví UniMate · Thất bại</option>
         </select>
       </label>
-      {method === "sandbox" && (
-        <p className={s.note}>Thử thanh toán cả giỏ trên SePay. Không thu tiền, giữ hàng hay gửi đơn cho người bán.</p>
-      )}
       {method === "sepay" && (
         <p className={s.note}>Thanh toán thật qua tài khoản UniMate. Mỗi đơn có một QR riêng trong Đơn mua, có hiệu lực 15 phút.</p>
       )}
@@ -59,11 +56,11 @@ export function Payment({ demo, total, clear, sepay, sandbox, children }: {
             <canvas ref={ref} className="max-w-full rounded-lg" aria-label="QR mô phỏng" />
           )}
           <small>
-            Quét bằng camera để xem số tiền. Quay lại đây bấm xác nhận để thử kết quả. Không chuyển tiền thật.
+            Quét mã để xem số tiền. Không chuyển tiền thật.
           </small>
         </div>
       )}
-      <button className={s.primary}>{method === "sandbox" ? "Mở SePay Sandbox" : "Xác nhận đặt hàng"}</button>
+      <button className={s.primary}>{method === "sandbox" ? "Mở QR SePay" : "Xác nhận đặt hàng"}</button>
     </>
   );
 }
@@ -123,7 +120,7 @@ export function Receipt({ o }: { o: Order }) {
         <summary>Lịch sử đơn</summary>
         {o.timeline?.map((t) => (
           <p key={t.at}>
-            {t.label} · {new Date(t.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
+            {orderLabel(t.label)} · {new Date(t.at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
           </p>
         )) ?? status[o.state]}
       </details>

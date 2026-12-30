@@ -8,7 +8,7 @@ import { SandboxResult, submitSandbox } from "./sandbox-checkout";
 import { Extra } from "./extra";
 import { Heart, ShoppingBag, RefreshCw } from "lucide-react";
 import { change, paymentChanged, readBoard } from "./actions";
-import { money, fold, status, paymentText, type Board, type Product, type Run } from "./model";
+import { catalogTitle, money, fold, status, paymentText, productAuthor, productTitle, type Board, type Product, type Run } from "./model";
 import { Comments } from "./feedback";
 import { Report } from "./report";
 import s from "./market.module.css";
@@ -137,7 +137,7 @@ export function Market({
         if (board) set(board);
         if (!error) done?.();
         if (!error && op === "checkout") {
-          setResult(args.method === "demo" ? "Mô phỏng thành công · Không thu tiền" :
+          setResult(args.method === "demo" ? "Ví UniMate" :
             args.method === "sepay" ? "Đã tạo đơn SePay" : "Thanh toán khi nhận hàng");
         }
         say(
@@ -442,12 +442,12 @@ export function Market({
                       ) : (
                         <Link className="grid gap-3 hover:text-primary" href={"/market/" + p.id}>
                           <Cover p={p} />
-                          <h2>{p.title}</h2>
+                          <h2>{productTitle(p)}</h2>
                         </Link>
                       )}
                       <span className={s.price}>{money(p.price)}</span>
                       <small>
-                        {p.author}{" "}
+                        {admin ? p.author : productAuthor(p)}{" "}
                         {seller.length > 0 &&
                           " · ★ " +
                             (seller.reduce((n, r) => n + r.seller_stars, 0) / seller.length).toFixed(1)}{" "}
@@ -553,9 +553,9 @@ export function Market({
             )}
             {cart.map((p) => (
               <article key={p.id}>
-                <h2>{p.title}</h2>
+                <h2>{productTitle(p)}</h2>
                 <small>
-                  {p.author} · {money(p.price)} / sản phẩm
+                  {productAuthor(p)} · {money(p.price)} / sản phẩm
                 </small>
                 {(!p.available || p.stock < p.qty) && <b>Tạm ngừng bán hoặc không đủ hàng</b>}
                 <div className={s.row}>
@@ -580,7 +580,7 @@ export function Market({
               </article>
             ))}
             {mixed && (
-              <p className={s.note}>Hãy tách sản phẩm mẫu và sản phẩm thật thành hai lần đặt riêng.</p>
+              <p className={s.note}>Vui lòng đặt riêng sách của UniMate và sản phẩm của người bán khác.</p>
             )}
             {canBuy && !mixed && (
               <form
@@ -590,7 +590,7 @@ export function Market({
                   const f = new FormData(e.currentTarget);
                   if (f.get("method") === "fail") {
                     setResult("Chưa tạo đơn");
-                    say("Thanh toán mô phỏng thất bại. Giỏ hàng vẫn được giữ.");
+                    say("Thanh toán thất bại. Giỏ hàng vẫn được giữ.");
                     return;
                   }
                   const quote = Object.fromEntries(cart.map((p) => [p.id, [p.price, p.qty, p.title]]));
@@ -599,7 +599,7 @@ export function Market({
                     say("");
                     start(async () => {
                       try { await submitSandbox(quote, say); }
-                      catch { say("Không mở được SePay Sandbox. Giỏ hàng vẫn được giữ."); }
+                      catch { say("Không mở được QR SePay. Giỏ hàng vẫn được giữ."); }
                     });
                     return;
                   }
@@ -616,9 +616,7 @@ export function Market({
                 <h2>Tổng cộng · {money(total)}</h2>
                 <Payment key={demo ? "test" : "sale"} demo={demo} total={total} sepay={!!data.sepayEnabled}
                   sandbox={!!data.sandboxEnabled} clear={() => say("")}>
-                {demo ? (
-                  <p className={s.note}>Đơn mẫu được xác nhận tự động. Không thu tiền hay giao hàng.</p>
-                ) : (
+                {!demo && (
                   <>
                     <label>
                       Điểm hẹn, thời gian và cách liên hệ
@@ -649,7 +647,7 @@ export function Market({
               <label>
                 <input
                   aria-label="Tìm đơn"
-                  placeholder="Tên sản phẩm hoặc mã đơn"
+                  placeholder="Tên hoặc mã"
                   onChange={(e) => search(e.target.value)}
                 />
               </label>
@@ -680,7 +678,7 @@ export function Market({
                       {new Date(o.created_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                     </small>
                     <h2>
-                      {o.title} × {o.qty}
+                      {!admin && !o.seller ? catalogTitle(o.title) : o.title} × {o.qty}
                     </h2>
                     <b className={s.price}>{money(o.qty * o.price)}</b>
                     <p>
@@ -692,9 +690,9 @@ export function Market({
                       {o.buyer === me && <BankPayment order={o} clockOffset={clockOffset} />}
                     </>}
                     <small>
-                      Mua · {o.buyerName} / Bán · {o.sellerName}
+                      Mua · {o.buyerName} / Bán · {!admin && !o.seller ? "UniMate" : o.sellerName}
                     </small>
-                    <p>{o.meeting}</p>
+                    {(admin || o.seller) && <p>{o.meeting}</p>}
                     <Receipt o={o} />
                     <div className={s.row}>
                       {["pending", "accepted"].includes(o.state) && (

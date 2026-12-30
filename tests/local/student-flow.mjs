@@ -737,7 +737,7 @@ export async function exercise(local, getMail, sql) {
     await buyer.locator('[name=meeting]').fill("Thư viện lúc 16h");
     await buyer.locator('[name=method]').selectOption("fail");
     await btn(buyer,"Xác nhận đặt hàng").click();
-    await expect(txt(buyer,"mô phỏng thất bại")).toBeVisible();
+    await expect(txt(buyer,"Thanh toán thất bại")).toBeVisible();
     await buyer.locator('[name=method]').selectOption("demo");
     await buyer.evaluate(()=>window.scrollTo(0,0));
     await buyer.waitForFunction(()=>document.querySelector("canvas")?.width===208);
@@ -747,7 +747,7 @@ export async function exercise(local, getMail, sql) {
     await go(seller,"/market");
     await btn(seller,"Đơn bán").click();
     await btn(seller,"Xác nhận đơn").click();
-    await expect(txt(seller,"Đã xác nhận · Đã thanh toán mô phỏng")).toBeVisible();
+    await expect(txt(seller,"Đã xác nhận · Không thu tiền")).toBeVisible();
     await go(buyer,"/market");
     await btn(buyer,"Đơn mua").click();
     buyer.once("dialog",d=>d.accept());
@@ -857,8 +857,9 @@ export async function exercise(local, getMail, sql) {
     }));
     const basketTotal = (await buyer.getByText(/Tổng cộng ·/).first().innerText()).replace(/\D/g, "");
     await buyer.locator('[name=method]').selectOption("sandbox");
+    await expect(buyer.locator("main")).not.toContainText(/Sandbox|Ví thử|\[Mẫu\]|UniMate Demo|mô phỏng/i);
     const post = buyer.waitForRequest(checkoutUrl);
-    await btn(buyer, "Mở SePay Sandbox").click();
+    await btn(buyer, "Mở QR SePay").click();
     const checkout = await post;
     await buyer.waitForURL(checkoutUrl);
     assert.equal(checkout.method(), "POST");
@@ -889,16 +890,28 @@ export async function exercise(local, getMail, sql) {
     assert.equal((await ipn(basketTotal,local.merchantSecret)).status,401);
     assert.equal((await ipn("1",local.sandboxIpn)).status,422);
     for (let n=0;n<2;n++) assert.equal((await ipn(basketTotal,local.sandboxIpn)).status,200);
-    await expect(txt(buyer,"SePay Sandbox · Thanh toán thử thành công").first()).toBeVisible({timeout:15000});
+    await expect(txt(buyer,"SePay · Xác nhận thành công").first()).toBeVisible({timeout:15000});
     await buyer.reload();
+    await buyer.locator("section[role=status] summary").click();
     await expect(txt(buyer, invoice)).toBeVisible();
-    await expect(buyer.locator("section").filter({hasText:invoice})).toContainText("Thanh toán thử thành công");
+    await expect(buyer.locator("section").filter({hasText:invoice})).toContainText("SePay · Xác nhận thành công");
     await go(seller,fields.get("success_url"));
-    await expect(txt(seller,"Không tìm thấy giao dịch thử của bạn.")).toBeVisible();
+    await expect(txt(seller,"Không tìm thấy giao dịch của bạn.")).toBeVisible();
     await go(buyer,"/market?cart=1");
+    await expect(txt(buyer,"QR mô phỏng")).toBeVisible();
     console.log("SePay sandbox form, IPN, redirects, isolation and persistence PASS");
     await btn(buyer,"Xác nhận đặt hàng").click();await expect(txt(buyer,"Đã đặt hàng")).toBeVisible();
+    await go(buyer,"/market?orders=buy");
+    await expect(txt(buyer,"SePay · Xác nhận thành công")).toBeVisible();
+    await expect(txt(buyer,"Đã xác nhận · Ví UniMate").first()).toBeVisible();
+    await expect(buyer.locator("main")).not.toContainText(/Sandbox|Ví thử|\[Mẫu\]|UniMate Demo|mô phỏng|Đơn mẫu|thanh toán thử/i);
+    await shot(buyer,"orders-mobile");
+    await buyer.setViewportSize({ width: 1440, height: 900 });
+    await shot(buyer,"orders-desktop");
+    await buyer.setViewportSize({ width: 360, height: 800 });
     await go(buyer,"/notifications");await expect(txt(buyer,"Đơn #").first()).toBeVisible();
+    await expect(txt(buyer,"SePay · Xác nhận thành công")).toBeVisible();
+    await expect(buyer.getByRole("tabpanel")).not.toContainText(/Sandbox|Ví thử|\[Mẫu\]|mô phỏng|thanh toán thử/i);
     console.log("Marketplace, Excel, reviews and discussions PASS");
   }
   async function review() {

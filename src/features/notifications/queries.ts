@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { NotificationItem } from "@/types/domain";
+import { catalogTitle, money, orderLabel, sepayConfirmed } from "@/features/market/model";
 
 export interface NotificationPage {
   items: NotificationItem[];
@@ -8,6 +9,20 @@ export interface NotificationPage {
 }
 
 export const NOTIFICATION_PAGE_SIZE = 6;
+
+// Format existing and incoming market messages alike without rewriting history.
+function notificationText(row: { type: string; title: string; body: string; link_path: string | null }) {
+  const { title, body } = row;
+  if (row.type !== "market_order") return { title, body };
+  if (row.link_path?.startsWith("/market?orders=buy&sandbox=")) {
+    const amount = body?.match(/^(\d+) đ · Mô phỏng, không thu tiền hay giao hàng\.$/);
+    if (amount && title === "SePay Sandbox · Thanh toán thử thành công") {
+      return { title: sepayConfirmed, body: money(Number(amount[1])) };
+    }
+  }
+  const label = orderLabel(title);
+  return { title: label, body: label !== title && body ? catalogTitle(body) : body };
+}
 
 export async function readNotifications(
   client: SupabaseClient | null, userId: string, unreadOnly = false, page = 0,
@@ -42,7 +57,7 @@ export async function readNotifications(
     total: rows.count,
     unread: unread?.count ?? rows.count,
     items: rows.data.map(row => ({
-      id: row.id, type: row.type, title: row.title, body: row.body,
+      id: row.id, type: row.type, ...notificationText(row),
       linkPath: row.link_path, isRead: row.is_read, createdAt: row.created_at,
     })),
   };

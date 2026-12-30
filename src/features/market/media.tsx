@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Package } from "lucide-react";
-import type { Product } from "./model";
+import { productTitle, type Product } from "./model";
 import s from "./market.module.css";
 
 export function Cover({ p, slot = 1 }: { p: Product; slot?: number }) {
@@ -15,7 +15,7 @@ export function Cover({ p, slot = 1 }: { p: Product; slot?: number }) {
         unoptimized
         src={"/market/photo/" + p.id + "?slot=" + slot + "&v=" + p.photo_version}
         className="h-52 w-full rounded-xl bg-black/30 object-contain"
-        alt={p.title + " · " + slot}
+        alt={productTitle(p) + " · " + slot}
       />
     );
   if (i == null)
@@ -25,7 +25,7 @@ export function Cover({ p, slot = 1 }: { p: Product; slot?: number }) {
         <span>Chợ sinh viên</span>
       </div>
     );
-  const title = p.title.replace("[Mẫu] ", "").replace("Tiếng Hàn Visang", "Tiếng Hàn").split(" • ");
+  const title = productTitle(p).replace("Tiếng Hàn Visang", "Tiếng Hàn").split(" • ");
   return (
     <div
       className={s.stage}
